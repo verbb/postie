@@ -10,7 +10,9 @@ use craft\helpers\StringHelper;
 use craft\web\Controller;
 
 use craft\commerce\Plugin as Commerce;
+use craft\commerce\elements\Order;
 
+use yii\web\ForbiddenHttpException;
 use yii\web\Response;
 
 class ShipmentsController extends Controller
@@ -18,8 +20,22 @@ class ShipmentsController extends Controller
     // Public Methods
     // =========================================================================
 
+    public function beforeAction($action): bool
+    {
+        if (!parent::beforeAction($action)) {
+            return false;
+        }
+
+        $this->requireCpRequest();
+        $this->requirePermission('commerce-manageOrders');
+
+        return true;
+    }
+
     public function actionShipmentModal(): ?Response
     {
+        $this->requirePermission('postie-createShipments');
+
         $rateId = $this->request->getRequiredParam('rateId');
         $orderId = $this->request->getRequiredParam('orderId');
 
@@ -27,8 +43,14 @@ class ShipmentsController extends Controller
             return $this->asFailure('Unable to find Commerce Order for ' . $orderId);
         }
 
+        $this->_requireOrderAccess($order);
+
         if (!$rate = Postie::$plugin->getRates()->getRateById($rateId)) {
             return $this->asFailure('Unable to find Postie Rate for ' . $rateId);
+        }
+
+        if ((int)$rate->orderId !== (int)$order->id) {
+            return $this->asFailure('The selected shipping rate does not belong to this order.');
         }
 
         return $this->asJson([
@@ -43,6 +65,7 @@ class ShipmentsController extends Controller
     public function actionCreateShipment(): ?Response
     {
         $this->requirePostRequest();
+        $this->requirePermission('postie-createShipments');
 
         $rateId = $this->request->getRequiredParam('rateId');
         $orderId = $this->request->getRequiredParam('orderId');
@@ -52,14 +75,29 @@ class ShipmentsController extends Controller
             return $this->asFailure('Unable to find Commerce Order for ' . $orderId);
         }
 
+        $this->_requireOrderAccess($order);
+
         if (!$rate = Postie::$plugin->getRates()->getRateById($rateId)) {
             return $this->asFailure('Unable to find Postie Rate for ' . $rateId);
+        }
+
+        if ((int)$rate->orderId !== (int)$order->id) {
+            return $this->asFailure('The selected shipping rate does not belong to this order.');
+        }
+
+        if (!is_array($lineItems)) {
+            return $this->asFailure('Select at least one line item for the shipment.');
         }
 
         $lineItemObjects = [];
 
         foreach ($lineItems as $lineItemId => $qty) {
             if ((int)$qty && $lineItem = Commerce::getInstance()->getLineItems()->getLineItemById($lineItemId)) {
+                // Only line items from this order can be shipped with it.
+                if ((int)$lineItem->orderId !== (int)$order->id) {
+                    continue;
+                }
+
                 // Be sure to update the qty with what we've picked
                 $lineItem->qty = (int)$qty;
 
@@ -82,11 +120,19 @@ class ShipmentsController extends Controller
 
     public function actionDownloadLabels(): ?Response
     {
+        $this->_requireShipmentViewPermission();
+
         $shipmentUid = $this->request->getRequiredParam('shipment');
 
         if (!$shipment = Postie::$plugin->getShipments()->getShipmentByUid($shipmentUid)) {
             return $this->asFailure('Unable to find Postie Shipment for ' . $shipmentUid);
         }
+
+        if (!$order = Commerce::getInstance()->getOrders()->getOrderById($shipment->orderId)) {
+            return $this->asFailure('Unable to find the Commerce Order for this shipment.');
+        }
+
+        $this->_requireOrderAccess($order);
 
         $data = $shipment->labels['data'] ?? null;
         $mime = $shipment->labels['mime'] ?? 'application/pdf';
@@ -102,5 +148,27 @@ class ShipmentsController extends Controller
         return $this->response->sendFile($filePath, null, [
             'mimeType' => $mime,
         ]);
+    }
+
+
+    // Private Methods
+    // =========================================================================
+
+    private function _requireOrderAccess(Order $order): void
+    {
+        $user = Craft::$app->getUser()->getIdentity();
+
+        if (!$user || !$order->canView($user)) {
+            throw new ForbiddenHttpException('User is not authorized to view this order.');
+        }
+    }
+
+    private function _requireShipmentViewPermission(): void
+    {
+        $userService = Craft::$app->getUser();
+
+        if (!$userService->checkPermission('postie-viewShipments') && !$userService->checkPermission('postie-createShipments')) {
+            throw new ForbiddenHttpException('User is not authorized to view shipments.');
+        }
     }
 }
