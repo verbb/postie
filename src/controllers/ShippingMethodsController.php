@@ -15,6 +15,18 @@ class ShippingMethodsController extends Controller
     // Public Methods
     // =========================================================================
 
+    public function beforeAction($action): bool
+    {
+        if (!parent::beforeAction($action)) {
+            return false;
+        }
+
+        $this->requireCpRequest();
+        $this->requirePermission('accessPlugin-postie');
+
+        return true;
+    }
+
     public function actionEdit(string $providerHandle, string $serviceHandle): Response
     {
         $provider = Postie::$plugin->getProviders()->getProviderByHandle($providerHandle);

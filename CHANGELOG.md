@@ -5,6 +5,7 @@
 ### Fixed
 - Fixed a high-severity information disclosure vulnerability.
 - Fixed a high-severity shipment authorization vulnerability.
+- Fixed a high-severity authorization vulnerability.
 
 ## 4.0.21 - 2026-10-17
 
