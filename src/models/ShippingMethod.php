@@ -6,14 +6,47 @@ use verbb\postie\events\ModifyShippingRuleEvent;
 
 use craft\helpers\UrlHelper;
 
+use yii\base\Arrayable;
+
 use craft\commerce\base\ShippingMethod as BaseShippingMethod;
 
 class ShippingMethod extends BaseShippingMethod
 {
+    // Static Methods
+    // =========================================================================
+
+    public static function getPublicProviderArray(?ProviderInterface $provider): ?array
+    {
+        if (!$provider instanceof Arrayable) {
+            return null;
+        }
+
+        // Only the shared provider fields are public. Each provider type declares its own API credentials, which must never be included.
+        return $provider->toArray(self::PUBLIC_PROVIDER_FIELDS);
+    }
+
+
     // Constants
     // =========================================================================
 
     public const EVENT_MODIFY_SHIPPING_RULE = 'modifyShippingRule';
+
+    private const PUBLIC_PROVIDER_FIELDS = [
+        'id',
+        'name',
+        'handle',
+        'sortOrder',
+        'uid',
+        'markUpRate',
+        'markUpBase',
+        'restrictServices',
+        'services',
+        'packingMethod',
+        'boxSizes',
+        'apiType',
+        'dateCreated',
+        'dateUpdated',
+    ];
 
 
     // Properties
@@ -32,9 +65,8 @@ class ShippingMethod extends BaseShippingMethod
     {
         $fields = parent::fields();
 
-        // The provider carries API credentials and must remain available at runtime, but it is not part of the public shipping-method representation.
-        unset($fields['provider']);
-
+        // The provider carries API credentials at runtime, so only its public fields are serialized.
+        $fields['provider'] = fn() => self::getPublicProviderArray($this->provider);
         $fields['providerHandle'] = fn() => $this->provider?->handle;
         $fields['providerName'] = fn() => $this->provider?->name;
 

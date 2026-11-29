@@ -40,7 +40,8 @@ $method = new \verbb\postie\models\ShippingMethod([
 ]);
 
 $methodArray = $method->toArray();
-$check(!array_key_exists('provider', $methodArray), 'Shipping methods must not serialize their provider.');
+$check(($methodArray['provider']['handle'] ?? null) === 'australiaPost' && ($methodArray['provider']['name'] ?? null) === 'Australia Post', 'Shipping methods must keep the public provider fields.');
+$check(!array_key_exists('apiKey', $methodArray['provider']) && !array_key_exists('password', $methodArray['provider']), 'Shipping methods must not serialize provider credentials.');
 $check(($methodArray['providerHandle'] ?? null) === 'australiaPost' && ($methodArray['providerName'] ?? null) === 'Australia Post', 'Shipping methods must keep the provider handle and name.');
 $check(!str_contains(json_encode($methodArray), $secret), 'Serialized shipping methods must not contain provider credentials.');
 
@@ -50,7 +51,8 @@ $rule = new \verbb\postie\models\ShippingRule([
 ]);
 
 $ruleArray = $rule->toArray();
-$check(!array_key_exists('provider', $ruleArray) && !array_key_exists('shippingMethod', $ruleArray), 'Shipping rules must not serialize their provider or shipping method.');
+$check(($ruleArray['provider']['handle'] ?? null) === 'australiaPost', 'Shipping rules must keep the public provider fields.');
+$check(($ruleArray['shippingMethod']['handle'] ?? null) === 'parcelPost' && ($ruleArray['shippingMethod']['provider']['handle'] ?? null) === 'australiaPost', 'Shipping rules must keep their shipping method.');
 $check(($ruleArray['providerHandle'] ?? null) === 'australiaPost', 'Shipping rules must keep the provider handle.');
 $check(!str_contains(json_encode($ruleArray), $secret), 'Serialized shipping rules must not contain provider credentials.');
 $check($method->provider === $provider && $rule->provider === $provider, 'The provider must stay available at runtime.');

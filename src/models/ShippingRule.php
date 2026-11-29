@@ -23,9 +23,9 @@ class ShippingRule extends BaseShippingRule
     {
         $fields = parent::fields();
 
-        // Keep the runtime objects used for pricing out of public array and JSON representations.
-        unset($fields['provider'], $fields['shippingMethod']);
-
+        // The provider carries API credentials at runtime, so only its public fields are serialized.
+        $fields['provider'] = fn() => ShippingMethod::getPublicProviderArray($this->provider);
+        $fields['shippingMethod'] = fn() => $this->shippingMethod instanceof ShippingMethod ? $this->shippingMethod->toArray() : null;
         $fields['providerHandle'] = fn() => $this->provider?->handle;
         $fields['providerName'] = fn() => $this->provider?->name;
 
