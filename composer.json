@@ -50,6 +50,7 @@
         "class": "verbb\\postie\\Postie"
     },
     "scripts": {
-        "test:class-resolution-regressions": "@php tests/regression/class-resolution.php"
+        "test:class-resolution-regressions": "@php tests/regression/class-resolution.php",
+        "test:serialization-regressions": "@php tests/regression/serialization.php"
     }
 }
