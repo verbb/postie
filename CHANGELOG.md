@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- Provider connection checks from non-admin requests (such as cron) now test the saved settings and return a generic error, with details written to the Postie log.
+
+### Fixed
+- Fixed an information disclosure vulnerability.
+
 ## 2.4.25 - 2023-10-25
 
 ### Changed

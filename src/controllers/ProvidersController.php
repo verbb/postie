@@ -26,18 +26,29 @@ class ProvidersController extends Controller
         $request = Craft::$app->getRequest();
         $providerHandle = $request->getParam('providerHandle');
 
+        // This action stays anonymous so the check can run from cron. Provider settings are resolved as environment
+        // variables and carrier errors can include request URLs, so only admins can test unsaved settings or see the
+        // error detail. Everyone else tests the saved settings and gets a generic error.
+        $isAdmin = Craft::$app->getUser()->getIsAdmin();
+
         if (!$providerHandle) {
             return $this->asErrorJson(Craft::t('postie', 'Unknown provider: “{handle}”', ['handle' => $providerHandle]));
         }
 
         $provider = Postie::$plugin->getProviders()->getProviderByHandle($providerHandle);
 
+        if (!$provider) {
+            return $this->asErrorJson(Craft::t('postie', 'Unknown provider: “{handle}”', ['handle' => $providerHandle]));
+        }
+
         if (!$provider->supportsConnection()) {
             return $this->asErrorJson(Craft::t('postie', '“{handle}” does not support connection.', ['handle' => $providerHandle]));
         }
 
-        // Populate the provider with settings
-        $provider->setAttributes($request->getParam('settings'), false);
+        // Populate the provider with the unsaved settings from the CP form
+        if ($isAdmin) {
+            $provider->setAttributes($request->getParam('settings'), false);
+        }
 
         try {
             // Check to see if it's valid. Exceptions help to provide errors nicely
@@ -45,7 +56,13 @@ class ProvidersController extends Controller
                 'success' => $provider->checkConnection(false),
             ]);
         } catch (Exception $e) {
-            return $this->asErrorJson($e->getMessage());
+            if ($isAdmin) {
+                return $this->asErrorJson($e->getMessage());
+            }
+
+            Postie::error($e->getMessage());
+
+            return $this->asErrorJson(Craft::t('postie', 'Unable to connect to the provider.'));
         }
     }
 }
