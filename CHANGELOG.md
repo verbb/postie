@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changed
+- Shipping methods and rules no longer include `provider` (or the rule’s `shippingMethod`) in their array or JSON output, including cart JSON and new order shipping adjustment snapshots. They include `providerHandle` and `providerName` instead, so templates or integrations reading those keys need updating.
+
 ### Fixed
 - Fixed a high-severity information disclosure vulnerability.
 - Fixed a high-severity shipment authorization vulnerability.
