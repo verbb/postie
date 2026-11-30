@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.1.1 - 2026-11-30
+
+### Changed
+- Mark 5.0.24 as a critical release in the changelog.
+
 ## 5.1.0 - 2026-11-24
 
 ### Added
