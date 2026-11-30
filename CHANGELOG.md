@@ -6,9 +6,9 @@
 - The `provider` in shipping method and rule array or JSON output, including cart JSON and new order shipping adjustment snapshots, no longer includes the provider’s API credentials. Its other fields, such as `name` and `handle`, and the rule’s `shippingMethod` are unchanged, and `providerHandle` and `providerName` are also included.
 
 ### Fixed
-- Fixed a critical-severity information disclosure vulnerability.
-- Fixed a high-severity shipment authorization vulnerability.
-- Fixed a high-severity authorization vulnerability.
+- Fixed a critical-severity information disclosure vulnerability. ([GHSA-g4cw-ppx4-m9f6](https://github.com/verbb/postie/security/advisories/GHSA-g4cw-ppx4-m9f6))
+- Fixed a high-severity shipment authorization vulnerability. ([GHSA-hh6p-vr52-93wx](https://github.com/verbb/postie/security/advisories/GHSA-hh6p-vr52-93wx))
+- Fixed a high-severity authorization vulnerability. ([GHSA-hh6p-vr52-93wx](https://github.com/verbb/postie/security/advisories/GHSA-hh6p-vr52-93wx))
 
 ## 4.0.21 - 2026-10-17
 
