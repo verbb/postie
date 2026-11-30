@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.4.26 - 2026-11-30
 
 ### Changed
 - Provider connection checks from non-admin requests (such as cron) now test the saved settings and return a generic error, with details written to the Postie log.
