@@ -48,7 +48,7 @@
 - Fixed a medium-severity information disclosure vulnerability.
 - Fixed a low-severity authorization vulnerability.
 
-## 5.0.24 - 2026-09-30
+## 5.0.24 - 2026-09-30 [CRITICAL]
 
 ### Changed
 - Route plugin settings through the plugin’s authorized settings controller.
@@ -56,7 +56,7 @@
 ### Fixed
 - Fixed a conditional control-panel XSS vulnerability.
 - Fixed a high-severity authorization vulnerability.
-- Fixed a high-severity information disclosure vulnerability.
+- Fixed a critical-severity information disclosure vulnerability.
 - Fixed a high-severity shipment authorization vulnerability.
 - Fixed live carrier quotes being reused after inputs that affect the rate had changed.
 
