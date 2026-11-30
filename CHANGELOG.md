@@ -60,9 +60,9 @@
 
 ### Fixed
 - Fixed a conditional control-panel XSS vulnerability.
-- Fixed a high-severity authorization vulnerability.
-- Fixed a critical-severity information disclosure vulnerability.
-- Fixed a high-severity shipment authorization vulnerability.
+- Fixed a high-severity authorization vulnerability. ([GHSA-hh6p-vr52-93wx](https://github.com/verbb/postie/security/advisories/GHSA-hh6p-vr52-93wx))
+- Fixed a critical-severity information disclosure vulnerability. ([GHSA-g4cw-ppx4-m9f6](https://github.com/verbb/postie/security/advisories/GHSA-g4cw-ppx4-m9f6))
+- Fixed a high-severity shipment authorization vulnerability. ([GHSA-hh6p-vr52-93wx](https://github.com/verbb/postie/security/advisories/GHSA-hh6p-vr52-93wx))
 - Fixed live carrier quotes being reused after inputs that affect the rate had changed.
 
 ## 5.0.23 - 2026-09-14
