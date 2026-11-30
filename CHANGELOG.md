@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.0.22 - 2026-11-30 [CRITICAL]
 
 ### Changed
 - The `provider` in shipping method and rule array or JSON output, including cart JSON and new order shipping adjustment snapshots, no longer includes the provider’s API credentials. Its other fields, such as `name` and `handle`, and the rule’s `shippingMethod` are unchanged, and `providerHandle` and `providerName` are also included.
