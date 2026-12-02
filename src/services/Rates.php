@@ -9,7 +9,6 @@ use verbb\postie\records\Rate as RateRecord;
 
 use Craft;
 use craft\base\Component;
-use craft\base\MemoizableArray;
 use craft\db\Query;
 use craft\events\ModelEvent;
 use craft\helpers\Db;
@@ -31,12 +30,6 @@ class Rates extends Component
     public const EVENT_AFTER_SAVE_RATE = 'afterSaveRate';
     public const EVENT_BEFORE_DELETE_RATE = 'beforeDeleteRate';
     public const EVENT_AFTER_DELETE_RATE = 'afterDeleteRate';
-
-
-    // Properties
-    // =========================================================================
-
-    private ?MemoizableArray $_rates = null;
 
 
     // Public Methods
@@ -120,12 +113,27 @@ class Rates extends Component
 
     public function getRateById(int $id): ?Rate
     {
-        return $this->_rates()->firstWhere('id', $id);
+        $result = $this->_createRatesQuery()
+            ->where(['id' => $id])
+            ->one();
+
+        return $result ? new Rate($result) : null;
     }
 
     public function getRatesByOrderId(int $orderId): array
     {
-        return $this->_rates()->where('orderId', $orderId)->all();
+        $rates = [];
+
+        $results = $this->_createRatesQuery()
+            ->where(['orderId' => $orderId])
+            ->orderBy(['id' => SORT_ASC])
+            ->all();
+
+        foreach ($results as $result) {
+            $rates[] = new Rate($result);
+        }
+
+        return $rates;
     }
 
     public function saveRate(Rate $rate, bool $runValidation = true): bool
@@ -160,8 +168,6 @@ class Rates extends Component
         if ($isNewRate) {
             $rate->id = $rateRecord->id;
         }
-
-        $this->_rates = null;
 
         if ($this->hasEventHandlers(self::EVENT_AFTER_SAVE_RATE)) {
             $this->trigger(self::EVENT_AFTER_SAVE_RATE, new RateEvent([
@@ -208,21 +214,6 @@ class Rates extends Component
 
     // Private Methods
     // =========================================================================
-
-    private function _rates(): MemoizableArray
-    {
-        if (!isset($this->_rates)) {
-            $rates = [];
-
-            foreach ($this->_createRatesQuery()->all() as $result) {
-                $rates[] = new Rate($result);
-            }
-
-            $this->_rates = new MemoizableArray($rates);
-        }
-
-        return $this->_rates;
-    }
 
     private function _createRatesQuery(): Query
     {

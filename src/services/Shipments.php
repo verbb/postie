@@ -9,7 +9,6 @@ use verbb\postie\records\Shipment as ShipmentRecord;
 
 use Craft;
 use craft\base\Component;
-use craft\base\MemoizableArray;
 use craft\db\Query;
 use craft\helpers\Db;
 use craft\helpers\Json;
@@ -32,7 +31,7 @@ class Shipments extends Component
     // Properties
     // =========================================================================
 
-    private ?MemoizableArray $_shipments = null;
+    private array $_shipmentsByOrderId = [];
 
 
     // Public Methods
@@ -40,17 +39,34 @@ class Shipments extends Component
 
     public function getShipmentById(int $id): ?Shipment
     {
-        return $this->_shipments()->firstWhere('id', $id);
+        $result = $this->_createShipmentsQuery()
+            ->where(['id' => $id])
+            ->one();
+
+        return $result ? $this->_createShipment($result) : null;
     }
 
     public function getShipmentByUid(string $uid): ?Shipment
     {
-        return $this->_shipments()->firstWhere('uid', $uid, true);
+        $result = $this->_createShipmentsQuery()
+            ->where(['uid' => $uid])
+            ->one();
+
+        return $result ? $this->_createShipment($result) : null;
     }
 
     public function getShipmentsByOrderId(int $orderId): array
     {
-        return $this->_shipments()->where('orderId', $orderId)->all();
+        if (!isset($this->_shipmentsByOrderId[$orderId])) {
+            $results = $this->_createShipmentsQuery()
+                ->where(['orderId' => $orderId])
+                ->orderBy(['id' => SORT_ASC])
+                ->all();
+
+            $this->_shipmentsByOrderId[$orderId] = array_map($this->_createShipment(...), $results);
+        }
+
+        return $this->_shipmentsByOrderId[$orderId];
     }
 
     public function saveShipment(Shipment $shipment, bool $runValidation = true): bool
@@ -86,7 +102,7 @@ class Shipments extends Component
             $shipment->id = $shipmentRecord->id;
         }
 
-        $this->_shipments = null;
+        $this->_shipmentsByOrderId = [];
 
         if ($this->hasEventHandlers(self::EVENT_AFTER_SAVE_SHIPMENT)) {
             $this->trigger(self::EVENT_AFTER_SAVE_SHIPMENT, new ShipmentEvent([
@@ -120,6 +136,8 @@ class Shipments extends Component
         Db::delete(ShipmentRecord::tableName(), [
             'id' => $shipment->id,
         ]);
+
+        $this->_shipmentsByOrderId = [];
 
         if ($this->hasEventHandlers(self::EVENT_AFTER_DELETE_SHIPMENT)) {
             $this->trigger(self::EVENT_AFTER_DELETE_SHIPMENT, new ShipmentEvent([
@@ -209,7 +227,7 @@ class Shipments extends Component
 
     private function _lodgeShipment(Shipment $shipment, Order $order, Rate $rate): bool
     {
-        $this->_shipments = null;
+        $this->_shipmentsByOrderId = [];
 
         $lineItems = $this->_prepareLineItems($shipment, $order, $rate);
 
@@ -431,20 +449,11 @@ class Shipments extends Component
         return $value === false ? null : $value;
     }
 
-    private function _shipments(): MemoizableArray
+    private function _createShipment(array $result): Shipment
     {
-        if (!isset($this->_shipments)) {
-            $shipments = [];
+        $result['lineItems'] = $this->_normalizeLineItemQuantities($result['lineItems'] ?? []);
 
-            foreach ($this->_createShipmentsQuery()->all() as $result) {
-                $result['lineItems'] = $this->_normalizeLineItemQuantities($result['lineItems'] ?? []);
-                $shipments[] = new Shipment($result);
-            }
-
-            $this->_shipments = new MemoizableArray($shipments);
-        }
-
-        return $this->_shipments;
+        return new Shipment($result);
     }
 
     private function _createShipmentsQuery(): Query
