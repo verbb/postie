@@ -82,6 +82,7 @@ class Shipments extends Component
 
         if ($runValidation && !$shipment->validate()) {
             Craft::info('Shipment not saved due to validation error.', __METHOD__);
+
             return false;
         }
 

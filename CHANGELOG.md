@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fixed saving a completed order loading every stored Postie rate into memory, which could exceed the PHP memory limit on stores with many orders and stop the order completing after payment. ([#176](https://github.com/verbb/postie/issues/176))
+- Fixed shipment lookups loading every stored shipment into memory.
+
 ## 5.1.1 - 2026-11-30
 
 ### Changed
