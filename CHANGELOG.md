@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- Updated `verbb/shippy` to 1.4.0.
+- Provider connection errors are no longer shown with a `500` status code, as the provider never responded.
+
+### Fixed
+- Fixed provider responses that couldn’t be read being treated as returning no rates. They’re now reported as errors.
+- Fixed Restrict Services matching different service codes that PHP treats as equal, such as `01` and `1`.
+
 ## 5.1.3 - 2026-12-09
 
 ### Added
