@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 5.1.3 - 2026-12-09
 
 ### Added
 - Added Royal Mail rates for the October 2026 price changes.

@@ -2,7 +2,7 @@
     "name": "verbb/postie",
     "description": "A Craft CMS plugin for Craft Commerce shipping rates, labels and tracking.",
     "type": "craft-plugin",
-    "version": "5.1.2",
+    "version": "5.1.3",
     "keywords": [
         "craft",
         "cms",
