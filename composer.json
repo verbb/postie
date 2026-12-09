@@ -51,5 +51,8 @@
     },
     "scripts": {
         "test:class-resolution-regressions": "@php tests/regression/class-resolution.php"
+    },
+    "config": {
+        "sort-packages": true
     }
 }
