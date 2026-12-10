@@ -79,6 +79,7 @@ class RoyalMail extends Provider
         $config['clientSecret'] = $this->getClientSecret();
         $config['clickAndDropApiKey'] = $this->getClickAndDropApiKey();
         $config['ratesType'] = $this->ratesType;
+        $config['acceptTerms'] = $this->acceptTerms;
         $config['checkCompensation'] = $this->checkCompensation;
         $config['includeVat'] = $this->includeVat;
         $config['useClickAndDropLabels'] = $this->useClickAndDropLabels;
