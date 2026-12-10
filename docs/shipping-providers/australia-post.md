@@ -25,3 +25,5 @@ A more involved API that handles all features. You will be required to have an A
 1. Use the **Password** from Australia Post and paste in the **Password** field in Postie.
 1. Use the **Account Number** from Australia Post and paste in the **Account Number** field in Postie.
 
+## Shipment Prices
+With the Shipping and Tracking API, rates are priced for each item by default, without surcharges such as fuel. Turn on **Use Shipment Prices** to quote the total Australia Post charges for the shipment, including those surcharges. Rates are named by their Australia Post product ID when it's on.

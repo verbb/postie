@@ -197,6 +197,7 @@ class AustraliaPost extends Provider
     public ?string $apiKey = null;
     public ?string $password = null;
     public ?string $accountNumber = null;
+    public bool $useShipmentPrices = false;
 
     private int $maxDomesticWeight = 22000; // 22kg
     private int $maxInternationalWeight = 20000; // 20kg
@@ -243,6 +244,7 @@ class AustraliaPost extends Provider
         if ($this->getApiType() === self::API_SHIPPING) {
             $config['password'] = $this->getPassword();
             $config['accountNumber'] = $this->getAccountNumber();
+            $config['useShipmentPrices'] = $this->useShipmentPrices;
         }
 
         return $config;
