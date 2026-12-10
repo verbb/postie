@@ -8,8 +8,10 @@ TNT Australia supports the following APIs:
 ## API Credentials
 In order to use TNT Australia, you'll need to connect to their API. 
 
-1. Go to <a href="https://www.tnt.com/express/en_au/site/shipping-tools.html" target="_blank">TNT Australia Shipping Tools</a> and register for API access.
+1. Ask your TNT account manager or TNT sales to turn on TNT's Rated Transit Time service for your TNT business account. TNT doesn't offer API sign-up online.
 1. Copy the **Account Number** from TNT Australia and paste in the **Account Number** field in Postie.
 1. Copy the **Username** from TNT Australia and paste in the **Username** field in Postie.
 1. Copy the **Password** from TNT Australia and paste in the **Password** field in Postie.
 
+## Test Environment
+With **Use Production API** off, Postie fetches rates from TNT's test environment, which returns test prices and needs separate test credentials from TNT. If you've entered your production credentials, turn **Use Production API** on.
