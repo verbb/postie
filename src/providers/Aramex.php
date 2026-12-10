@@ -38,6 +38,8 @@ class Aramex extends Provider
     public ?string $accountEntity = null;
     public ?string $accountCountryCode = null;
     public ?string $source = null;
+    public ?string $productType = null;
+    public ?string $domesticProductType = null;
 
 
     // Public Methods
@@ -83,6 +85,16 @@ class Aramex extends Provider
         return App::parseEnv($this->source);
     }
 
+    public function getProductType(): ?string
+    {
+        return App::parseEnv($this->productType);
+    }
+
+    public function getDomesticProductType(): ?string
+    {
+        return App::parseEnv($this->domesticProductType);
+    }
+
     public function defineRules(): array
     {
         $rules = parent::defineRules();
@@ -105,6 +117,10 @@ class Aramex extends Provider
         $config['accountEntity'] = $this->getAccountEntity();
         $config['accountCountryCode'] = $this->getAccountCountryCode();
         $config['source'] = $this->getSource();
+
+        // Shippy quotes Priority Parcel Express (PPX) when the product type is blank, and domestic shipments as the express product unless a domestic one is set
+        $config['productType'] = $this->getProductType() ?: null;
+        $config['domesticProductType'] = $this->getDomesticProductType() ?: null;
 
         return $config;
     }
