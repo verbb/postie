@@ -7,6 +7,7 @@
 - Added the Include VAT and Use Net Prices settings to Bring. Net prices are the prices of your Bring customer agreement and need a Customer Number.
 - Added the Transmit Shipments setting to Canada Post, which transmits each shipment as its label is created instead of adding it to a group.
 - Added the Rate Type setting to FedEx, for showing FedEx’s list rates instead of your account rates.
+- Added the Tracking Client ID and Tracking Client Secret settings to FedEx, for tracking with a separate FedEx Track API project.
 
 ### Changed
 - Updated `verbb/shippy` to 1.5.0.

@@ -17,3 +17,6 @@ In order to use FedEx, you'll need to connect to their API.
 
 ## Rates
 FedEx rates are your FedEx account rates by default. To show FedEx's list rates instead, set **Rate Type** to **List rates**.
+
+## Tracking
+FedEx's Track API can be in a separate FedEx project from rates and labels. If yours is, copy that project's **API Key** and **Secret Key** into the **Tracking Client ID** and **Tracking Client Secret** fields in Postie. Leave them blank to track with the **Client ID** and **Client Secret**.
