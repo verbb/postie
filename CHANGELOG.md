@@ -14,6 +14,7 @@
 ### Changed
 - Updated `verbb/shippy` to 1.5.0.
 - USPS and TNT Australia now use their test environments when Use Production API is off. **If you’ve entered production credentials with Use Production API off, turn it on when you update, or you’ll get test rates and labels.**
+- UPS Require Signature and Include Insurance now take effect, so UPS rates include their charges for stores that turned them on.
 - Canada Post rates now use your contract prices when a Contract ID is set, for either API. The Contract ID field now shows for the Rates Only API too. **If you use the Rates Only API, check the Contract ID field when you update, as a Contract ID saved before you switched APIs will now change your rates. Clear it to keep your commercial prices.**
 - TNT Australia packages are now limited to 70kg for every destination, as TNT only quotes shipments within Australia.
 - Provider connection errors are no longer shown with a `500` status code, as the provider never responded.

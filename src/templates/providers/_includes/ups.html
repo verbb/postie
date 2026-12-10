@@ -38,7 +38,7 @@
 
 {{ forms.selectField({
     label: 'Require Signature' | t('postie'),
-    instructions: 'Whether parcels require a signature from the receiver. This will effect rates.' | t('postie'),
+    instructions: 'Select whether parcels need a signature from the receiver on delivery, which UPS charges for.' | t('postie'),
     id: 'requireSignature',
     name: 'requireSignature',
     value: provider.requireSignature ?? '',
