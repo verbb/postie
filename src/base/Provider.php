@@ -381,7 +381,15 @@ abstract class Provider extends SavableComponent implements ProviderInterface
         ]);
 
         // Fetch the labels and shipping info
-        return $shipment->getLabels($rate);
+        return $shipment->getLabels($rate, $this->getLabelOptions());
+    }
+
+    /**
+     * Carrier-specific label options from the provider's settings, merged over the shipment's own label options.
+     */
+    public function getLabelOptions(): array
+    {
+        return [];
     }
 
     public function getMaxPackageWeight(Order $order): ?int

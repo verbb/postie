@@ -41,6 +41,7 @@ class CanadaPost extends Provider
     public ?string $username = null;
     public ?string $password = null;
     public array $additionalOptions = [];
+    public bool $transmitShipment = false;
 
     private int $maxWeight = 30000; // 30kg
 
@@ -96,6 +97,17 @@ class CanadaPost extends Provider
         }
 
         return $config;
+    }
+
+    public function getLabelOptions(): array
+    {
+        $options = parent::getLabelOptions();
+
+        if ($this->transmitShipment) {
+            $options['transmitShipment'] = true;
+        }
+
+        return $options;
     }
 
     public function getMaxPackageWeight(Order $order): ?int
