@@ -403,7 +403,7 @@
     {{ forms.lightswitchField({
         label: 'Use Production API' | t('postie'),
         name: 'isProduction',
-        info: 'test',
+        info: 'Whether to use the carrier’s live API. When this is off, carriers with a test environment, such as USPS and TNT Australia, use it instead, which returns test rates and labels and may need separate test credentials.' | t('postie'),
         on: provider.isProduction(),
     }) }}
 </div>

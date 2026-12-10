@@ -18,6 +18,7 @@
 - Provider connection errors are no longer shown with a `500` status code, as the provider never responded.
 
 ### Fixed
+- Fixed the Use Production API setting’s info showing “test” instead of explaining the setting.
 - Fixed Bring’s Customer Number field being labelled Username.
 - Fixed provider responses that couldn’t be read being treated as returning no rates. They’re now reported as errors.
 - Fixed Restrict Services matching different service codes that PHP treats as equal, such as `01` and `1`.
