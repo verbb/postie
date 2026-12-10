@@ -15,3 +15,5 @@ In order to use FedEx, you'll need to connect to their API.
 1. Copy the **Secret Key** from FedEx and paste in the **Client Secret** field in Postie.
 1. Copy the **Shipping Account** from FedEx and paste in the **Account Number** field in Postie.
 
+## Rates
+FedEx rates are your FedEx account rates by default. To show FedEx's list rates instead, set **Rate Type** to **List rates**.
