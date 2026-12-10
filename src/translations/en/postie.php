@@ -86,7 +86,7 @@ return [
   'Enter your {name} Client ID here.' => 'Enter your {name} Client ID here.',
   'Enter your {name} Client Secret here.' => 'Enter your {name} Client Secret here.',
   'Enter your Royal Mail Click & Drop API Key here.' => 'Enter your Royal Mail Click & Drop API Key here.',
-  'Enter your {name} Contract ID here.' => 'Enter your {name} Contract ID here.',
+  'Enter your {name} Contract ID here. It’s required for labels, and rates use your contract prices when it’s set.' => 'Enter your {name} Contract ID here. It’s required for labels, and rates use your contract prices when it’s set.',
   'Enter your {name} Customer Number here.' => 'Enter your {name} Customer Number here.',
   'Enter your {name} Customer Number here. It’s required for labels and net prices.' => 'Enter your {name} Customer Number here. It’s required for labels and net prices.',
   'Enter your {name} Customer Registration ID (CRID) here.' => 'Enter your {name} Customer Registration ID (CRID) here.',

@@ -67,19 +67,18 @@
     errors: provider.getErrors('additionalOptions'),
 }) }}
 
-<div class="api-type-shipping {% if provider.apiType != 'shipping' %}hidden{% endif %}" style="margin-bottom: 24px;">
-    {{ forms.autosuggestField({
-        label: 'Contract ID' | t('postie'),
-        instructions: 'Enter your {name} Contract ID here.' | t('postie', { name: provider.displayName() }),
-        id: 'contractId',
-        name: 'contractId',
-        value: provider.contractId ?? '',
-        required: true,
-        suggestEnvVars: true,
-        warning: macros.configWarning("providers.#{provider.handle}.contractId", 'postie'),
-        errors: provider.getErrors('contractId'),
-    }) }}
+{{ forms.autosuggestField({
+    label: 'Contract ID' | t('postie'),
+    instructions: 'Enter your {name} Contract ID here. It’s required for labels, and rates use your contract prices when it’s set.' | t('postie', { name: provider.displayName() }),
+    id: 'contractId',
+    name: 'contractId',
+    value: provider.contractId ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.contractId", 'postie'),
+    errors: provider.getErrors('contractId'),
+}) }}
 
+<div class="api-type-shipping {% if provider.apiType != 'shipping' %}hidden{% endif %}" style="margin-bottom: 24px;">
     {{ forms.lightswitchField({
         label: 'Transmit Shipments' | t('postie'),
         instructions: 'Whether each shipment is transmitted to Canada Post when its label is created, which bills it straight away and means it can’t be voided. When this is off, shipments are added to a group that you transmit to Canada Post yourself.' | t('postie'),
@@ -90,4 +89,3 @@
         errors: provider.getErrors('transmitShipment'),
     }) }}
 </div>
-
