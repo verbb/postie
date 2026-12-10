@@ -149,3 +149,25 @@
     warning: macros.configWarning("providers.#{provider.handle}.freightShipperCountryCode", 'postie'),
     errors: provider.getErrors('freightShipperCountryCode'),
 }) }}
+
+{{ forms.selectField({
+    label: 'Freight Class' | t('postie'),
+    instructions: 'Select the freight class of your shipments. Class 50 is FedEx’s lowest class, so rates for denser or more fragile freight will be too low with it.' | t('postie'),
+    id: 'freightClass',
+    name: 'freightClass',
+    value: provider.freightClass ?? 'CLASS_050',
+    options: provider.getFreightClassOptions(),
+    warning: macros.configWarning("providers.#{provider.handle}.freightClass", 'postie'),
+    errors: provider.getErrors('freightClass'),
+}) }}
+
+{{ forms.selectField({
+    label: 'Packaging Type' | t('postie'),
+    instructions: 'Select the FedEx packaging type each package is sent as.' | t('postie'),
+    id: 'subPackagingType',
+    name: 'subPackagingType',
+    value: provider.subPackagingType ?? '',
+    options: provider.getSubPackagingTypeOptions(),
+    warning: macros.configWarning("providers.#{provider.handle}.subPackagingType", 'postie'),
+    errors: provider.getErrors('subPackagingType'),
+}) }}

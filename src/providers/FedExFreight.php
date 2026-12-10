@@ -54,6 +54,8 @@ class FedExFreight extends FedEx
     public ?string $freightShipperZipcode = null;
     public ?string $freightShipperStateCode = null;
     public ?string $freightShipperCountryCode = null;
+    public ?string $freightClass = null;
+    public ?string $subPackagingType = null;
 
     private float $maxWeight = 68038.9; // 150lbs
 
@@ -126,6 +128,45 @@ class FedExFreight extends FedEx
         return App::parseEnv($this->freightShipperCountryCode);
     }
 
+    public function getFreightClassOptions(): array
+    {
+        // FedEx's freight classes, which follow the NMFC classes
+        return [
+            ['label' => Craft::t('postie', 'Class {class}', ['class' => '50']), 'value' => 'CLASS_050'],
+            ['label' => Craft::t('postie', 'Class {class}', ['class' => '55']), 'value' => 'CLASS_055'],
+            ['label' => Craft::t('postie', 'Class {class}', ['class' => '60']), 'value' => 'CLASS_060'],
+            ['label' => Craft::t('postie', 'Class {class}', ['class' => '65']), 'value' => 'CLASS_065'],
+            ['label' => Craft::t('postie', 'Class {class}', ['class' => '70']), 'value' => 'CLASS_070'],
+            ['label' => Craft::t('postie', 'Class {class}', ['class' => '77.5']), 'value' => 'CLASS_077_5'],
+            ['label' => Craft::t('postie', 'Class {class}', ['class' => '85']), 'value' => 'CLASS_085'],
+            ['label' => Craft::t('postie', 'Class {class}', ['class' => '92.5']), 'value' => 'CLASS_092_5'],
+            ['label' => Craft::t('postie', 'Class {class}', ['class' => '100']), 'value' => 'CLASS_100'],
+            ['label' => Craft::t('postie', 'Class {class}', ['class' => '110']), 'value' => 'CLASS_110'],
+            ['label' => Craft::t('postie', 'Class {class}', ['class' => '125']), 'value' => 'CLASS_125'],
+            ['label' => Craft::t('postie', 'Class {class}', ['class' => '150']), 'value' => 'CLASS_150'],
+            ['label' => Craft::t('postie', 'Class {class}', ['class' => '175']), 'value' => 'CLASS_175'],
+            ['label' => Craft::t('postie', 'Class {class}', ['class' => '200']), 'value' => 'CLASS_200'],
+            ['label' => Craft::t('postie', 'Class {class}', ['class' => '250']), 'value' => 'CLASS_250'],
+            ['label' => Craft::t('postie', 'Class {class}', ['class' => '300']), 'value' => 'CLASS_300'],
+            ['label' => Craft::t('postie', 'Class {class}', ['class' => '400']), 'value' => 'CLASS_400'],
+            ['label' => Craft::t('postie', 'Class {class}', ['class' => '500']), 'value' => 'CLASS_500'],
+        ];
+    }
+
+    public function getSubPackagingTypeOptions(): array
+    {
+        return [
+            ['label' => Craft::t('postie', 'Default (bag for rates, pallet for labels)'), 'value' => ''],
+            ['label' => Craft::t('postie', 'Box'), 'value' => 'BOX'],
+            ['label' => Craft::t('postie', 'Carton'), 'value' => 'CARTON'],
+            ['label' => Craft::t('postie', 'Crate'), 'value' => 'CRATE'],
+            ['label' => Craft::t('postie', 'Drum'), 'value' => 'DRUM'],
+            ['label' => Craft::t('postie', 'Pallet'), 'value' => 'PALLET'],
+            ['label' => Craft::t('postie', 'Skid'), 'value' => 'SKID'],
+            ['label' => Craft::t('postie', 'Other'), 'value' => 'OTHER'],
+        ];
+    }
+
     public function defineRules(): array
     {
         $rules = parent::defineRules();
@@ -141,6 +182,10 @@ class FedExFreight extends FedEx
     {
         $config = parent::getCarrierConfig();
         $config['freightAccountNumber'] = $this->getFreightAccountNumber();
+
+        // Shippy uses class 50, and bags for rates and pallets for labels, when these are blank
+        $config['freightClass'] = $this->freightClass ?: null;
+        $config['subPackagingType'] = $this->subPackagingType ?: null;
 
         // Format address information
         $config['billing'] = new Address([
