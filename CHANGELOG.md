@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### Changed
-- Updated `verbb/shippy` to 1.4.0.
+- Updated `verbb/shippy` to 1.5.0.
 - Provider connection errors are no longer shown with a `500` status code, as the provider never responded.
 
 ### Fixed
