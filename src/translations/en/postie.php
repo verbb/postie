@@ -119,7 +119,7 @@ return [
   'Enter your {name} Mailer ID (MID) here.' => 'Enter your {name} Mailer ID (MID) here.',
   'Enter your {name} Password here.' => 'Enter your {name} Password here.',
   'Enter your {name} Sendle ID here.' => 'Enter your {name} Sendle ID here.',
-  'Enter your {name} Site Code here.' => 'Enter your {name} Site Code here.',
+  'Enter your {name} Site Code here. It’s required to create labels.' => 'Enter your {name} Site Code here. It’s required to create labels.',
   'Enter your {name} Source here.' => 'Enter your {name} Source here.',
   'Enter your {name} Test API Key here.' => 'Enter your {name} Test API Key here.',
   'Enter your {name} Username here.' => 'Enter your {name} Username here.',

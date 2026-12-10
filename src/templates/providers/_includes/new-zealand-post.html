@@ -39,7 +39,7 @@
 
 {{ forms.autosuggestField({
     label: 'Site Code' | t('postie'),
-    instructions: 'Enter your {name} Site Code here.' | t('postie', { name: provider.displayName() }),
+    instructions: 'Enter your {name} Site Code here. It’s required to create labels.' | t('postie', { name: provider.displayName() }),
     id: 'siteCode',
     name: 'siteCode',
     value: provider.siteCode ?? '',
