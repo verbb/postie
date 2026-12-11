@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.0.24 - 2026-12-11
 
 ### Changed
 - Updated `verbb/shippy` to 1.4.0.
