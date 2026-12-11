@@ -47,3 +47,25 @@
     warning: macros.configWarning("providers.#{provider.handle}.rateType", 'postie'),
     errors: provider.getErrors('rateType'),
 }) }}
+
+{{ forms.autosuggestField({
+    label: 'Tracking Client ID' | t('postie'),
+    instructions: 'Enter the API Key of a separate FedEx project for the Track API here. Leave blank to track with the **Client ID** and **Client Secret**.' | t('postie'),
+    id: 'trackingClientId',
+    name: 'trackingClientId',
+    value: provider.trackingClientId ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.trackingClientId", 'postie'),
+    errors: provider.getErrors('trackingClientId'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Tracking Client Secret' | t('postie'),
+    instructions: 'Enter the Secret Key of a separate FedEx project for the Track API here. It’s required when **Tracking Client ID** is set.' | t('postie'),
+    id: 'trackingClientSecret',
+    name: 'trackingClientSecret',
+    value: provider.trackingClientSecret ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.trackingClientSecret", 'postie'),
+    errors: provider.getErrors('trackingClientSecret'),
+}) }}

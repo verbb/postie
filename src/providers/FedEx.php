@@ -174,6 +174,8 @@ class FedEx extends Provider
     public ?string $clientSecret = null;
     public ?string $accountNumber = null;
     public ?string $rateType = null;
+    public ?string $trackingClientId = null;
+    public ?string $trackingClientSecret = null;
 
     private float $maxWeight = 68038.9; // 150lbs
 
@@ -196,6 +198,16 @@ class FedEx extends Provider
         return App::parseEnv($this->accountNumber);
     }
 
+    public function getTrackingClientId(): ?string
+    {
+        return App::parseEnv($this->trackingClientId);
+    }
+
+    public function getTrackingClientSecret(): ?string
+    {
+        return App::parseEnv($this->trackingClientSecret);
+    }
+
     public function getRateTypeOptions(): array
     {
         // Shippy's FedEx rate types, written out so the options don't need Shippy 1.5's constants
@@ -213,6 +225,11 @@ class FedEx extends Provider
             return $model->enabled;
         }];
 
+        // A separate Track API project needs both of its keys
+        $rules[] = [['trackingClientSecret'], 'required', 'when' => function($model) {
+            return $model->enabled && $model->getTrackingClientId();
+        }];
+
         return $rules;
     }
 
@@ -223,6 +240,10 @@ class FedEx extends Provider
         $config['clientSecret'] = $this->getClientSecret();
         $config['accountNumber'] = $this->getAccountNumber();
         $config['rateType'] = $this->rateType;
+
+        // Tracking only uses separate keys when a Track API Client ID is set
+        $config['trackingClientId'] = $this->getTrackingClientId() ?: null;
+        $config['trackingClientSecret'] = $this->getTrackingClientSecret() ?: null;
 
         return $config;
     }
