@@ -17,6 +17,7 @@
 - Canada Post rates now use your contract prices when a Contract ID is set, for either API. The Contract ID field now shows for the Rates Only API too. **If you use the Rates Only API, check the Contract ID field when you update, as a Contract ID saved before you switched APIs will now change your rates. Clear it to keep your commercial prices.**
 
 ### Fixed
+- Fixed the Use Production API setting’s info showing “test” instead of explaining the setting.
 - Fixed Bring’s Customer Number field being labelled Username.
 
 ## 4.0.24 - 2026-12-11

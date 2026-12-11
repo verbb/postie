@@ -302,6 +302,7 @@ return [
   'Whether to restrict the services returned from the provider, or allow all.' => 'Whether to restrict the services returned from the provider, or allow all.',
   'Whether to return rates where the order amount is greater than what will be compensated.' => 'Whether to return rates where the order amount is greater than what will be compensated.',
   'Whether to return rates with VAT included.' => 'Whether to return rates with VAT included.',
+  'Whether to use the carrier’s live API. When this is off, carriers with a test environment, such as USPS and TNT Australia, use it instead, which returns test rates and labels and may need separate test credentials.' => 'Whether to use the carrier’s live API. When this is off, carriers with a test environment, such as USPS and TNT Australia, use it instead, which returns test rates and labels and may need separate test credentials.',
   'Whether to use the legacy API. Use this only if your app was created on {url}.' => 'Whether to use the legacy API. Use this only if your app was created on {url}.',
   'Whether to use the {name} testing endpoint.' => 'Whether to use the {name} testing endpoint.',
   'Whether to use UPS Negotiated Rates. This must be enabled on your UPS account.' => 'Whether to use UPS Negotiated Rates. This must be enabled on your UPS account.',
