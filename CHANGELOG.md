@@ -4,9 +4,13 @@
 
 ### Added
 - Added the Use Shipment Prices setting to Australia Post, which quotes Shipping and Tracking rates with the total Australia Post charges for the shipment, including surcharges such as fuel.
+- Added the Include VAT and Use Net Prices settings to Bring. Net prices are the prices of your Bring customer agreement and need a Customer Number.
 
 ### Changed
 - Updated `verbb/shippy` to 1.5.0.
+
+### Fixed
+- Fixed Bring’s Customer Number field being labelled Username.
 
 ## 4.0.24 - 2026-12-11
 

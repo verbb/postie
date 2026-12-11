@@ -33,6 +33,8 @@ class Bring extends Provider
     public ?string $username = null;
     public ?string $apiKey = null;
     public ?string $customerNumber = null;
+    public bool $includeVat = true;
+    public bool $useNetPrices = false;
 
 
     // Public Methods
@@ -61,8 +63,9 @@ class Bring extends Provider
             return $model->enabled;
         }];
 
+        // Labels and net prices both need the customer number
         $rules[] = [['customerNumber'], 'required', 'when' => function($model) {
-            return $model->enabled && $model->getApiType() === self::API_SHIPPING;
+            return $model->enabled && ($model->getApiType() === self::API_SHIPPING || $model->useNetPrices);
         }];
 
         return $rules;
@@ -75,7 +78,11 @@ class Bring extends Provider
         $config['apiKey'] = $this->getApiKey();
         $config['clientUrl'] = UrlHelper::siteUrl('/');
 
-        if ($this->getApiType() === self::API_SHIPPING) {
+        $config['includeVat'] = $this->includeVat;
+        $config['useNetPrices'] = $this->useNetPrices;
+
+        // Rates only send the customer number when net prices are on, so it's safe to pass for either API
+        if ($this->getApiType() === self::API_SHIPPING || $this->useNetPrices) {
             $config['customerNumber'] = $this->getCustomerNumber();
         }
 

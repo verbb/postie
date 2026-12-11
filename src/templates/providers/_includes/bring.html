@@ -39,16 +39,33 @@
     errors: provider.getErrors('apiKey'),
 }) }}
 
-<div class="api-type-shipping {% if provider.apiType != 'shipping' %}hidden{% endif %}" style="margin-bottom: 24px;">
-    {{ forms.autosuggestField({
-        label: 'Username' | t('postie'),
-        instructions: 'Enter your {name} Customer Number here.' | t('postie', { name: provider.displayName() }),
-        id: 'customerNumber',
-        name: 'customerNumber',
-        value: provider.customerNumber ?? '',
-        required: true,
-        suggestEnvVars: true,
-        warning: macros.configWarning("providers.#{provider.handle}.customerNumber", 'postie'),
-        errors: provider.getErrors('customerNumber'),
-    }) }}
-</div>
+{{ forms.autosuggestField({
+    label: 'Customer Number' | t('postie'),
+    instructions: 'Enter your {name} Customer Number here. It’s required for labels and net prices.' | t('postie', { name: provider.displayName() }),
+    id: 'customerNumber',
+    name: 'customerNumber',
+    value: provider.customerNumber ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.customerNumber", 'postie'),
+    errors: provider.getErrors('customerNumber'),
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Include VAT' | t('postie'),
+    instructions: 'Whether to return rates with VAT included.' | t('postie'),
+    id: 'includeVat',
+    name: 'includeVat',
+    on: provider.includeVat ?? true,
+    warning: macros.configWarning("providers.#{provider.handle}.includeVat", 'postie'),
+    errors: provider.getErrors('includeVat'),
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Use Net Prices' | t('postie'),
+    instructions: 'Whether rates use the net prices of your Bring customer agreement instead of list prices. This needs a **Customer Number**, and services Bring can’t calculate a net price for use the list price.' | t('postie'),
+    id: 'useNetPrices',
+    name: 'useNetPrices',
+    on: provider.useNetPrices ?? false,
+    warning: macros.configWarning("providers.#{provider.handle}.useNetPrices", 'postie'),
+    errors: provider.getErrors('useNetPrices'),
+}) }}
