@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- Added the Use Shipment Prices setting to Australia Post, which quotes Shipping and Tracking rates with the total Australia Post charges for the shipment, including surcharges such as fuel.
+
 ### Changed
 - Updated `verbb/shippy` to 1.5.0.
 

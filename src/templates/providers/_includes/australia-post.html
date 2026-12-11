@@ -51,4 +51,14 @@
         warning: macros.configWarning("providers.#{provider.handle}.accountNumber", 'postie'),
         errors: provider.getErrors('accountNumber'),
     }) }}
+
+    {{ forms.lightswitchField({
+        label: 'Use Shipment Prices' | t('postie'),
+        instructions: 'Whether rates are the total Australia Post charges for the shipment, including surcharges such as fuel. Rates are named by their Australia Post product ID when this is on.' | t('postie'),
+        id: 'useShipmentPrices',
+        name: 'useShipmentPrices',
+        on: provider.useShipmentPrices ?? false,
+        warning: macros.configWarning("providers.#{provider.handle}.useShipmentPrices", 'postie'),
+        errors: provider.getErrors('useShipmentPrices'),
+    }) }}
 </div>
