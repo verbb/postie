@@ -79,5 +79,15 @@
         warning: macros.configWarning("providers.#{provider.handle}.contractId", 'postie'),
         errors: provider.getErrors('contractId'),
     }) }}
+
+    {{ forms.lightswitchField({
+        label: 'Transmit Shipments' | t('postie'),
+        instructions: 'Whether each shipment is transmitted to Canada Post when its label is created, which bills it straight away and means it can’t be voided. When this is off, shipments are added to a group that you transmit to Canada Post yourself.' | t('postie'),
+        id: 'transmitShipment',
+        name: 'transmitShipment',
+        on: provider.transmitShipment ?? false,
+        warning: macros.configWarning("providers.#{provider.handle}.transmitShipment", 'postie'),
+        errors: provider.getErrors('transmitShipment'),
+    }) }}
 </div>
 

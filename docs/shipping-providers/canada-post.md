@@ -18,3 +18,6 @@ In order to use Canada Post, you'll need to connect to their API.
 To create labels, you'll be required to supply a few more details.
 
 1. Copy the **Contract ID** from Canada Post and paste in the **Contract ID** field in Postie.
+
+## Labels
+Each package is created as its own Canada Post shipment, with its own label. Shipments are added to a group, and Canada Post bills shipments that are never transmitted at full rates, so transmit each group from Canada Post. Alternatively, turn on **Transmit Shipments** to transmit each shipment as its label is created. A transmitted shipment is billed straight away and can't be voided.
