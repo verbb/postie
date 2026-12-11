@@ -15,3 +15,5 @@ In order to use TNT Australia, you'll need to connect to their API.
 
 ## Test Environment
 With **Use Production API** off, Postie fetches rates from TNT's test environment, which returns test prices and needs separate test credentials from TNT. If you've entered your production credentials, turn **Use Production API** on.
+
+TNT only quotes shipments within Australia, so international destinations don't return TNT rates.

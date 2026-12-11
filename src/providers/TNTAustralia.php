@@ -26,7 +26,7 @@ class TNTAustralia extends Provider
     {
         return TNTAustraliaCarrier::class;
     }
-    
+
 
     // Properties
     // =========================================================================
@@ -35,8 +35,7 @@ class TNTAustralia extends Provider
     public ?string $username = null;
     public ?string $password = null;
 
-    private int $maxDomesticWeight = 70000; // 70kg
-    private int $maxInternationalWeight = 500000; // 500kg
+    private int $maxWeight = 70000; // 70kg
 
 
     // Public Methods
@@ -80,11 +79,8 @@ class TNTAustralia extends Provider
 
     public function getMaxPackageWeight(Order $order): ?int
     {
-        if ($this->getIsInternational($order)) {
-            return $this->maxInternationalWeight;
-        }
-
-        return $this->maxDomesticWeight;
+        // TNT only quotes shipments within Australia, so there's no separate international limit
+        return $this->maxWeight;
     }
 
     public function getTestingOriginAddress(): Address
