@@ -66,7 +66,7 @@ class Postie extends Plugin
 
     public bool $hasCpSection = true;
     public bool $hasCpSettings = true;
-    public string $schemaVersion = '2.2.6';
+    public string $schemaVersion = '2.2.7';
     public string $minVersionRequired = '2.2.7';
 
 
@@ -215,6 +215,10 @@ class Postie extends Plugin
         Event::on(Order::class, Order::EVENT_AFTER_COMPLETE_ORDER, [$this->getRates(), 'handleCompletedOrder']);
         Event::on(Order::class, Order::EVENT_AFTER_SAVE, [$this->getRates(), 'handleOrderSave']);
 
+        // Orders whose shipping method only delivers to a pickup point need one chosen before checkout
+        Event::on(Order::class, Model::EVENT_AFTER_VALIDATE, [$this->getPickupPoints(), 'handleOrderValidate']);
+        Event::on(Order::class, Order::EVENT_BEFORE_COMPLETE_ORDER, [$this->getPickupPoints(), 'handleBeforeCompleteOrder']);
+
         // Add shipments tab to order edit page.
         Event::on(View::class, View::EVENT_BEFORE_RENDER_PAGE_TEMPLATE, function(TemplateEvent $event) {
             $userService = Craft::$app->getUser();
@@ -281,6 +285,7 @@ class Postie extends Plugin
             }
 
             $pref = Craft::$app->getRequest()->getIsCpRequest() ? 'enableDebugToolbarForCp' : 'enableDebugToolbarForSite';
+
             if (!$user->getPreference($pref)) {
                 return;
             }

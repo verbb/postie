@@ -10,6 +10,8 @@
 - Added the Tracking Client ID and Tracking Client Secret settings to FedEx, for tracking with a separate FedEx Track API project.
 - Added the Freight Class and Packaging Type settings to FedEx Freight. Freight class 50 is still the default.
 - Added the Product Type and Domestic Product Type settings to Aramex.
+- Added price tables to Royal Mail, PostNL and Colissimo, for quoting rates from your own prices, such as contract prices, instead of the carrier’s list prices. Price tables can be imported and exported as CSV. See [Price Tables](https://verbb.io/craft-plugins/postie/docs/v4/feature-tour/price-tables).
+- Added pickup points for providers whose carrier delivers to them. Customers can choose a pickup point at checkout through `craft.postie.getPickupPoints()` and the `postie/pickup-points/save` action, and orders using a service that only delivers to a pickup point can’t be paid for until one is chosen. Shipments send the chosen point to the carrier, and the order’s Shipments tab shows it. See [Pickup Points](https://verbb.io/craft-plugins/postie/docs/v4/feature-tour/pickup-points).
 
 ### Changed
 - Updated `verbb/shippy` to 1.5.0.

@@ -25,6 +25,11 @@ class RoyalMail extends Provider
         return RoyalMailCarrier::class;
     }
 
+    public static function supportsPriceTable(): bool
+    {
+        return true;
+    }
+
 
     // Properties
     // =========================================================================

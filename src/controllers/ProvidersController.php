@@ -16,7 +16,11 @@ use yii\web\BadRequestHttpException;
 use yii\web\NotFoundHttpException;
 use yii\web\Response;
 
+use InvalidArgumentException;
 use Throwable;
+
+use verbb\shippy\models\PriceTable;
+use verbb\shippy\models\PriceTableRow;
 
 class ProvidersController extends Controller
 {
@@ -243,8 +247,106 @@ class ProvidersController extends Controller
     }
 
 
+    /**
+     * Reads a CSV rate card into a provider's price table, returning the table's field for the settings page to show.
+     * Nothing is saved until the provider is.
+     */
+    public function actionImportPriceTable(): Response
+    {
+        $this->requirePostRequest();
+        $this->requireAcceptsJson();
+
+        $type = (string)$this->request->getRequiredBodyParam('type');
+        $provider = $this->_createPriceTableProvider($type);
+
+        try {
+            $priceTable = PriceTable::fromCsv((string)$this->request->getRequiredBodyParam('csv'));
+
+            // Also checks each row's service against the provider's
+            $provider->createPriceTable(array_map(fn(PriceTableRow $row) => [
+                'service' => $row->getService(),
+                'countries' => $row->getCountries(),
+                'maxWeight' => $row->getMaxWeight(),
+                'price' => $row->getPrice(),
+                'extraWeightPrice' => $row->getExtraWeightPrice(),
+            ], $priceTable->getRows()));
+        } catch (InvalidArgumentException $e) {
+            return $this->asFailure(Craft::t('postie', 'Couldn’t import the price table. {message}', [
+                'message' => $e->getMessage(),
+            ]));
+        }
+
+        $rows = [];
+
+        foreach ($priceTable->getRows() as $row) {
+            $rows[] = [
+                'service' => $row->getService(),
+                'countries' => implode(' ', $row->getCountries()),
+                'maxWeight' => (string)$row->getMaxWeight(),
+                'price' => (string)$row->getPrice(),
+                'extraWeightPrice' => $row->getExtraWeightPrice() === null ? '' : (string)$row->getExtraWeightPrice(),
+            ];
+        }
+
+        $provider->priceTable = $rows;
+
+        $view = $this->getView();
+
+        // Rendered in the same namespace as the provider's other settings, so the imported rows save with them
+        $html = $view->namespaceInputs(function() use ($view, $provider) {
+            return $view->renderTemplate('postie/providers/_price-table', [
+                'provider' => $provider,
+            ]);
+        }, 'types[' . $type . ']');
+
+        return $this->asSuccess(Craft::t('postie', 'Imported {count, plural, =1{one price} other{# prices}}. Save the provider to keep them.', [
+            'count' => count($rows),
+        ]), [
+            'html' => $html,
+            'headHtml' => $view->getHeadHtml(),
+            'bodyHtml' => $view->getBodyHtml(),
+        ]);
+    }
+
+    /**
+     * Writes a provider's price table, as currently entered on its settings page, as CSV.
+     */
+    public function actionExportPriceTable(): Response
+    {
+        $this->requirePostRequest();
+        $this->requireAcceptsJson();
+
+        $type = (string)$this->request->getRequiredBodyParam('type');
+        $provider = $this->_createPriceTableProvider($type);
+        $rows = $this->request->getBodyParam('types.' . $type . '.priceTable');
+        $provider->priceTable = is_array($rows) ? $rows : [];
+
+        try {
+            $csv = $provider->createPriceTable($provider->getPriceTableRows())->toCsv();
+        } catch (InvalidArgumentException $e) {
+            return $this->asFailure(Craft::t('postie', 'Couldn’t export the price table. {message}', [
+                'message' => $e->getMessage(),
+            ]));
+        }
+
+        return $this->asJson([
+            'csv' => $csv,
+            'filename' => trim(strtolower(preg_replace('/[^A-Za-z0-9]+/', '-', $provider::displayName())), '-') . '-price-table.csv',
+        ]);
+    }
+
+
     // Private Methods
     // =========================================================================
+
+    private function _createPriceTableProvider(string $type): ProviderInterface
+    {
+        if (!in_array($type, Postie::$plugin->getProviders()->getRegisteredProviders(), true) || !$type::supportsPriceTable()) {
+            throw new BadRequestHttpException("Invalid provider type: $type");
+        }
+
+        return Postie::$plugin->getProviders()->createProvider($type);
+    }
 
     private function _getProviderFromPost(): array
     {
@@ -257,6 +359,10 @@ class ProvidersController extends Controller
         // Normalize the settings a bit more
         $services = $services === '' ? [] : $services;
         $boxSizes = $boxSizes === '' ? [] : $boxSizes;
+
+        if (($settings['priceTable'] ?? null) === '') {
+            $settings['priceTable'] = [];
+        }
 
         return [
             'id' => $providerId ?: null,

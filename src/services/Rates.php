@@ -56,18 +56,30 @@ class Rates extends Component
         }
 
         try {
-            $rate = new Rate();
+            $provider = $shippingMethod->provider;
+
+            // A pickup point chosen during checkout waits in a rate with no service, which this rate takes over
+            $rate = $this->getPendingRateForOrder($order->id, $provider->handle) ?? new Rate();
             $rate->orderId = $order->id;
-            $rate->providerHandle = $shippingMethod->provider->handle;
+            $rate->providerHandle = $provider->handle;
             $rate->rate = $shippingMethod->rate;
             $rate->service = $shippingMethod->handle;
             $rate->response = $shippingMethod->rateOptions;
+
+            // Carriers with services just for pickup points deliver other services to the customer's address, so a
+            // point chosen before switching to one of those mustn't be sent with its labels
+            if ($rate->pickupPoint && $provider::supportsPickupPoints() && $provider::getCarrierClass()::getPickupPointServiceCodes() && !$provider->isPickupPointService($rate->service)) {
+                $rate->pickupPoint = null;
+            }
 
             if (!$this->saveRate($rate)) {
                 Postie::error('Unable to save rate for order {id}: “{errors}”.', [
                     'id' => $order->id,
                     'errors' => Json::encode($rate->getErrors()),
                 ]);
+            } else {
+                // Points chosen for other providers' shipping methods no longer apply
+                $this->deletePendingRatesForOrder($order->id);
             }
         } catch (Throwable $e) {
             Postie::error('Unable to store Postie shipping rate for order {id}: “{message}” {file}:{line}', [
@@ -111,6 +123,29 @@ class Rates extends Component
         return $this->_rates()->where('orderId', $orderId)->all();
     }
 
+    /**
+     * The rate holding a pickup point chosen for an incomplete order, which has no service until the order is complete.
+     */
+    public function getPendingRateForOrder(int $orderId, string $providerHandle): ?Rate
+    {
+        foreach ($this->getRatesByOrderId($orderId) as $rate) {
+            if ($rate->providerHandle === $providerHandle && !$rate->service) {
+                return $rate;
+            }
+        }
+
+        return null;
+    }
+
+    public function deletePendingRatesForOrder(int $orderId): void
+    {
+        foreach ($this->getRatesByOrderId($orderId) as $rate) {
+            if (!$rate->service) {
+                $this->deleteRate($rate);
+            }
+        }
+    }
+
     public function saveRate(Rate $rate, bool $runValidation = true): bool
     {
         $isNewRate = !$rate->id;
@@ -124,6 +159,7 @@ class Rates extends Component
 
         if ($runValidation && !$rate->validate()) {
             Craft::info('Rate not saved due to validation error.', __METHOD__);
+
             return false;
         }
 
@@ -134,6 +170,7 @@ class Rates extends Component
         $rateRecord->service = $rate->service;
         $rateRecord->response = $rate->response;
         $rateRecord->errors = $rate->errors;
+        $rateRecord->pickupPoint = $rate->pickupPoint;
 
         // Save the record
         $rateRecord->save(false);
@@ -178,6 +215,8 @@ class Rates extends Component
             'id' => $rate->id,
         ]);
 
+        $this->_rates = null;
+
         if ($this->hasEventHandlers(self::EVENT_AFTER_DELETE_RATE)) {
             $this->trigger(self::EVENT_AFTER_DELETE_RATE, new RateEvent([
                 'rate' => $rate,
@@ -217,6 +256,7 @@ class Rates extends Component
                 'service',
                 'response',
                 'errors',
+                'pickupPoint',
                 'dateCreated',
                 'dateUpdated',
                 'uid',

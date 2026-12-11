@@ -2,6 +2,7 @@
 namespace verbb\postie\base;
 
 use verbb\postie\Postie;
+use verbb\postie\services\PickupPoints;
 use verbb\postie\services\Providers;
 use verbb\postie\services\Rates;
 use verbb\postie\services\Service;
@@ -54,6 +55,11 @@ trait PluginTrait
     // Public Methods
     // =========================================================================
 
+    public function getPickupPoints(): PickupPoints
+    {
+        return $this->get('pickupPoints');
+    }
+
     public function getProviders(): Providers
     {
         return $this->get('providers');
@@ -81,6 +87,7 @@ trait PluginTrait
     private function _registerComponents(): void
     {
         $this->setComponents([
+            'pickupPoints' => PickupPoints::class,
             'providers' => Providers::class,
             'rates' => Rates::class,
             'service' => Service::class,

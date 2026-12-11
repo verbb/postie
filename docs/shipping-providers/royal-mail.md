@@ -1,7 +1,7 @@
 # Royal Mail
 In order to use Royal Mail, you'll need to ensure you are using a valid United Kingdom address as your store location. You'll also need to ensure your Craft Commerce default currency is set to Pounds Sterling.
 
-Royal Mail do not offer live rates via their API. Prices are calculated from Royal Mail price tables built into Postie.
+Royal Mail do not offer live rates via their API. Prices are calculated from Royal Mail price tables built into Postie. To quote your own prices instead, such as your contract prices, add them to the provider's [price table](docs:feature-tour/price-tables).
 
 ## Support
 Royal Mail supports the following APIs:

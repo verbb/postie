@@ -24,6 +24,11 @@ class PostNL extends Provider
         return PostNLCarrier::class;
     }
 
+    public static function supportsPriceTable(): bool
+    {
+        return true;
+    }
+
     public function getTestingOriginAddress(): Address
     {
         return TestingHelper::getTestAddress('NO', ['locality' => 'Oslo']);

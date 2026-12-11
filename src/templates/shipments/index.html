@@ -6,6 +6,43 @@
 
 <div id="shipmentsTab" class="hidden">
     {% if rate %}
+        {% set pickupPoint = rate.getPickupPoint() %}
+
+        {% if pickupPoint %}
+            {% set pickupAddress = pickupPoint.address %}
+
+            <div class="pane postie-shipments-pane">
+                <div class="postie-shipments-pane-body">
+                    <div class="postie-shipments-buckets">
+                        <div class="postie-shipments-bucket">
+                            <div class="postie-shipments-bucket-label">{{ 'Pickup Point' | t('postie') }}</div>
+                            <div class="postie-shipments-bucket-value">
+                                <strong>{{ pickupPoint.name ?: pickupPoint.id }}</strong>
+
+                                {% if pickupAddress %}
+                                    {% set lines = [
+                                        pickupAddress.street1,
+                                        pickupAddress.street2,
+                                        [pickupAddress.postalCode, pickupAddress.city] | filter | join(' '),
+                                        pickupAddress.countryCode,
+                                    ] | filter %}
+
+                                    {% for line in lines %}
+                                        <br>{{ line }}
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="postie-shipments-bucket">
+                            <div class="postie-shipments-bucket-label">{{ 'Pickup Point ID' | t('postie') }}</div>
+                            <div class="postie-shipments-bucket-value"><code>{{ pickupPoint.id }}</code></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
         {% for shipment in order.shipments %}
             <div class="pane postie-shipments-pane">
                 <div class="flex flex-nowrap postie-shipments-pane-header">

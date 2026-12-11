@@ -89,6 +89,12 @@
 
             {% namespace 'types[' ~ providerType ~ ']' %}
                 {{ currentProvider.getSettingsHtml() | raw }}
+
+                {% if currentProvider.supportsPriceTable() %}
+                    <hr>
+
+                    {% include 'postie/providers/_price-table' with { provider: currentProvider } only %}
+                {% endif %}
             {% endnamespace %}
         </div>
     {% endfor %}

@@ -79,6 +79,7 @@ class Install extends Migration
             'service' => $this->string(),
             'response' => $this->longText(),
             'errors' => $this->text(),
+            'pickupPoint' => $this->text(),
             'dateCreated' => $this->dateTime()->notNull(),
             'dateUpdated' => $this->dateTime()->notNull(),
             'uid' => $this->uid(),
@@ -108,7 +109,7 @@ class Install extends Migration
     public function insertDefaultData(): void
     {
         $orderStatusService = Commerce::getInstance()->getOrderStatuses();
-        
+
         $statuses = [
             new OrderStatus([
                 'name' => 'Shipped',
