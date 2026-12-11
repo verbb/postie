@@ -231,6 +231,7 @@ return [
   'Select what time the shipment should be lodged.' => 'Select what time the shipment should be lodged.',
   'Select what type of pickup to use. This will affect rates.' => 'Select what type of pickup to use. This will affect rates.',
   'Select what type of pickup to use. This will effect rates.' => 'Select what type of pickup to use. This will effect rates.',
+  'Select whether parcels need a signature from the receiver on delivery, which UPS charges for.' => 'Select whether parcels need a signature from the receiver on delivery, which UPS charges for.',
   'Select whether rates are your FedEx account rates or FedEx’s list rates.' => 'Select whether rates are your FedEx account rates or FedEx’s list rates.',
   'Select which Order Status should be used to mark an order as partially shipped for Postie to update when lodging a shipment when printing labels.' => 'Select which Order Status should be used to mark an order as partially shipped for Postie to update when lodging a shipment when printing labels.',
   'Select which Order Status should be used to mark an order as shipped for Postie to update when lodging a shipment when printing labels.' => 'Select which Order Status should be used to mark an order as shipped for Postie to update when lodging a shipment when printing labels.',
