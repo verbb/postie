@@ -13,6 +13,7 @@
 
 ### Changed
 - Updated `verbb/shippy` to 1.5.0.
+- USPS and TNT Australia now use their test environments when Use Production API is off. **If you’ve entered production credentials with Use Production API off, turn it on when you update, or you’ll get test rates and labels.**
 - Canada Post rates now use your contract prices when a Contract ID is set, for either API. The Contract ID field now shows for the Rates Only API too. **If you use the Rates Only API, check the Contract ID field when you update, as a Contract ID saved before you switched APIs will now change your rates. Clear it to keep your commercial prices.**
 
 ### Fixed
