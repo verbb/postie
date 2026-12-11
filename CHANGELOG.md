@@ -9,6 +9,7 @@
 - Added the Rate Type setting to FedEx, for showing FedEx’s list rates instead of your account rates.
 - Added the Tracking Client ID and Tracking Client Secret settings to FedEx, for tracking with a separate FedEx Track API project.
 - Added the Freight Class and Packaging Type settings to FedEx Freight. Freight class 50 is still the default.
+- Added the Product Type and Domestic Product Type settings to Aramex.
 
 ### Changed
 - Updated `verbb/shippy` to 1.5.0.

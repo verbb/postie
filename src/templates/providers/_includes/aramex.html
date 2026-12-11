@@ -91,8 +91,30 @@
     id: 'source',
     name: 'source',
     value: provider.source ?? '',
-    required: true,
     suggestEnvVars: true,
     warning: macros.configWarning("providers.#{provider.handle}.source", 'postie'),
     errors: provider.getErrors('source'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Product Type' | t('postie'),
+    instructions: 'Enter the Aramex express product to quote rates for, such as `PPX` (Priority Parcel Express). Leave blank to use `PPX`.' | t('postie'),
+    id: 'productType',
+    name: 'productType',
+    value: provider.productType ?? '',
+    placeholder: 'PPX',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.productType", 'postie'),
+    errors: provider.getErrors('productType'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Domestic Product Type' | t('postie'),
+    instructions: 'Enter the Aramex domestic product to quote shipments within one country as, which Aramex can tell you for your account. Leave blank to quote them as the **Product Type**.' | t('postie'),
+    id: 'domesticProductType',
+    name: 'domesticProductType',
+    value: provider.domesticProductType ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.domesticProductType", 'postie'),
+    errors: provider.getErrors('domesticProductType'),
 }) }}
