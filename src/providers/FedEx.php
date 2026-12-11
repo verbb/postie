@@ -165,7 +165,7 @@ class FedEx extends Provider
     {
         return array_merge(...array_values(parent::getServiceList()));
     }
-    
+
 
     // Properties
     // =========================================================================
@@ -173,6 +173,7 @@ class FedEx extends Provider
     public ?string $clientId = null;
     public ?string $clientSecret = null;
     public ?string $accountNumber = null;
+    public ?string $rateType = null;
 
     private float $maxWeight = 68038.9; // 150lbs
 
@@ -195,6 +196,15 @@ class FedEx extends Provider
         return App::parseEnv($this->accountNumber);
     }
 
+    public function getRateTypeOptions(): array
+    {
+        // Shippy's FedEx rate types, written out so the options don't need Shippy 1.5's constants
+        return [
+            ['label' => Craft::t('postie', 'Account rates'), 'value' => 'ACCOUNT'],
+            ['label' => Craft::t('postie', 'List rates'), 'value' => 'LIST'],
+        ];
+    }
+
     public function defineRules(): array
     {
         $rules = parent::defineRules();
@@ -212,6 +222,7 @@ class FedEx extends Provider
         $config['clientId'] = $this->getClientId();
         $config['clientSecret'] = $this->getClientSecret();
         $config['accountNumber'] = $this->getAccountNumber();
+        $config['rateType'] = $this->rateType;
 
         return $config;
     }

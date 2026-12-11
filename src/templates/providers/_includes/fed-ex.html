@@ -36,3 +36,14 @@
     warning: macros.configWarning("providers.#{provider.handle}.accountNumber", 'postie'),
     errors: provider.getErrors('accountNumber'),
 }) }}
+
+{{ forms.selectField({
+    label: 'Rate Type' | t('postie'),
+    instructions: 'Select whether rates are your FedEx account rates or FedEx’s list rates.' | t('postie'),
+    id: 'rateType',
+    name: 'rateType',
+    value: provider.rateType ?? 'ACCOUNT',
+    options: provider.getRateTypeOptions(),
+    warning: macros.configWarning("providers.#{provider.handle}.rateType", 'postie'),
+    errors: provider.getErrors('rateType'),
+}) }}
