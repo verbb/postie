@@ -67,6 +67,7 @@ class RoyalMail extends Provider
     {
         $config = parent::getCarrierConfig();
         $config['ratesType'] = $this->ratesType;
+        $config['acceptTerms'] = $this->acceptTerms;
         $config['checkCompensation'] = $this->checkCompensation;
         $config['includeVat'] = $this->includeVat;
 

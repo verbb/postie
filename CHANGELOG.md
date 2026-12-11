@@ -21,6 +21,7 @@
 ### Fixed
 - Fixed the Use Production API setting’s info showing “test” instead of explaining the setting.
 - Fixed Bring’s Customer Number field being labelled Username.
+- Fixed Royal Mail’s `acceptTerms` provider setting having no effect.
 
 ## 4.0.24 - 2026-12-11
 
