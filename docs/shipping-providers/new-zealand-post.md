@@ -18,3 +18,8 @@ In order to use New Zealand Post, you'll need to connect to their API.
 " target="_blank">your application</a>.
 1. Copy the **Client ID** from New Zealand Post and paste in the **Client ID** field in Postie.
 1. Copy the **Client Secret** from New Zealand Post and paste in the **Client Secret** field in Postie.
+1. Copy your New Zealand Post **Account Number** and paste in the **Account Number** field in Postie.
+
+To create labels, you'll be required to supply a few more details.
+
+1. Ask New Zealand Post for the **Site Code** of the site your parcels are sent from, and paste it in the **Site Code** field in Postie.
