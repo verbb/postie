@@ -676,6 +676,9 @@ class Service extends Component
             return null;
         }
 
+        // Rates without a service only hold a pickup point chosen before the order was complete
+        $rates = array_values(array_filter($rates, fn(Rate $rate) => (bool)$rate->service));
+
         foreach ($rates as $rate) {
             if ($rate->service === $order->shippingMethodHandle) {
                 return $rate;

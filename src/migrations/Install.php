@@ -79,6 +79,7 @@ class Install extends Migration
             'service' => $this->string(),
             'response' => $this->longText(),
             'errors' => $this->text(),
+            'pickupPoint' => $this->text(),
             'dateCreated' => $this->dateTime()->notNull(),
             'dateUpdated' => $this->dateTime()->notNull(),
             'uid' => $this->uid(),

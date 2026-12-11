@@ -1,0 +1,28 @@
+{% import '_includes/forms' as forms %}
+{% import 'verbb-base/_macros' as macros %}
+
+{# Rendered inside the provider type's settings namespace, so the rows save with the provider's other settings. #}
+<div class="postie-price-table" data-type="{{ className(provider) }}">
+    {{ forms.editableTableField({
+        label: 'Price Table' | t('postie'),
+        instructions: 'Your own prices for {name}, such as contract prices. When the table has prices, rates come from it instead of {name}, and services without a price aren’t offered.' | t('postie', { name: provider.displayName() }),
+        id: 'priceTable',
+        name: 'priceTable',
+        cols: provider.getPriceTableSettings(),
+        rows: provider.getPriceTableRows(),
+        errors: provider.getErrors('priceTable'),
+        warning: macros.configWarning("providers.#{provider.handle}.priceTable", 'postie'),
+        addRowLabel: 'Add a price' | t('postie'),
+        allowAdd: true,
+        allowDelete: true,
+        allowReorder: true,
+    }) }}
+
+    <p class="light">{{ 'Countries are two-letter country codes, separated by spaces or commas. Use `domestic` for shipments within your store’s country. Weights are in kilograms, and the price per extra kg is added for each started kilogram above the max weight.' | t('postie') | md(inlineOnly: true) }}</p>
+
+    <div class="flex">
+        <button type="button" class="btn js-postie-price-table-import">{{ 'Import CSV' | t('postie') }}</button>
+        <button type="button" class="btn js-postie-price-table-export">{{ 'Export CSV' | t('postie') }}</button>
+        <input type="file" class="hidden js-postie-price-table-file" accept=".csv,.txt,text/csv">
+    </div>
+</div>

@@ -127,6 +127,7 @@ Supply your client configurations as per the below. Must be keyed with the handl
 - `markUpBase` - What the markup rate should be. Either `percentage` or `value`.
 - `packingMethod` - The packing method for box-packing calculation. Either `perItem`, `boxPacking` or `singleBox`.
 - `services` - A list of all enabled services, keyed by their service handle, and value of what you'd like to call it. Consult each providers `getServiceList()` function for options.
+- `priceTable` - Your own prices, for providers with a [price table](docs:feature-tour/price-tables).
 
 #### Services
 You can also expand the `services` setting to include additional information.

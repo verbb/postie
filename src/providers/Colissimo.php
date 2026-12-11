@@ -24,6 +24,11 @@ class Colissimo extends Provider
         return ColissimoCarrier::class;
     }
 
+    public static function supportsPriceTable(): bool
+    {
+        return true;
+    }
+
     public function getTestingOriginAddress(): Address
     {
         return TestingHelper::getTestAddress('FR', ['locality' => 'Paris']);

@@ -28,6 +28,76 @@ $(function() {
             })
         }
     });
+
+    // -----------------------------------------
+    // Price table CSV import and export
+    // -----------------------------------------
+
+    $(document).on('click', '.js-postie-price-table-import', function() {
+        $(this).closest('.postie-price-table').find('.js-postie-price-table-file').trigger('click');
+    });
+
+    $(document).on('change', '.js-postie-price-table-file', function() {
+        var $container = $(this).closest('.postie-price-table');
+        var file = this.files && this.files[0];
+
+        // Clear it, so choosing the same file again still imports it
+        this.value = '';
+
+        if (!file) {
+            return;
+        }
+
+        var reader = new FileReader();
+
+        reader.onload = function() {
+            var data = {
+                type: $container.data('type'),
+                csv: reader.result,
+            };
+
+            Craft.sendActionRequest('POST', 'postie/providers/import-price-table', { data })
+                .then((response) => {
+                    var $field = $(response.data.html);
+
+                    $container.replaceWith($field);
+                    Craft.appendHeadHtml(response.data.headHtml);
+                    Craft.appendBodyHtml(response.data.bodyHtml);
+                    Craft.initUiElements($field);
+                    Craft.cp.displayNotice(response.data.message);
+                })
+                .catch(({ response }) => {
+                    Craft.cp.displayError(response && response.data && response.data.message);
+                });
+        };
+
+        reader.readAsText(file);
+    });
+
+    $(document).on('click', '.js-postie-price-table-export', function() {
+        var $container = $(this).closest('.postie-price-table');
+        var data = $container.find('select, textarea, input').serialize() + '&type=' + encodeURIComponent($container.data('type'));
+
+        Craft.sendActionRequest('POST', 'postie/providers/export-price-table', { data })
+            .then((response) => {
+                var blob = new Blob([response.data.csv], { type: 'text/csv' });
+                var $link = $('<a/>', {
+                    href: URL.createObjectURL(blob),
+                    download: response.data.filename,
+                }).appendTo(Garnish.$bod);
+
+                $link[0].click();
+
+                // Revoked after the download starts, as some browsers cancel it otherwise
+                setTimeout(() => {
+                    URL.revokeObjectURL($link.attr('href'));
+                    $link.remove();
+                }, 1000);
+            })
+            .catch(({ response }) => {
+                Craft.cp.displayError(response && response.data && response.data.message);
+            });
+    });
 });
 
 Craft.Postie.ProviderRatesTest = Garnish.Base.extend({

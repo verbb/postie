@@ -3,10 +3,13 @@ namespace verbb\postie\models;
 
 use verbb\postie\Postie;
 use verbb\postie\base\ProviderInterface;
+use verbb\postie\helpers\PickupPointHelper;
 
 use craft\base\Model;
 
 use DateTime;
+
+use verbb\shippy\models\PickupPoint;
 
 class Rate extends Model
 {
@@ -20,6 +23,7 @@ class Rate extends Model
     public ?string $service = null;
     public mixed $response = null;
     public mixed $errors = null;
+    public mixed $pickupPoint = null;
     public ?DateTime $dateCreated = null;
     public ?DateTime $dateUpdated = null;
     public ?string $uid = null;
@@ -43,4 +47,11 @@ class Rate extends Model
         return null;
     }
 
+    /**
+     * The pickup point the customer chose at checkout, if any.
+     */
+    public function getPickupPoint(): ?PickupPoint
+    {
+        return PickupPointHelper::fromArray($this->pickupPoint);
+    }
 }

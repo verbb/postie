@@ -15,7 +15,9 @@
         "children": [
             "feature-tour/providers",
             "feature-tour/box-packing",
+            "feature-tour/price-tables",
             "feature-tour/displaying-rates",
+            "feature-tour/pickup-points",
             "feature-tour/shipments",
             "feature-tour/tracking-status",
             "feature-tour/permissions"

@@ -41,10 +41,13 @@ use verbb\shippy\events\RateEvent;
 use verbb\shippy\models\Address as ShippyAddress;
 use verbb\shippy\models\LabelResponse;
 use verbb\shippy\models\Package;
+use verbb\shippy\models\PickupPointResponse;
+use verbb\shippy\models\PriceTable;
 use verbb\shippy\models\Rate;
 use verbb\shippy\models\RateResponse;
 use verbb\shippy\models\Shipment;
 
+use InvalidArgumentException;
 use Throwable;
 
 abstract class Provider extends SavableComponent implements ProviderInterface
@@ -82,6 +85,26 @@ abstract class Provider extends SavableComponent implements ProviderInterface
     public static function getServiceList(): array
     {
         return static::getCarrierClass()::getServiceCodes();
+    }
+
+    /**
+     * Whether merchants can enter their own prices for this provider in a price table. Providers for carriers with
+     * static rates opt in by returning `true`. The table replaces any list prices the carrier ships with.
+     */
+    public static function supportsPriceTable(): bool
+    {
+        return false;
+    }
+
+    /**
+     * Whether customers can choose a pickup point for this provider, which follows its Shippy carrier.
+     */
+    public static function supportsPickupPoints(): bool
+    {
+        $carrierClass = static::getCarrierClass();
+
+        // A missing provider has no carrier
+        return $carrierClass && class_exists($carrierClass) && $carrierClass::supportsPickupPoints();
     }
 
     public static function getWeightUnit(): string
@@ -133,6 +156,7 @@ abstract class Provider extends SavableComponent implements ProviderInterface
     public array $services = [];
     public string $packingMethod = self::PACKING_SINGLE_BOX;
     public array $boxSizes = [];
+    public array $priceTable = [];
     public ?string $apiType = null;
 
     private bool|string $_enabled = true;
@@ -160,6 +184,11 @@ abstract class Provider extends SavableComponent implements ProviderInterface
         $attributes = parent::settingsAttributes();
         $attributes[] = 'apiType';
 
+        // The price table is saved with the provider's own settings, so it needs no column of its own
+        if (static::supportsPriceTable()) {
+            $attributes[] = 'priceTable';
+        }
+
         return $attributes;
     }
 
@@ -169,7 +198,30 @@ abstract class Provider extends SavableComponent implements ProviderInterface
 
         $rules[] = ['boxSizes', 'validateBoxSizes', 'skipOnEmpty' => false, 'skipOnError' => false];
 
+        if (static::supportsPriceTable()) {
+            $rules[] = ['priceTable', 'validatePriceTable'];
+        }
+
         return $rules;
+    }
+
+    public function beforeSave(bool $isNew): bool
+    {
+        // Saves the price table as a plain list, without the editable table's row keys or blank rows
+        if (static::supportsPriceTable()) {
+            $this->priceTable = $this->getPriceTableRows();
+        }
+
+        return parent::beforeSave($isNew);
+    }
+
+    public function validatePriceTable($attribute, $params, $validator): void
+    {
+        try {
+            $this->createPriceTable($this->getPriceTableRows());
+        } catch (InvalidArgumentException $e) {
+            $this->addError($attribute, $e->getMessage());
+        }
     }
 
     public function validateBoxSizes($attribute, $params, $validator): void
@@ -319,13 +371,174 @@ abstract class Provider extends SavableComponent implements ProviderInterface
             }
         }
 
-        return [
+        $config = [
             'isProduction' => $this->isProduction(),
             'allowedServiceCodes' => $services,
             'settings' => [
                 'provider' => $this,
             ],
         ];
+
+        if ($priceTable = $this->getPriceTable()) {
+            $config['priceTable'] = $priceTable;
+        }
+
+        return $config;
+    }
+
+    /**
+     * The price table's columns, in the same editable table style as box sizes.
+     */
+    public function getPriceTableSettings(): array
+    {
+        $services = [];
+
+        foreach (static::getServiceList() as $code => $name) {
+            $services[] = ['label' => $name, 'value' => $code];
+        }
+
+        return [
+            'service' => $services ? [
+                'type' => 'select',
+                'heading' => Craft::t('postie', 'Service'),
+                'options' => $services,
+            ] : [
+                'type' => 'singleline',
+                'heading' => Craft::t('postie', 'Service'),
+                'code' => true,
+            ],
+            'countries' => [
+                'type' => 'singleline',
+                'heading' => Craft::t('postie', 'Countries'),
+                'placeholder' => Craft::t('postie', 'domestic, DE, AT'),
+                'code' => true,
+            ],
+            'maxWeight' => [
+                'type' => 'singleline',
+                'heading' => Craft::t('postie', 'Max Weight'),
+                'placeholder' => 'kg',
+                'thin' => true,
+            ],
+            'price' => [
+                'type' => 'singleline',
+                'heading' => Craft::t('postie', 'Price'),
+                'thin' => true,
+            ],
+            'extraWeightPrice' => [
+                'type' => 'singleline',
+                'heading' => Craft::t('postie', 'Price per Extra kg'),
+                'placeholder' => Craft::t('postie', 'Optional'),
+                'thin' => true,
+            ],
+        ];
+    }
+
+    /**
+     * The price table's rows as a list, leaving out rows with nothing entered. Editable tables post rows keyed by
+     * their row ID, and a table with every row removed posts an empty string.
+     */
+    public function getPriceTableRows(): array
+    {
+        $rows = [];
+
+        foreach ($this->priceTable as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+
+            $values = [];
+
+            foreach (PriceTable::CSV_HEADERS as $attribute) {
+                $values[$attribute] = trim((string)($row[$attribute] ?? ''));
+            }
+
+            // A select column always has a value, so only the other columns show whether a row was filled in
+            if (implode('', array_slice($values, 1)) === '') {
+                continue;
+            }
+
+            $rows[] = $values;
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Creates a Shippy price table from rows, naming the row of the first invalid one.
+     *
+     * @throws InvalidArgumentException
+     */
+    public function createPriceTable(array $rows): PriceTable
+    {
+        $priceTable = new PriceTable();
+        $services = static::getServiceList();
+
+        foreach (array_values($rows) as $index => $row) {
+            try {
+                $service = trim((string)($row['service'] ?? ''));
+
+                // Shippy ignores rows for services the carrier doesn't list, so they'd never price anything
+                if ($services && $service !== '' && !array_key_exists($service, $services)) {
+                    throw new InvalidArgumentException(Craft::t('postie', '“{service}” isn’t one of {name}’s services.', [
+                        'service' => $service,
+                        'name' => static::displayName(),
+                    ]));
+                }
+
+                $priceTable->addRow($row);
+            } catch (InvalidArgumentException $e) {
+                throw new InvalidArgumentException(Craft::t('postie', 'Row {row}: {message}', [
+                    'row' => $index + 1,
+                    'message' => $e->getMessage(),
+                ]), 0, $e);
+            }
+        }
+
+        return $priceTable;
+    }
+
+    /**
+     * The provider's price table for its Shippy carrier, or `null` when it has none, so the carrier uses its own
+     * prices. Postie's markup still applies to rates from the table.
+     */
+    public function getPriceTable(): ?PriceTable
+    {
+        if (!static::supportsPriceTable() || !($rows = $this->getPriceTableRows())) {
+            return null;
+        }
+
+        try {
+            return $this->createPriceTable($rows);
+        } catch (InvalidArgumentException $e) {
+            // Saved tables are validated, but a config file can still set an invalid one
+            Postie::error('Ignoring the price table for “{handle}”, as it’s invalid: {message}', [
+                'handle' => $this->handle,
+                'message' => $e->getMessage(),
+            ]);
+
+            return null;
+        }
+    }
+
+    /**
+     * Whether a service only delivers to a pickup point, so the customer must choose one before checking out.
+     */
+    public function isPickupPointService(string $serviceCode): bool
+    {
+        return static::supportsPickupPoints() && $this->getCarrier()->isPickupPointService($serviceCode);
+    }
+
+    /**
+     * Looks up the carrier's pickup points near an address. Options are passed to the carrier, such as `limit`.
+     */
+    public function getPickupPoints(ShippyAddress $address, array $options = []): PickupPointResponse
+    {
+        // Set the Shippy logger for consolidated logging with Postie
+        if ($logTarget = (Craft::$app->getLog()->targets['postie'] ?? null)) {
+            Shippy::setLogger($logTarget->getLogger());
+        }
+
+        return $this->getCarrier()->getPickupPoints($address, $options) ?? new PickupPointResponse();
     }
 
     public function prepareForShippy(Shipment $shipment, Order $order, array $lineItems = []): void
@@ -380,8 +593,15 @@ abstract class Provider extends SavableComponent implements ProviderInterface
             'serviceCode' => $serviceCode,
         ]);
 
+        $labelOptions = $this->getLabelOptions();
+
+        // Deliver to the pickup point the customer chose at checkout, if any
+        if ($pickupPoint = Postie::$plugin->getPickupPoints()->getPickupPointForOrder($order, $this)) {
+            $labelOptions['pickupPoint'] = $pickupPoint;
+        }
+
         // Fetch the labels and shipping info
-        return $shipment->getLabels($rate, $this->getLabelOptions());
+        return $shipment->getLabels($rate, $labelOptions);
     }
 
     /**
