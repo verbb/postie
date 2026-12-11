@@ -92,9 +92,8 @@ class CanadaPost extends Provider
         $config['password'] = $this->getPassword();
         $config['additionalOptions'] = $this->additionalOptions;
 
-        if ($this->getApiType() === self::API_SHIPPING) {
-            $config['contractId'] = $this->getContractId();
-        }
+        // Rates use the contract's prices when a contract ID is set. The field shows for both APIs, so a saved ID is always visible
+        $config['contractId'] = $this->getContractId() ?: null;
 
         return $config;
     }
