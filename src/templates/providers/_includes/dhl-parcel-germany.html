@@ -1,0 +1,136 @@
+{% import '_includes/forms' as forms %}
+{% import 'verbb-base/_macros' as macros %}
+
+{{ forms.autosuggestField({
+    label: 'API Key' | t('postie'),
+    instructions: 'Enter the API Key of your DHL Developer Portal app here. It’s needed for labels, tracking and pickup points.' | t('postie'),
+    id: 'apiKey',
+    name: 'apiKey',
+    value: provider.apiKey ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.apiKey", 'postie'),
+    errors: provider.getErrors('apiKey'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'API Secret' | t('postie'),
+    instructions: 'Enter the API Secret of your DHL Developer Portal app here. It’s needed for labels and tracking.' | t('postie'),
+    id: 'apiSecret',
+    name: 'apiSecret',
+    value: provider.apiSecret ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.apiSecret", 'postie'),
+    errors: provider.getErrors('apiSecret'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Username' | t('postie'),
+    instructions: 'Enter the username of your DHL business customer portal login here. It’s needed for labels.' | t('postie'),
+    id: 'username',
+    name: 'username',
+    value: provider.username ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.username", 'postie'),
+    errors: provider.getErrors('username'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Password' | t('postie'),
+    instructions: 'Enter the password of your DHL business customer portal login here. It’s needed for labels.' | t('postie'),
+    id: 'password',
+    name: 'password',
+    value: provider.password ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.password", 'postie'),
+    errors: provider.getErrors('password'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Account Number' | t('postie'),
+    instructions: 'Enter your 10-digit DHL customer number (EKP) here. It’s needed for labels, unless you enter your **Billing Numbers**.' | t('postie'),
+    id: 'accountNumber',
+    name: 'accountNumber',
+    value: provider.accountNumber ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.accountNumber", 'postie'),
+    errors: provider.getErrors('accountNumber'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Participation Number' | t('postie'),
+    instructions: 'Enter the two characters that end your billing numbers, from your DHL contract. Leave blank to use `01`.' | t('postie'),
+    id: 'participation',
+    name: 'participation',
+    value: provider.participation ?? '',
+    placeholder: '01',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.participation", 'postie'),
+    errors: provider.getErrors('participation'),
+}) }}
+
+{{ forms.editableTableField({
+    label: 'Billing Numbers' | t('postie'),
+    instructions: 'Enter the full 14-character billing number for any service that isn’t billed to your **Account Number** and **Participation Number**. Leave blank to use those.' | t('postie'),
+    id: 'billingNumbers',
+    name: 'billingNumbers',
+    cols: {
+        service: {
+            type: 'heading',
+            heading: 'Service' | t('postie'),
+        },
+        billingNumber: {
+            type: 'singleline',
+            heading: 'Billing Number' | t('postie'),
+            code: true,
+        },
+    },
+    rows: provider.getBillingNumberRows(),
+    staticRows: true,
+    warning: macros.configWarning("providers.#{provider.handle}.billingNumbers", 'postie'),
+    errors: provider.getErrors('billingNumbers'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Group Profile' | t('postie'),
+    instructions: 'Enter the group profile your DHL user creates labels with. Leave blank to use `STANDARD_GRUPPENPROFIL`.' | t('postie'),
+    id: 'profile',
+    name: 'profile',
+    value: provider.profile ?? '',
+    placeholder: 'STANDARD_GRUPPENPROFIL',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.profile", 'postie'),
+    errors: provider.getErrors('profile'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Tracking Username' | t('postie'),
+    instructions: 'Enter the username DHL gave you for tracking here. Leave blank to track with your **Username** and **Password**.' | t('postie'),
+    id: 'trackingUsername',
+    name: 'trackingUsername',
+    value: provider.trackingUsername ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.trackingUsername", 'postie'),
+    errors: provider.getErrors('trackingUsername'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Tracking Password' | t('postie'),
+    instructions: 'Enter the password DHL gave you for tracking here. Leave blank to track with your **Username** and **Password**.' | t('postie'),
+    id: 'trackingPassword',
+    name: 'trackingPassword',
+    value: provider.trackingPassword ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.trackingPassword", 'postie'),
+    errors: provider.getErrors('trackingPassword'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Location Finder API Key' | t('postie'),
+    instructions: 'Enter the API Key of a separate DHL Developer Portal app for looking up pickup points here. Leave blank to use your **API Key**.' | t('postie'),
+    id: 'locationFinderApiKey',
+    name: 'locationFinderApiKey',
+    value: provider.locationFinderApiKey ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.locationFinderApiKey", 'postie'),
+    errors: provider.getErrors('locationFinderApiKey'),
+}) }}
