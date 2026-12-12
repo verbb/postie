@@ -1,0 +1,35 @@
+{% import '_includes/forms' as forms %}
+{% import 'verbb-base/_macros' as macros %}
+
+{{ forms.autosuggestField({
+    label: 'User ID' | t('postie'),
+    instructions: 'Enter the user ID of your My DHL Portal API key here. It’s needed for labels.' | t('postie'),
+    id: 'userId',
+    name: 'userId',
+    value: provider.userId ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.userId", 'postie'),
+    errors: provider.getErrors('userId'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'API Key' | t('postie'),
+    instructions: 'Enter your My DHL Portal API key here. It’s needed for labels.' | t('postie'),
+    id: 'apiKey',
+    name: 'apiKey',
+    value: provider.apiKey ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.apiKey", 'postie'),
+    errors: provider.getErrors('apiKey'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Account ID' | t('postie'),
+    instructions: 'Enter the account number DHL gave you for shipping here. It’s needed for labels.' | t('postie'),
+    id: 'accountId',
+    name: 'accountId',
+    value: provider.accountId ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.accountId", 'postie'),
+    errors: provider.getErrors('accountId'),
+}) }}
