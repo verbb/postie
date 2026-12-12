@@ -1,0 +1,80 @@
+{% import '_includes/forms' as forms %}
+{% import 'verbb-base/_macros' as macros %}
+
+<p class="warning with-icon">{{ 'Colissimo has no test environment, so every label you create is a real one, even when **Use Production API** is off.' | t('postie') | md(inlineOnly: true) }}</p>
+
+{{ forms.autosuggestField({
+    label: 'API Key' | t('postie'),
+    instructions: 'Enter your {name} API Key here. It’s required for labels and pickup points, unless you use a **Contract Number** and **Password**. Leave blank to only quote rates.' | t('postie', { name: provider.displayName() }),
+    id: 'apiKey',
+    name: 'apiKey',
+    value: provider.apiKey ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.apiKey", 'postie'),
+    errors: provider.getErrors('apiKey'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Contract Number' | t('postie'),
+    instructions: 'Enter your {name} Contract Number here. It’s only used with a **Password**, when there’s no **API Key**.' | t('postie', { name: provider.displayName() }),
+    id: 'contractNumber',
+    name: 'contractNumber',
+    value: provider.contractNumber ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.contractNumber", 'postie'),
+    errors: provider.getErrors('contractNumber'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Password' | t('postie'),
+    instructions: 'Enter the password for your {name} Contract Number here.' | t('postie', { name: provider.displayName() }),
+    id: 'password',
+    name: 'password',
+    value: provider.password ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.password", 'postie'),
+    errors: provider.getErrors('password'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Suivi API Key' | t('postie'),
+    instructions: 'Enter your key for La Poste’s Suivi API here. It’s required for tracking.' | t('postie'),
+    id: 'okapiKey',
+    name: 'okapiKey',
+    value: provider.okapiKey ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.okapiKey", 'postie'),
+    errors: provider.getErrors('okapiKey'),
+}) }}
+
+{{ forms.selectField({
+    label: 'Tracking Language' | t('postie'),
+    instructions: 'The language of the tracking event descriptions from La Poste.' | t('postie'),
+    id: 'trackingLanguage',
+    name: 'trackingLanguage',
+    options: provider.getTrackingLanguageOptions(),
+    value: provider.trackingLanguage ?? 'fr_FR',
+    warning: macros.configWarning("providers.#{provider.handle}.trackingLanguage", 'postie'),
+    errors: provider.getErrors('trackingLanguage'),
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Require Signature' | t('postie'),
+    instructions: 'Whether labels for home delivery ask for a signature from the recipient. Rates don’t change with this setting.' | t('postie'),
+    id: 'requireSignature',
+    name: 'requireSignature',
+    on: provider.requireSignature ?? false,
+    warning: macros.configWarning("providers.#{provider.handle}.requireSignature", 'postie'),
+    errors: provider.getErrors('requireSignature'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Commercial Name' | t('postie'),
+    instructions: 'The shop name Colissimo shows in its messages to customers who collect from a pickup point. Leave blank to use the organization in your store location.' | t('postie'),
+    id: 'commercialName',
+    name: 'commercialName',
+    value: provider.commercialName ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.commercialName", 'postie'),
+    errors: provider.getErrors('commercialName'),
+}) }}
