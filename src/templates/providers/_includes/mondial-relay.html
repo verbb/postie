@@ -1,0 +1,103 @@
+{% import '_includes/forms' as forms %}
+{% import 'verbb-base/_macros' as macros %}
+
+<h2>{{ 'Pickup Points and Tracking' | t('postie') }}</h2>
+<p class="light">{{ 'Mondial Relay’s web service (API1) finds pickup points and tracks parcels. Customers can’t check out with a Point Relais service without these credentials, because they need to choose a pickup point. Leave them blank if you only offer home delivery and don’t need tracking.' | t('postie') }}</p>
+
+{{ forms.autosuggestField({
+    label: 'Merchant ID' | t('postie'),
+    instructions: 'Enter your {name} merchant code (Enseigne) here, such as `BDTEST13`.' | t('postie', { name: provider.displayName() }),
+    id: 'merchantId',
+    name: 'merchantId',
+    value: provider.merchantId ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.merchantId", 'postie'),
+    errors: provider.getErrors('merchantId'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Private Key' | t('postie'),
+    instructions: 'Enter your {name} web service private key here.' | t('postie', { name: provider.displayName() }),
+    id: 'privateKey',
+    name: 'privateKey',
+    value: provider.privateKey ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.privateKey", 'postie'),
+    errors: provider.getErrors('privateKey'),
+}) }}
+
+<hr>
+
+<h2>{{ 'Labels' | t('postie') }}</h2>
+<p class="light">{{ 'Mondial Relay’s Connect API (API2) creates labels, with its own credentials. Leave them blank if you create labels outside Postie.' | t('postie') }}</p>
+
+{{ forms.autosuggestField({
+    label: 'API Login' | t('postie'),
+    instructions: 'Enter your {name} Connect API login here.' | t('postie', { name: provider.displayName() }),
+    id: 'apiLogin',
+    name: 'apiLogin',
+    value: provider.apiLogin ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.apiLogin", 'postie'),
+    errors: provider.getErrors('apiLogin'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'API Password' | t('postie'),
+    instructions: 'Enter your {name} Connect API password here.' | t('postie', { name: provider.displayName() }),
+    id: 'apiPassword',
+    name: 'apiPassword',
+    value: provider.apiPassword ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.apiPassword", 'postie'),
+    errors: provider.getErrors('apiPassword'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Customer ID' | t('postie'),
+    instructions: 'Enter your {name} Connect API customer ID here.' | t('postie', { name: provider.displayName() }),
+    id: 'customerId',
+    name: 'customerId',
+    value: provider.customerId ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.customerId", 'postie'),
+    errors: provider.getErrors('customerId'),
+}) }}
+
+{{ forms.selectField({
+    label: 'Collection Mode' | t('postie'),
+    instructions: 'How your parcels reach Mondial Relay. This applies to every label.' | t('postie'),
+    id: 'collectionMode',
+    name: 'collectionMode',
+    value: provider.collectionMode ?? '',
+    options: [
+        { label: 'Collection, or drop off at a Mondial Relay hub' | t('postie'), value: 'CCC' },
+        { label: 'Drop off at a Point Relais' | t('postie'), value: 'REL' },
+    ],
+    warning: macros.configWarning("providers.#{provider.handle}.collectionMode", 'postie'),
+    errors: provider.getErrors('collectionMode'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Drop-off Point' | t('postie'),
+    instructions: 'The number of the Point Relais you drop parcels off at, with its country code, such as `FR-020034`. It’s required when you drop parcels off at a Point Relais.' | t('postie'),
+    id: 'collectionLocation',
+    name: 'collectionLocation',
+    value: provider.collectionLocation ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.collectionLocation", 'postie'),
+    errors: provider.getErrors('collectionLocation'),
+}) }}
+
+<hr>
+
+{{ forms.autosuggestField({
+    label: 'Language' | t('postie'),
+    instructions: 'The language and country code for labels and tracking events, such as `fr-FR`, `nl-NL` or `en-GB`. Leave blank to use `fr-FR`.' | t('postie'),
+    id: 'culture',
+    name: 'culture',
+    value: provider.culture ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.culture", 'postie'),
+    errors: provider.getErrors('culture'),
+}) }}
