@@ -1,0 +1,80 @@
+{% import '_includes/forms' as forms %}
+{% import 'verbb-base/_macros' as macros %}
+
+{{ forms.autosuggestField({
+    label: 'API Key' | t('postie'),
+    instructions: 'Enter your {name} API Key here.' | t('postie', { name: provider.displayName() }),
+    id: 'apiKey',
+    name: 'apiKey',
+    value: provider.apiKey ?? '',
+    required: true,
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.apiKey", 'postie'),
+    errors: provider.getErrors('apiKey'),
+}) }}
+
+{{ forms.selectField({
+    label: 'Delivery Payer' | t('postie'),
+    instructions: 'Select who pays {name} for delivery.' | t('postie', { name: provider.displayName() }),
+    id: 'payerType',
+    name: 'payerType',
+    options: provider.getPayerTypeOptions(),
+    value: provider.payerType,
+    warning: macros.configWarning("providers.#{provider.handle}.payerType", 'postie'),
+    errors: provider.getErrors('payerType'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Payer Contract Number' | t('postie'),
+    instructions: 'Enter the contract number delivery is billed to, such as `CNPP-00001797`. It’s required when a third person pays, and isn’t used when the recipient pays.' | t('postie'),
+    id: 'payerContractNumber',
+    name: 'payerContractNumber',
+    value: provider.payerContractNumber ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.payerContractNumber", 'postie'),
+    errors: provider.getErrors('payerContractNumber'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Sender Branch' | t('postie'),
+    instructions: 'Enter the ID or number of the {name} branch or locker you hand parcels in at, such as `32521/1`. Leave blank to send them from your store location.' | t('postie', { name: provider.displayName() }),
+    id: 'senderDivision',
+    name: 'senderDivision',
+    value: provider.senderDivision ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.senderDivision", 'postie'),
+    errors: provider.getErrors('senderDivision'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Company Tax Number' | t('postie'),
+    instructions: 'Enter your company’s tax number, such as its NIP in Poland. {name} needs it to bill your company and apply its discount to rates. Leave blank to send as an individual.' | t('postie', { name: provider.displayName() }),
+    id: 'companyTin',
+    name: 'companyTin',
+    value: provider.companyTin ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.companyTin", 'postie'),
+    errors: provider.getErrors('companyTin'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Sender Phone Number' | t('postie'),
+    instructions: 'Enter the phone number {name} can contact you on about shipments. It’s required to create labels.' | t('postie', { name: provider.displayName() }),
+    id: 'senderPhone',
+    name: 'senderPhone',
+    value: provider.senderPhone ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.senderPhone", 'postie'),
+    errors: provider.getErrors('senderPhone'),
+}) }}
+
+{{ forms.selectField({
+    label: 'Phone Number Field' | t('postie'),
+    instructions: 'Select the custom field on your orders that has the customer’s phone number. It’s required to create labels.' | t('postie'),
+    id: 'phoneField',
+    name: 'phoneField',
+    options: provider.getPhoneFieldOptions(),
+    value: provider.phoneField ?? '',
+    warning: macros.configWarning("providers.#{provider.handle}.phoneField", 'postie'),
+    errors: provider.getErrors('phoneField'),
+}) }}
