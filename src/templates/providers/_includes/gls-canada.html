@@ -1,0 +1,48 @@
+{% import '_includes/forms' as forms %}
+{% import 'verbb-base/_macros' as macros %}
+
+{{ forms.autosuggestField({
+    label: 'Username' | t('postie'),
+    instructions: 'Enter your {name} Username here.' | t('postie', { name: provider.displayName() }),
+    id: 'username',
+    name: 'username',
+    value: provider.username ?? '',
+    required: true,
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.username", 'postie'),
+    errors: provider.getErrors('username'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Password' | t('postie'),
+    instructions: 'Enter your {name} Password here.' | t('postie', { name: provider.displayName() }),
+    id: 'password',
+    name: 'password',
+    value: provider.password ?? '',
+    required: true,
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.password", 'postie'),
+    errors: provider.getErrors('password'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Billing Account' | t('postie'),
+    instructions: 'Enter your {name} parcel billing account number here. It’s required for labels, and rates use your account’s negotiated prices when it’s set.' | t('postie', { name: provider.displayName() }),
+    id: 'billingAccount',
+    name: 'billingAccount',
+    value: provider.billingAccount ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.billingAccount", 'postie'),
+    errors: provider.getErrors('billingAccount'),
+}) }}
+
+{{ forms.selectField({
+    label: 'Label Size' | t('postie'),
+    instructions: 'Select the size of the labels {name} creates.' | t('postie', { name: provider.displayName() }),
+    id: 'labelType',
+    name: 'labelType',
+    value: provider.labelType ?? '',
+    options: provider.getLabelTypeOptions(),
+    warning: macros.configWarning("providers.#{provider.handle}.labelType", 'postie'),
+    errors: provider.getErrors('labelType'),
+}) }}
