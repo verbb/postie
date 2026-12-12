@@ -1,0 +1,97 @@
+{% import '_includes/forms' as forms %}
+{% import 'verbb-base/_macros' as macros %}
+
+{{ forms.selectField({
+    label: 'Business Unit' | t('postie'),
+    instructions: 'Select the DPD business unit your account is with.' | t('postie'),
+    id: 'businessUnit',
+    name: 'businessUnit',
+    options: [
+        { label: 'DPD Netherlands' | t('postie'), value: 'nl' },
+        { label: 'DPD Belgium & Luxembourg' | t('postie'), value: 'be' },
+    ],
+    value: provider.businessUnit,
+    warning: macros.configWarning("providers.#{provider.handle}.businessUnit", 'postie'),
+    errors: provider.getErrors('businessUnit'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'DelisID' | t('postie'),
+    instructions: 'Enter your {name} DelisID here. The DelisID and password are required for tracking, labels and pickup points. Leave blank to only quote rates.' | t('postie', { name: provider.displayName() }),
+    id: 'delisId',
+    name: 'delisId',
+    value: provider.delisId ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.delisId", 'postie'),
+    errors: provider.getErrors('delisId'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Password' | t('postie'),
+    instructions: 'Enter your {name} Password here.' | t('postie', { name: provider.displayName() }),
+    id: 'password',
+    name: 'password',
+    value: provider.password ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.password", 'postie'),
+    errors: provider.getErrors('password'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Depot' | t('postie'),
+    instructions: 'The four-digit DPD depot your parcels leave from. Leave blank to use the depot DPD has for your account.' | t('postie'),
+    id: 'depot',
+    name: 'depot',
+    value: provider.depot ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.depot", 'postie'),
+    errors: provider.getErrors('depot'),
+}) }}
+
+{{ forms.selectField({
+    label: 'Language' | t('postie'),
+    instructions: 'The language of {name}’s messages, such as errors and tracking updates.' | t('postie', { name: provider.displayName() }),
+    id: 'language',
+    name: 'language',
+    options: [
+        { label: 'English' | t('postie'), value: '' },
+        { label: 'Dutch' | t('postie'), value: 'nl_NL' },
+    ],
+    value: provider.language ?? '',
+    warning: macros.configWarning("providers.#{provider.handle}.language", 'postie'),
+    errors: provider.getErrors('language'),
+}) }}
+
+{{ forms.selectField({
+    label: 'Label Size' | t('postie'),
+    instructions: 'Whether {name} labels are one to a page or four to an A4 page.' | t('postie', { name: provider.displayName() }),
+    id: 'labelSize',
+    name: 'labelSize',
+    options: [
+        { label: 'A6 (one label per page)' | t('postie'), value: 'A6' },
+        { label: 'A4 (four labels per page)' | t('postie'), value: 'A4' },
+    ],
+    value: provider.labelSize,
+    toggle: true,
+    targetPrefix: '.dpd-benelux-label-size-',
+    warning: macros.configWarning("providers.#{provider.handle}.labelSize", 'postie'),
+    errors: provider.getErrors('labelSize'),
+}) }}
+
+<div class="dpd-benelux-label-size-A4 {% if provider.labelSize != 'A4' %}hidden{% endif %}" style="margin: 24px 0;">
+    {{ forms.selectField({
+        label: 'Label Start Position' | t('postie'),
+        instructions: 'Where the first label goes on the A4 page, for using up a partly used sheet.' | t('postie'),
+        id: 'labelStartPosition',
+        name: 'labelStartPosition',
+        options: [
+            { label: 'Upper left' | t('postie'), value: 'UPPER_LEFT' },
+            { label: 'Upper right' | t('postie'), value: 'UPPER_RIGHT' },
+            { label: 'Lower left' | t('postie'), value: 'LOWER_LEFT' },
+            { label: 'Lower right' | t('postie'), value: 'LOWER_RIGHT' },
+        ],
+        value: provider.labelStartPosition,
+        warning: macros.configWarning("providers.#{provider.handle}.labelStartPosition", 'postie'),
+        errors: provider.getErrors('labelStartPosition'),
+    }) }}
+</div>
