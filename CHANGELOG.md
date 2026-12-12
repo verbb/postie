@@ -57,6 +57,8 @@
 - Fixed shipments with several packages only keeping the last label and tracking number. Each label is now saved as its own shipment, including any created before a carrier returned an error.
 - Fixed an error showing after a shipment was created, and the order’s Shipments tab not reloading to show it.
 - Fixed being able to create a shipment twice by clicking Create Shipment again before it finished.
+- Fixed carrier errors showing as code when creating a shipment.
+- Fixed the same items being shipped twice when two people create a shipment for an order at the same time.
 - Fixed shipped items not being counted, so orders never moved to Shipped, the Shipments tab didn’t list a shipment’s items, and items could be shipped again. Existing shipments are counted too, but their orders keep their current status.
 - Fixed an order moving to Partially Shipped when a carrier returned no labels.
 - Fixed the API setting not being saved for providers with more than one API, such as Australia Post, Canada Post, Royal Mail and USPS. **Your earlier choice wasn’t kept, so choose the API again and save the provider after you update, then clear Craft’s data caches.**

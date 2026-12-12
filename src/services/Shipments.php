@@ -136,44 +136,20 @@ class Shipments extends Component
 
     public function lodgeShipment(Shipment $shipment, Order $order, Rate $rate): bool
     {
-        $provider = $rate->getProvider();
+        $lockName = 'postie:shipment:order:' . $order->id;
+        $mutex = Craft::$app->getMutex();
 
-        if (!$provider) {
-            return false;
-        }
-
-        $labelResponse = $provider->getLabels($order, $rate->service, $shipment->lineItems);
-
-        if ($labelResponse->errors) {
-            $this->_saveLabelsBeforeError($shipment, $labelResponse);
+        if (!$mutex->acquire($lockName, 5)) {
+            $shipment->addError('orderId', 'Another shipment is currently being created for this order.');
 
             return false;
         }
 
-        if (!$labelResponse->labels) {
-            $shipment->addError('labels', 'The shipping provider did not return any labels.');
-
-            return false;
+        try {
+            return $this->_lodgeShipment($shipment, $order, $rate);
+        } finally {
+            $mutex->release($lockName);
         }
-
-        if (!$this->_saveLabels($shipment, $labelResponse)) {
-            return false;
-        }
-
-        // Move the order to either "Shipped" or "Partially Shipped"
-        if (!$this->getUnshippedLineItems($order)) {
-            $orderStatus = Postie::$plugin->getSettings()->getShippedOrderStatus();
-        } else {
-            $orderStatus = Postie::$plugin->getSettings()->getPartiallyShippedOrderStatus();
-        }
-
-        if ($orderStatus) {
-            $order->orderStatusId = $orderStatus->id;
-
-            Craft::$app->getElements()->saveElement($order);
-        }
-
-        return true;
     }
 
     public function getLineItems(Order $order): array
@@ -229,6 +205,84 @@ class Shipments extends Component
 
     // Private Methods
     // =========================================================================
+
+    private function _lodgeShipment(Shipment $shipment, Order $order, Rate $rate): bool
+    {
+        if (!$this->_validateQuantities($shipment, $order)) {
+            return false;
+        }
+
+        $provider = $rate->getProvider();
+
+        if (!$provider) {
+            $shipment->addError('providerHandle', 'Unable to find the shipping provider for this rate.');
+
+            return false;
+        }
+
+        $labelResponse = $provider->getLabels($order, $rate->service, $shipment->lineItems);
+
+        if (!$labelResponse) {
+            $shipment->addError('labels', 'Unable to create shipping labels.');
+
+            return false;
+        }
+
+        if ($labelResponse->errors) {
+            $this->_saveLabelsBeforeError($shipment, $labelResponse);
+
+            return false;
+        }
+
+        if (!$labelResponse->labels) {
+            $shipment->addError('labels', 'The shipping provider did not return any labels.');
+
+            return false;
+        }
+
+        if (!$this->_saveLabels($shipment, $labelResponse)) {
+            return false;
+        }
+
+        // Move the order to either "Shipped" or "Partially Shipped"
+        if (!$this->getUnshippedLineItems($order)) {
+            $orderStatus = Postie::$plugin->getSettings()->getShippedOrderStatus();
+        } else {
+            $orderStatus = Postie::$plugin->getSettings()->getPartiallyShippedOrderStatus();
+        }
+
+        if ($orderStatus) {
+            $order->orderStatusId = $orderStatus->id;
+
+            Craft::$app->getElements()->saveElement($order);
+        }
+
+        return true;
+    }
+
+    /**
+     * Checks the quantities against what's left to ship, counting any shipment created since this request started.
+     */
+    private function _validateQuantities(Shipment $shipment, Order $order): bool
+    {
+        $this->_shipments = null;
+
+        $shippable = [];
+
+        foreach (Commerce::getInstance()->getLineItems()->getAllLineItemsByOrderId($order->id) as $lineItem) {
+            $shippable[$lineItem->id] = $this->getShippableQty($lineItem);
+        }
+
+        foreach ($this->_normalizeLineItemQuantities($shipment->lineItems) as $lineItemId => $quantity) {
+            if ($quantity > ($shippable[$lineItemId] ?? 0)) {
+                $shipment->addError('lineItems', 'A selected quantity is greater than the remaining shippable quantity.');
+
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     /**
      * Saves each label as its own shipment, as a carrier can return one for every package, with its own tracking number.
