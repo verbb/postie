@@ -1,0 +1,99 @@
+{% import '_includes/forms' as forms %}
+{% import 'verbb-base/_macros' as macros %}
+
+<p class="warning with-icon">{{ '{name} has no test environment, so every label you create is a real one, even when **Use Production API** is off. Cancel any test orders in Shipping Manager.' | t('postie', { name: provider.displayName() }) | md(inlineOnly: true) }}</p>
+
+{{ forms.autosuggestField({
+    label: 'Account ID' | t('postie'),
+    instructions: 'Enter your six-digit {name} Account ID here. It’s required for tracking, labels and pickup points. Leave blank to only quote rates.' | t('postie', { name: provider.displayName() }),
+    id: 'accountId',
+    name: 'accountId',
+    value: provider.accountId ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.accountId", 'postie'),
+    errors: provider.getErrors('accountId'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Passphrase' | t('postie'),
+    instructions: 'Enter the API passphrase from the **Admin** panel of bpost’s Shipping Manager here. It’s required to create labels.' | t('postie'),
+    id: 'passphrase',
+    name: 'passphrase',
+    value: provider.passphrase ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.passphrase", 'postie'),
+    errors: provider.getErrors('passphrase'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Tracking Password' | t('postie'),
+    instructions: 'Enter your {name} Track & Trace API password here. It’s required for tracking.' | t('postie', { name: provider.displayName() }),
+    id: 'trackingPassword',
+    name: 'trackingPassword',
+    value: provider.trackingPassword ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.trackingPassword", 'postie'),
+    errors: provider.getErrors('trackingPassword'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'GeoLocator API Key' | t('postie'),
+    instructions: 'Enter your {name} GeoLocator API key here. It’s required for pickup points.' | t('postie', { name: provider.displayName() }),
+    id: 'geoLocatorApiKey',
+    name: 'geoLocatorApiKey',
+    value: provider.geoLocatorApiKey ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.geoLocatorApiKey", 'postie'),
+    errors: provider.getErrors('geoLocatorApiKey'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Cost Center' | t('postie'),
+    instructions: 'The name orders are grouped by on your {name} invoice, such as a store or warehouse. Leave blank to not group them.' | t('postie', { name: provider.displayName() }),
+    id: 'costCenter',
+    name: 'costCenter',
+    value: provider.costCenter ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.costCenter", 'postie'),
+    errors: provider.getErrors('costCenter'),
+}) }}
+
+{{ forms.selectField({
+    label: 'Language' | t('postie'),
+    instructions: 'The language of bpost’s messages to your customers. Pickup point names are in French when this is French, and in Dutch otherwise.' | t('postie'),
+    id: 'language',
+    name: 'language',
+    options: provider.getLanguageOptions(),
+    value: provider.language ?? 'EN',
+    warning: macros.configWarning("providers.#{provider.handle}.language", 'postie'),
+    errors: provider.getErrors('language'),
+}) }}
+
+{{ forms.selectField({
+    label: 'Label Format' | t('postie'),
+    instructions: 'The file format of your labels. Choose ZPL for Zebra label printers.' | t('postie'),
+    id: 'labelFormat',
+    name: 'labelFormat',
+    options: [
+        { label: 'PDF', value: 'PDF' },
+        { label: 'PNG', value: 'PNG' },
+        { label: 'ZPL', value: 'ZPL' },
+    ],
+    value: provider.labelFormat ?? 'PDF',
+    warning: macros.configWarning("providers.#{provider.handle}.labelFormat", 'postie'),
+    errors: provider.getErrors('labelFormat'),
+}) }}
+
+{{ forms.selectField({
+    label: 'Label Size' | t('postie'),
+    instructions: 'The page size of your labels. ZPL labels are always A6.' | t('postie'),
+    id: 'labelSize',
+    name: 'labelSize',
+    options: [
+        { label: 'A6', value: 'A6' },
+        { label: 'A4', value: 'A4' },
+    ],
+    value: provider.labelSize ?? 'A6',
+    warning: macros.configWarning("providers.#{provider.handle}.labelSize", 'postie'),
+    errors: provider.getErrors('labelSize'),
+}) }}
