@@ -1,0 +1,63 @@
+{% import '_includes/forms' as forms %}
+{% import 'verbb-base/_macros' as macros %}
+
+{{ forms.autosuggestField({
+    label: 'API Password' | t('postie'),
+    instructions: 'Enter your {name} API Password here.' | t('postie', { name: provider.displayName() }),
+    id: 'apiPassword',
+    name: 'apiPassword',
+    value: provider.apiPassword ?? '',
+    required: true,
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.apiPassword", 'postie'),
+    errors: provider.getErrors('apiPassword'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'API Key' | t('postie'),
+    instructions: 'Enter your {name} API Key here if it isn’t the first 16 characters of your API Password. Leave blank to use those.' | t('postie', { name: provider.displayName() }),
+    id: 'apiKey',
+    name: 'apiKey',
+    value: provider.apiKey ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.apiKey", 'postie'),
+    errors: provider.getErrors('apiKey'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Sender Label' | t('postie'),
+    instructions: 'Enter the label of the {name} sender your parcels are sent from here. It’s required when your account has more than one sender.' | t('postie', { name: provider.displayName() }),
+    id: 'senderLabel',
+    name: 'senderLabel',
+    value: provider.senderLabel ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.senderLabel", 'postie'),
+    errors: provider.getErrors('senderLabel'),
+}) }}
+
+{{ forms.editableTableField({
+    label: 'Home Delivery Carriers' | t('postie'),
+    instructions: 'The ID of the carrier that delivers to addresses in each country, from {name}’s carrier list. Czechia and Slovakia use {name}’s own home delivery unless you add them here.' | t('postie', { name: provider.displayName() }),
+    id: 'homeDeliveryCarrierIds',
+    name: 'homeDeliveryCarrierIds',
+    cols: {
+        countryCode: {
+            type: 'singleline',
+            heading: 'Country Code' | t('postie'),
+            placeholder: 'PL',
+            code: true,
+        },
+        carrierId: {
+            type: 'singleline',
+            heading: 'Carrier ID' | t('postie'),
+            code: true,
+        },
+    },
+    rows: provider.getHomeDeliveryCarrierRows(),
+    errors: provider.getErrors('homeDeliveryCarrierIds'),
+    warning: macros.configWarning("providers.#{provider.handle}.homeDeliveryCarrierIds", 'postie'),
+    addRowLabel: 'Add a carrier' | t('postie'),
+    allowAdd: true,
+    allowDelete: true,
+    allowReorder: true,
+}) }}
