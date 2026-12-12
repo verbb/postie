@@ -37,7 +37,7 @@ Postie creates a 10 × 15 cm PDF label for each package. Home deliveries are mad
 
 Parcels that need a customs declaration, such as those leaving the European Union, need its details with the label, which Postie doesn't send. Create these labels in your Colissimo account, or add the declaration to the request with the [`beforeFetchLabels`](docs:developers/events) event.
 
-Colissimo also needs the customer's mobile number for **Point Retrait** labels and for parcels to the United States, and Postie doesn't send one. Create these labels in your Colissimo account.
+Colissimo also needs the customer's mobile number for **Point Retrait** labels and for parcels to the United States. Choose the field you collect it in under Postie's settings. See [phone numbers](docs:feature-tour/shipments#phone-numbers).
 
 ## Pickup Points
 The **Point Retrait** service delivers to a post office, partner shop or locker the customer chooses. Postie's Colissimo prices don't include it, so it's only offered once you add a price for `pickup-point` to the provider's price table. A price table replaces all of the public prices, so add rows for your other services too. You'll also need to add a picker to your checkout, which [Pickup Points](docs:feature-tour/pickup-points) explains.

@@ -53,5 +53,5 @@ As well as `limit` and `type`, you can pass `language` as `en` for English names
 Each Postie shipment becomes one Econt shipment, with a single tracking number and PDF label for all its packages. Postie sends your Commerce order reference as Econt's order number.
 
 :::warning
-Econt labels name a contact phone number for both you and the customer. Postie doesn't send phone numbers, so Econt may refuse the label and you'll need to create it outside Postie.
+Econt labels name a contact phone number for both you and the customer. Add both in Postie's settings before you create labels. See [phone numbers](docs:feature-tour/shipments#phone-numbers).
 :::

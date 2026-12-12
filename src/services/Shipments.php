@@ -17,6 +17,9 @@ use craft\commerce\Plugin as Commerce;
 use craft\commerce\elements\Order;
 use craft\commerce\models\LineItem;
 
+use verbb\shippy\models\Label;
+use verbb\shippy\models\LabelResponse;
+
 class Shipments extends Component
 {
     // Constants
@@ -253,12 +256,10 @@ class Shipments extends Component
         }
 
         if ($labelResponse->errors) {
-            $shipment->addErrors($labelResponse->errors);
+            $this->_saveLabelsBeforeError($shipment, $labelResponse);
 
             return false;
         }
-
-        $shipment->response = $labelResponse->response;
 
         if (!$labelResponse->labels) {
             $shipment->addError('labels', 'The shipping provider did not return any labels.');
@@ -266,18 +267,8 @@ class Shipments extends Component
             return false;
         }
 
-        foreach ($labelResponse->labels as $label) {
-            $shipment->trackingNumber = $label->trackingNumber;
-
-            $shipment->labels = [
-                'id' => $label->labelId,
-                'data' => $label->labelData,
-                'mime' => $label->labelMime,
-            ];
-
-            if (!$this->saveShipment($shipment)) {
-                return false;
-            }
+        if (!$this->_saveLabels($shipment, $labelResponse)) {
+            return false;
         }
 
         // Move the order to either "Shipped" or "Partially Shipped"
@@ -294,6 +285,68 @@ class Shipments extends Component
         }
 
         return true;
+    }
+
+    /**
+     * Saves each label as its own shipment, as a carrier can return one for every package, with its own tracking number.
+     * Only the first has the line items, because every shipment's quantities count towards what's been shipped.
+     */
+    private function _saveLabels(Shipment $shipment, LabelResponse $labelResponse): bool
+    {
+        $shipment->response = $labelResponse->response;
+
+        foreach (array_values($labelResponse->labels) as $index => $label) {
+            $labelShipment = $index === 0 ? $shipment : $this->_createLabelShipment($shipment, $labelResponse);
+
+            $this->_populateLabel($labelShipment, $label);
+
+            if (!$this->saveShipment($labelShipment)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Keeps the labels a carrier created, and may charge for, before an error stopped the rest. Nothing says which items
+     * are in them, so they're saved without any, and the items can still be shipped.
+     */
+    private function _saveLabelsBeforeError(Shipment $shipment, LabelResponse $labelResponse): void
+    {
+        foreach ($labelResponse->labels as $label) {
+            $labelShipment = $this->_createLabelShipment($shipment, $labelResponse);
+            $labelShipment->errors = $labelResponse->errors;
+
+            $this->_populateLabel($labelShipment, $label);
+            $this->saveShipment($labelShipment);
+        }
+
+        $shipment->addErrors($labelResponse->errors);
+
+        if ($labelResponse->labels) {
+            $shipment->addError('labels', 'The labels created before this error have been saved to the order. Check them before you try again.');
+        }
+    }
+
+    private function _createLabelShipment(Shipment $shipment, LabelResponse $labelResponse): Shipment
+    {
+        return new Shipment([
+            'orderId' => $shipment->orderId,
+            'providerHandle' => $shipment->providerHandle,
+            'response' => $labelResponse->response,
+        ]);
+    }
+
+    private function _populateLabel(Shipment $shipment, Label $label): void
+    {
+        $shipment->trackingNumber = $label->trackingNumber;
+
+        $shipment->labels = [
+            'id' => $label->labelId,
+            'data' => $label->labelData,
+            'mime' => $label->labelMime,
+        ];
     }
 
     private function _prepareLineItems(Shipment $shipment, Order $order, Rate $rate): ?array

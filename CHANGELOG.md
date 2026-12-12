@@ -28,9 +28,15 @@
 - Added StarTrack accounts to Australia Post’s Shipping and Tracking API, with settings for the packaging type and whether StarTrack can consolidate shipments.
 - Added the Label Layout setting to Australia Post, with a layout for each of Australia Post’s print groups.
 - Added the Click & Drop Service Codes, Include Returns Label, Shipping Account Name and Parcelforce Shipping Account Name settings to Royal Mail, for creating Royal Mail and Parcelforce labels through Click & Drop.
+- Added the Store Phone Number and Customer Phone Number Field settings, for sending phone numbers to carriers. Some carriers won’t create a label without them. See [Phone Numbers](https://verbb.io/craft-plugins/postie/docs/v5/feature-tour/shipments#phone-numbers).
+
+### Changed
+- Packages are now sent to carriers with the value of the items in them, at their sale price before any discounts, instead of a value of 0. This changes what’s declared for customs and insurance, and can add insurance charges to rates for stores that turned insurance on. **If you use Royal Mail, check the Check Compensation setting when you update. It’s on by default and now takes effect, so services that don’t cover a package’s value are no longer offered, such as First and Second Class for a package worth more than £20, and Tracked 24 and Tracked 48 for one worth more than £75. If you only offer those services, some carts will have no Royal Mail rates.** Parcelforce rates now include the cost of extra cover with the setting on or off.
+- Carriers now get the store’s email address for the sender, instead of the customer’s.
 
 ### Fixed
 - Fixed PostNL’s rate testing addresses being in Norway instead of the Netherlands.
+- Fixed shipments with several packages only keeping the last label and tracking number. Each label is now saved as its own shipment, including any created before a carrier returned an error.
 
 ## 5.2.0 - 2026-12-11
 

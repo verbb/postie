@@ -82,7 +82,7 @@ Mondial Relay collects your parcels or you drop them off at its hub, unless you 
 Labels are in French by default. To use another language, enter its code in the **Language** field, such as `nl-NL`. Tracking events use the same language.
 
 :::warning
-Mondial Relay requires the customer's phone number for Home Delivery labels, and for any label to Poland. Postie doesn't send phone numbers, so Mondial Relay will refuse these labels and you'll need to create them outside Postie. Other Point Relais labels don't need one.
+Mondial Relay requires the customer's phone number for Home Delivery labels, and for any label to Poland. Choose the field you collect it in under Postie's settings. See [phone numbers](docs:feature-tour/shipments#phone-numbers). Other Point Relais labels don't need one.
 :::
 
 ## Tracking

@@ -69,36 +69,42 @@
                 </div>
 
                 <div class="postie-shipments-pane-body">
-                    <table class="data fullwidth">
-                        <thead>
-                            <tr>
-                                <th scope="col">{{ 'Item' | t('postie') }}</th>
-                                <th scope="col">{{ 'Quantity' | t('postie') }}</th>
-                            </tr>
-                        </thead>
+                    {% if shipment.lineItems %}
+                        <table class="data fullwidth">
+                            <thead>
+                                <tr>
+                                    <th scope="col">{{ 'Item' | t('postie') }}</th>
+                                    <th scope="col">{{ 'Quantity' | t('postie') }}</th>
+                                </tr>
+                            </thead>
 
-                        <tbody>
-                            {% for lineItemId, lineItemQty in shipment.lineItems %}
-                                {% set lineItem = craft.commerce.lineItems.getLineItemById(lineItemId) %}
+                            <tbody>
+                                {% for lineItemId, lineItemQty in shipment.lineItems %}
+                                    {% set lineItem = craft.commerce.lineItems.getLineItemById(lineItemId) %}
 
-                                {% if lineItem and lineItemQty %}
-                                    <tr class="infoRow">
-                                        <td data-title="{{ 'Item' | t('postie') }}">
-                                            {% if lineItem.purchasable %}
-                                                <a class="purchasable-link" href="{{ lineItem.purchasable.cpEditUrl }}">{{ lineItem.getDescription() }}</a>
-                                            {% else %}
-                                                <span class="purchasable-link">{{ lineItem.getDescription() }}</span>
-                                            {% endif %}
-                                        </td>
+                                    {% if lineItem and lineItemQty %}
+                                        <tr class="infoRow">
+                                            <td data-title="{{ 'Item' | t('postie') }}">
+                                                {% if lineItem.purchasable %}
+                                                    <a class="purchasable-link" href="{{ lineItem.purchasable.cpEditUrl }}">{{ lineItem.getDescription() }}</a>
+                                                {% else %}
+                                                    <span class="purchasable-link">{{ lineItem.getDescription() }}</span>
+                                                {% endif %}
+                                            </td>
 
-                                        <td data-title="{{ 'Quantity' | t('postie') }}">
-                                            {{ lineItemQty }} of {{ lineItem.qty }}
-                                        </td>
-                                    </tr>
-                                {% endif %}
-                            {% endfor %}
-                        </tbody>
-                    </table>
+                                            <td data-title="{{ 'Quantity' | t('postie') }}">
+                                                {{ lineItemQty }} of {{ lineItem.qty }}
+                                            </td>
+                                        </tr>
+                                    {% endif %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% elseif shipment.errors %}
+                        <p>{{ 'This label was created before an error stopped the rest of the shipment. Its items still need to be shipped.' | t('postie') }}</p>
+                    {% else %}
+                        <p>{{ 'Another package for the items in the shipment above.' | t('postie') }}</p>
+                    {% endif %}
 
                     <hr />
 

@@ -40,7 +40,7 @@ Packeta delivers to addresses through a different carrier in each country, and n
 
 You'll find the IDs in Packeta's list of carriers, at `https://pickup-point.api.packeta.com/v5/{apiKey}/carrier.json?lang=en`, with your API key in place of `{apiKey}`.
 
-Some partner carriers need the customer's phone number, and are listed with `requiresPhone` set to `true`. Postie doesn't send phone numbers to Packeta, so choose a carrier that doesn't need one, or its labels may be refused. Packeta's own home delivery and pickup points only need the customer's email, which Postie sends.
+Some partner carriers need the customer's phone number, and are listed with `requiresPhone` set to `true`. To use one, choose the field you collect it in under Postie's settings. See [phone numbers](docs:feature-tour/shipments#phone-numbers). Packeta's own home delivery and pickup points only need the customer's email, which Postie sends.
 
 Only add home delivery prices to your price table for countries that have a carrier. A customer can otherwise choose home delivery and pay for it, but creating the label fails because Packeta doesn't know which carrier to use.
 

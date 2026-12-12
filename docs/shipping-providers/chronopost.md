@@ -62,4 +62,4 @@ Postie lists up to 10 points within 10 km of the customer's address. In your pic
 }) %}
 ```
 
-Chronopost tells the customer when their parcel reaches the pickup point. Postie sends their email address with the label, but not a mobile number, as Commerce addresses don't have one.
+Chronopost tells the customer when their parcel reaches the pickup point. Postie sends their email address with the label, and their phone number if you've chosen the field you collect it in. See [phone numbers](docs:feature-tour/shipments#phone-numbers).

@@ -67,10 +67,10 @@ InPost returns the points nearest to the customer's postcode. You can pass these
 ## Labels
 Postie creates an InPost shipment for each package in the order, and returns an A6 PDF label for it.
 
-InPost needs a first name, last name and email address for both you and the customer. Enter a first and last name on your store location's address, as well as your business name. The order's email address is sent for both.
+InPost needs a first name, last name and email address for both you and the customer. Enter a first and last name on your store location's address, as well as your business name. Postie sends the order's email address for the customer, and your store's own for you.
 
 :::warning
-InPost also requires a phone number for both you and the customer on every label, for all of its services. Postie doesn't send phone numbers, so InPost will refuse the label and you'll need to create it outside Postie.
+InPost also requires a phone number for both you and the customer on every label, for all of its services. Add both in Postie's settings before you create labels. See [phone numbers](docs:feature-tour/shipments#phone-numbers).
 :::
 
 InPost also needs customs details for parcels that cross a customs border, such as from Great Britain to Northern Ireland or Ireland. Postie doesn't send these, so create those labels outside Postie.

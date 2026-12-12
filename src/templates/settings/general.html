@@ -41,4 +41,26 @@
     warning: macros.configWarning('partiallyShippedOrderStatus', 'postie'),
     errors: settings.getErrors('partiallyShippedOrderStatus'),
 }) }}
+
+{{ forms.autosuggestField({
+    label: 'Store Phone Number' | t('postie'),
+    instructions: 'Enter the phone number carriers can contact you on. Some carriers need it to create labels.' | t('postie'),
+    id: 'storePhone',
+    name: 'storePhone',
+    value: settings.storePhone,
+    suggestEnvVars: true,
+    warning: macros.configWarning('storePhone', 'postie'),
+    errors: settings.getErrors('storePhone'),
+}) }}
+
+{{ forms.selectField({
+    label: 'Customer Phone Number Field' | t('postie'),
+    instructions: 'Select the custom field on your addresses or orders that has the customer’s phone number. Postie sends it to carriers with the delivery address, and some need it to create labels.' | t('postie'),
+    id: 'phoneField',
+    name: 'phoneField',
+    options: settings.getPhoneFieldOptions(),
+    value: settings.phoneField,
+    warning: macros.configWarning('phoneField', 'postie'),
+    errors: settings.getErrors('phoneField'),
+}) }}
 {% endblock %}

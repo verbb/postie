@@ -737,7 +737,7 @@ abstract class Provider extends SavableComponent implements ProviderInterface
         // Create a Shippy shipment first for the origin/destination
         $shipment = new Shipment([
             'currency' => $order->currency,
-            'from' => ShippyHelper::toAddress($order, $from),
+            'from' => ShippyHelper::toSenderAddress($from),
             'to' => ShippyHelper::toAddress($order, $to),
         ]);
 
@@ -909,7 +909,8 @@ abstract class Provider extends SavableComponent implements ProviderInterface
             'length' => $dimensions['length'],
             'depth' => $dimensions['height'],
             'weight' => $dimensions['weight'],
-            'itemValue' => $lineItem->price,
+            // The sale price, as carriers insure and declare the parcel for what the item sold for
+            'itemValue' => $lineItem->salePrice,
             'keepFlat' => false,
         ]);
     }

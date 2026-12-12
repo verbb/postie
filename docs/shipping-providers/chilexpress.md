@@ -67,7 +67,7 @@ As well as `limit`, `craft.postie.getPickupPoints()` takes a `type` of `office` 
 Chilexpress creates a transport order for each package, with its own tracking number and label.
 
 :::warning
-Chilexpress requires a phone number for both you and the customer on every label. Postie doesn't send phone numbers, so Chilexpress will refuse the label and you'll need to create it outside Postie.
+Chilexpress requires a phone number for both you and the customer on every label. Add both in Postie's settings before you create labels. See [phone numbers](docs:feature-tour/shipments#phone-numbers).
 :::
 
 Chilexpress looks up a transport order by its number and the reference it was created with. Postie uses your Commerce order reference, and sends it again when you [track](docs:feature-tour/tracking-status) a shipment you created in Postie. Transport orders created outside Postie may not be found.

@@ -82,6 +82,24 @@ The Order Status handle to be used to mark an order as partially shipped for Pos
 
 
 ::: reference
+### `storePhone`
+
+**Type:** `string|null` · **Default:** `null`
+
+The phone number carriers can contact the store on. Supports environment variables. See [phone numbers](docs:feature-tour/shipments#phone-numbers).
+:::
+
+
+::: reference
+### `phoneField`
+
+**Type:** `string|null` · **Default:** `null`
+
+The handle of the custom field on addresses or orders that has the customer's phone number. See [phone numbers](docs:feature-tour/shipments#phone-numbers).
+:::
+
+
+::: reference
 ### `routesChecks`
 
 **Type:** `array` · **Default:** `[ '/{cpTrigger}/commerce/orders/\d+', '/{actionTrigger}/commerce/orders/refresh', '/shop/shipping', '/shop/checkout/shipping', ]`

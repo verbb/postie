@@ -23,6 +23,19 @@ When creating a shipment, you can select the number of line items and quantity y
 
 Due to this, you're also able to partially ship items by selecting certain quantities or line items. 
 
+## Orders in Several Packages
+When a carrier returns a label for each package, Postie saves each one as its own shipment, with its own tracking number. The first lists the items you shipped, and the others say they're another package for the same items.
+
+If a carrier creates some labels and then refuses the rest, Postie keeps the ones it created and shows the carrier's error. Their items can still be shipped, so check those labels with the carrier before you try again.
+
+## Phone Numbers
+Many carriers use a phone number for delivery updates, and some won't create a label without one for both you and the customer. Craft's addresses don't have a phone number, so tell Postie where to find each in **Postie** → **Settings**:
+
+- **Store Phone Number** is the number carriers can contact you on.
+- **Customer Phone Number Field** is the custom field you collect the customer's number in. It can be on your addresses or your orders. If both have the field, the shipping address's number is used first.
+
+If your store location's address has the same field filled in, that number is used in place of **Store Phone Number**.
+
 ## Order Statuses
 Postie will create a **Shipped** and **Partially Shipped** order status (if they don't already exist) which will be used to change the order when creating shipments. When a shipment is created, if only partially fulfilled, the order will be marked as **Partially Shipped**. If all items in the order have been fulfilled, then the order status will change to **Shipped**.
 
@@ -39,7 +52,7 @@ A Commerce email template, such as one sent when an order moves to **Shipped**, 
     <p>Your order is on its way with {{ rate.provider }} ({{ order.shippingMethodName }}).</p>
 {% endif %}
 
-{% for shipment in order.shipments %}
+{% for shipment in order.shipments | filter(shipment => not shipment.errors) %}
     <p>
         Tracking number: {{ shipment.trackingNumber }}
 
@@ -52,4 +65,4 @@ A Commerce email template, such as one sent when an order moves to **Shipped**, 
 
 `craft.postie.getRateByOrder(order)` takes a Commerce order and returns the rate Postie saved when the customer completed the order with a Postie shipping method. The rate's `provider` is the shipping provider, which outputs its name, `providerHandle` is that provider's handle, `service` is the service code the customer chose and `rate` is the shipping cost Postie quoted. It returns `null` for an order that hasn't been completed or that used a shipping method from outside Postie, which is why the example checks it first.
 
-`order.shipments` returns the shipments created for the order, each with its `trackingNumber` and a `trackingUrl` for the provider's tracking page when the provider supports one. Shipments only exist once they've been created on the order's **Shipments** tab, so an email sent earlier in the order's life shows the provider line on its own.
+`order.shipments` returns the shipments created for the order, each with its `trackingNumber` and a `trackingUrl` for the provider's tracking page when the provider supports one. Shipments only exist once they've been created on the order's **Shipments** tab, so an email sent earlier in the order's life shows the provider line on its own. The `filter` leaves out labels that were created before a carrier refused the rest of a shipment.

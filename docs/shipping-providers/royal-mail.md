@@ -9,6 +9,11 @@ Royal Mail supports the following APIs:
 - Tracking
 - Labels (via [Click & Drop](https://www.royalmail.com/business/shipping/click-and-drop))
 
+## Compensation
+Each Royal Mail service covers a package up to a set value. With **Check Compensation** on, Postie only offers services that cover the value of what's in the package, so customers may see fewer services for a more expensive order. Where a service sells extra cover, its cost is added to the rate. Turn the setting off to offer Royal Mail's services whatever the package is worth.
+
+Parcelforce rates always include the cost of the cover a package needs, and aren't offered for a package worth more than Parcelforce covers.
+
 ## API Credentials
 In order to use Royal Mail tracking, you'll need to connect to their developer API.
 
