@@ -1,0 +1,50 @@
+{% import '_includes/forms' as forms %}
+{% import 'verbb-base/_macros' as macros %}
+
+{{ forms.selectField({
+    label: 'Shipping Business' | t('postie'),
+    instructions: 'Select the country your {name} account belongs to, which is usually the country you ship from. It sets which services and prices are used, and which of Amazon’s regional servers Postie connects to.' | t('postie', { name: provider.displayName() }),
+    id: 'shippingBusinessId',
+    name: 'shippingBusinessId',
+    value: provider.shippingBusinessId ?? '',
+    options: provider.getShippingBusinessOptions(),
+    required: true,
+    warning: macros.configWarning("providers.#{provider.handle}.shippingBusinessId", 'postie'),
+    errors: provider.getErrors('shippingBusinessId'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Client ID' | t('postie'),
+    instructions: 'Enter your {name} Client ID here.' | t('postie', { name: provider.displayName() }),
+    id: 'clientId',
+    name: 'clientId',
+    value: provider.clientId ?? '',
+    required: true,
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.clientId", 'postie'),
+    errors: provider.getErrors('clientId'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Client Secret' | t('postie'),
+    instructions: 'Enter your {name} Client Secret here.' | t('postie', { name: provider.displayName() }),
+    id: 'clientSecret',
+    name: 'clientSecret',
+    value: provider.clientSecret ?? '',
+    required: true,
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.clientSecret", 'postie'),
+    errors: provider.getErrors('clientSecret'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Refresh Token' | t('postie'),
+    instructions: 'Enter your {name} Refresh Token here.' | t('postie', { name: provider.displayName() }),
+    id: 'refreshToken',
+    name: 'refreshToken',
+    value: provider.refreshToken ?? '',
+    required: true,
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.refreshToken", 'postie'),
+    errors: provider.getErrors('refreshToken'),
+}) }}
