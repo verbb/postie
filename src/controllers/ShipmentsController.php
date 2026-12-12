@@ -5,7 +5,6 @@ use verbb\postie\Postie;
 use verbb\postie\models\Shipment;
 
 use Craft;
-use craft\helpers\Json;
 use craft\helpers\StringHelper;
 use craft\web\Controller;
 
@@ -89,7 +88,7 @@ class ShipmentsController extends Controller
         ]);
 
         if (!Postie::$plugin->getShipments()->lodgeShipment($shipment, $order, $rate)) {
-            return $this->asFailure(Json::encode($shipment->getErrors()));
+            return $this->asFailure($this->_getErrorMessage($shipment));
         }
 
         return $this->asJson(['success' => true]);
@@ -135,6 +134,25 @@ class ShipmentsController extends Controller
 
     // Private Methods
     // =========================================================================
+
+    /**
+     * All of a shipment's errors in one message, as a carrier can return several.
+     */
+    private function _getErrorMessage(Shipment $shipment): string
+    {
+        $messages = [];
+        $errors = $shipment->getErrors();
+
+        array_walk_recursive($errors, function(mixed $error) use (&$messages): void {
+            $message = is_scalar($error) ? trim((string)$error) : '';
+
+            if ($message !== '') {
+                $messages[] = preg_match('/[.!?]$/', $message) ? $message : "$message.";
+            }
+        });
+
+        return implode(' ', array_unique($messages)) ?: 'Unable to create the shipment.';
+    }
 
     private function _requireOrderAccess(Order $order): void
     {

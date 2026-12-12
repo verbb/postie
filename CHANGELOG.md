@@ -41,6 +41,7 @@
 - Fixed shipments with several packages only keeping the last label and tracking number. Each label is now saved as its own shipment, including any created before a carrier returned an error.
 - Fixed an error showing after a shipment was created, and the order’s Shipments tab not reloading to show it.
 - Fixed being able to create a shipment twice by clicking Create Shipment again before it finished.
+- Fixed carrier errors showing as code when creating a shipment.
 
 ## 5.2.0 - 2026-12-11
 
