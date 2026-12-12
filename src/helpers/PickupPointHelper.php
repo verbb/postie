@@ -13,11 +13,13 @@ class PickupPointHelper
 
     /**
      * A pickup point as plain data, for storing with an order's rate or caching. Shippy's own `toArray()` keeps the
-     * address as an object, and the carrier's raw response isn't needed once the customer has chosen.
+     * address as an object. Of the carrier's raw response, only a separate address for labels is kept, which PostNord
+     * uses when parcels are delivered to a different address than the one customers visit.
      */
     public static function toArray(PickupPoint $pickupPoint): array
     {
         $address = $pickupPoint->getAddress();
+        $response = $pickupPoint->getResponse();
 
         return [
             'id' => $pickupPoint->getId(),
@@ -28,6 +30,7 @@ class PickupPointHelper
             'longitude' => $pickupPoint->getLongitude(),
             'distance' => $pickupPoint->getDistance(),
             'openingHours' => $pickupPoint->getOpeningHours(),
+            'deliveryAddress' => is_array($response) ? ($response['deliveryAddress'] ?? null) : null,
         ];
     }
 
@@ -45,6 +48,7 @@ class PickupPointHelper
         }
 
         $address = $data['address'] ?? null;
+        $deliveryAddress = $data['deliveryAddress'] ?? null;
 
         return new PickupPoint([
             'id' => (string)$data['id'],
@@ -55,6 +59,7 @@ class PickupPointHelper
             'longitude' => $data['longitude'] ?? null,
             'distance' => $data['distance'] ?? null,
             'openingHours' => is_array($data['openingHours'] ?? null) ? $data['openingHours'] : [],
+            'response' => is_array($deliveryAddress) ? ['deliveryAddress' => $deliveryAddress] : [],
         ]);
     }
 

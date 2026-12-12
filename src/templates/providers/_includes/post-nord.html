@@ -3,11 +3,10 @@
 
 {{ forms.autosuggestField({
     label: 'API Key' | t('postie'),
-    instructions: 'Enter your {name} API Key here.' | t('postie', { name: provider.displayName() }),
+    instructions: 'Enter your {name} API Key here. It’s required for tracking, labels and pickup points. Leave blank to only quote rates.' | t('postie', { name: provider.displayName() }),
     id: 'apiKey',
     name: 'apiKey',
     value: provider.apiKey ?? '',
-    required: true,
     suggestEnvVars: true,
     warning: macros.configWarning("providers.#{provider.handle}.apiKey", 'postie'),
     errors: provider.getErrors('apiKey'),

@@ -6,6 +6,7 @@ use verbb\postie\base\ProviderInterface;
 use verbb\postie\helpers\PickupPointHelper;
 
 use craft\base\Model;
+use craft\helpers\Json;
 
 use DateTime;
 
@@ -53,5 +54,16 @@ class Rate extends Model
     public function getPickupPoint(): ?PickupPoint
     {
         return PickupPointHelper::fromArray($this->pickupPoint);
+    }
+
+    /**
+     * The pickup service the point was chosen for, or `null` when it was chosen before the shipping method or suits
+     * any service.
+     */
+    public function getPickupPointServiceCode(): ?string
+    {
+        $data = is_string($this->pickupPoint) ? Json::decodeIfJson($this->pickupPoint) : $this->pickupPoint;
+
+        return is_array($data) && isset($data['serviceCode']) ? (string)$data['serviceCode'] : null;
     }
 }

@@ -15,7 +15,7 @@ Packeta support is at Spec level. Its requests are checked against Packeta's pub
 :::
 
 ## API Credentials
-In order to use Packeta, you'll need to connect to their API with a Packeta business account.
+Rates don't need any credentials, so you can leave these fields blank if you only quote rates. Tracking, labels and pickup points need a connection to Packeta's API with a Packeta business account.
 
 1. Go to Packeta's <a href="https://client.packeta.com" target="_blank">client section</a> and login to your account.
 1. Go to **Client support** and copy your **API password**. Paste it in the **API Password** field in Postie.

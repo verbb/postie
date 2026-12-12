@@ -42,7 +42,7 @@ class RoyalMail extends Provider
     public bool $checkCompensation = true;
     public bool $includeVat = true;
     public bool $useClickAndDropLabels = false;
-    public array $clickAndDropServiceCodes = [];
+    public array|string $clickAndDropServiceCodes = [];
     public bool $includeReturnsLabel = true;
     public ?string $clickAndDropShippingAccountName = null;
     public ?string $parcelforceShippingAccountName = null;
@@ -89,7 +89,11 @@ class RoyalMail extends Provider
     {
         $rows = [];
 
-        foreach ($this->clickAndDropServiceCodes as $row) {
+        foreach ((array)$this->clickAndDropServiceCodes as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+
             $service = trim((string)($row['service'] ?? ''));
             $code = trim((string)($row['code'] ?? ''));
 

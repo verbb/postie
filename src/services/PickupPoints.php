@@ -22,6 +22,9 @@ use craft\commerce\elements\Order;
 
 use verbb\shippy\models\Address as ShippyAddress;
 use verbb\shippy\models\PickupPoint;
+use verbb\shippy\models\PickupPointResponse;
+
+use Throwable;
 
 class PickupPoints extends Component
 {
@@ -77,7 +80,12 @@ class PickupPoints extends Component
         $pickupPoints = $settings->getEnableCaching() ? Craft::$app->getCache()->get($cacheKey) : false;
 
         if (!is_array($pickupPoints)) {
-            $response = $provider->getPickupPoints($address, $options);
+            try {
+                $response = $provider->getPickupPoints($address, $options);
+            } catch (Throwable $e) {
+                // Carriers throw when a setting they need is missing, which mustn't break the checkout
+                $response = new PickupPointResponse(['errors' => [$e->getMessage()]]);
+            }
 
             foreach ($response->getErrors() as $error) {
                 Postie::error('{provider}: Unable to fetch pickup points: {error}', [
@@ -117,7 +125,8 @@ class PickupPoints extends Component
     }
 
     /**
-     * The pickup point chosen for the order with a provider, if any.
+     * The pickup point chosen for the order with a provider, if any. A carrier's pickup services can each deliver to
+     * different points, so one chosen for another of them doesn't count.
      */
     public function getPickupPointForOrder(Order $order, ProviderInterface $provider): ?PickupPoint
     {
@@ -129,9 +138,14 @@ class PickupPoints extends Component
 
         // The latest saved choice wins, should there be more than one
         foreach (array_reverse($rates) as $rate) {
-            if ($rate->providerHandle === $provider->handle && ($pickupPoint = $rate->getPickupPoint())) {
-                return $pickupPoint;
+            if ($rate->providerHandle !== $provider->handle || !($pickupPoint = $rate->getPickupPoint())) {
+                continue;
             }
+
+            $chosenFor = $rate->getPickupPointServiceCode();
+            $serviceCode = $this->_getPickupPointServiceCode($order, $provider);
+
+            return $chosenFor && $serviceCode && $chosenFor !== $serviceCode ? null : $pickupPoint;
         }
 
         return null;
@@ -155,7 +169,9 @@ class PickupPoints extends Component
             'providerHandle' => $provider->handle,
         ]);
 
-        $rate->pickupPoint = $pickupPoint ? PickupPointHelper::toArray($pickupPoint) : null;
+        $rate->pickupPoint = $pickupPoint ? array_merge(PickupPointHelper::toArray($pickupPoint), [
+            'serviceCode' => $this->_getPickupPointServiceCode($order, $provider),
+        ]) : null;
 
         return $ratesService->saveRate($rate);
     }
@@ -256,6 +272,17 @@ class PickupPoints extends Component
 
     // Private Methods
     // =========================================================================
+
+    /**
+     * The order's shipping method, when it's one of the provider's services just for pickup points.
+     */
+    private function _getPickupPointServiceCode(Order $order, ProviderInterface $provider): ?string
+    {
+        /* @var Provider $provider */
+        $serviceCode = (string)$order->shippingMethodHandle;
+
+        return $serviceCode !== '' && $provider->isPickupPointService($serviceCode) ? $serviceCode : null;
+    }
 
     private function _getSearchAddress(Order $order, array $searchAddress): ?ShippyAddress
     {

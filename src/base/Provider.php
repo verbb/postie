@@ -41,6 +41,7 @@ use verbb\shippy\events\RateEvent;
 use verbb\shippy\models\Address as ShippyAddress;
 use verbb\shippy\models\LabelResponse;
 use verbb\shippy\models\Package;
+use verbb\shippy\models\PickupPoint;
 use verbb\shippy\models\PickupPointResponse;
 use verbb\shippy\models\PriceTable;
 use verbb\shippy\models\Rate;
@@ -596,7 +597,7 @@ abstract class Provider extends SavableComponent implements ProviderInterface
         $labelOptions = $this->getLabelOptions();
 
         // Deliver to the pickup point the customer chose at checkout, if any
-        if ($pickupPoint = Postie::$plugin->getPickupPoints()->getPickupPointForOrder($order, $this)) {
+        if ($pickupPoint = $this->getPickupPointForLabel($order, $serviceCode)) {
             $labelOptions['pickupPoint'] = $pickupPoint;
         }
 
@@ -821,6 +822,14 @@ abstract class Provider extends SavableComponent implements ProviderInterface
 
     // Protected Methods
     // =========================================================================
+
+    /**
+     * The customer's chosen pickup point to send with a label, or `null` to deliver to their address.
+     */
+    protected function getPickupPointForLabel(Order $order, string $serviceCode): ?PickupPoint
+    {
+        return Postie::$plugin->getPickupPoints()->getPickupPointForOrder($order, $this);
+    }
 
     protected function getLineItemDimensions(LineItem $lineItem): array|bool
     {

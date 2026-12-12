@@ -12,6 +12,7 @@ use craft\commerce\elements\Order;
 
 use verbb\shippy\carriers\DHLParcelGermany as DHLParcelGermanyCarrier;
 use verbb\shippy\models\Address as ShippyAddress;
+use verbb\shippy\models\PickupPoint;
 use verbb\shippy\models\PickupPointResponse;
 
 class DHLParcelGermany extends Provider
@@ -208,5 +209,20 @@ class DHLParcelGermany extends Provider
     public function getTestingDestinationAddress(): Address
     {
         return TestingHelper::getTestAddress('DE', ['locality' => 'München']);
+    }
+
+
+    // Protected Methods
+    // =========================================================================
+
+    protected function getPickupPointForLabel(Order $order, string $serviceCode): ?PickupPoint
+    {
+        // DHL only delivers domestic parcels to a point, and a customer may have chosen one before changing their
+        // address or shipping method
+        if (!in_array($serviceCode, ['V01PAK', 'V62KP'], true) || $order->getShippingAddress()?->countryCode !== 'DE') {
+            return null;
+        }
+
+        return parent::getPickupPointForLabel($order, $serviceCode);
     }
 }

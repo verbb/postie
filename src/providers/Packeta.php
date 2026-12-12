@@ -66,8 +66,9 @@ class Packeta extends Provider
     {
         $rules = parent::defineRules();
 
+        // Rates only need the price table, so the password is only required alongside the settings it's used with
         $rules[] = [['apiPassword'], 'required', 'when' => function($model) {
-            return $model->enabled;
+            return $model->enabled && ($model->apiKey || $model->senderLabel);
         }];
 
         $rules[] = ['homeDeliveryCarrierIds', 'validateHomeDeliveryCarrierIds'];

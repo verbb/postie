@@ -15,7 +15,7 @@ PostNord support is at Spec level. Its requests are checked against PostNord's p
 :::
 
 ## API Credentials
-In order to use PostNord, you'll need to connect to their API.
+Rates don't need any credentials, so you can leave these fields blank if you only quote rates. Tracking, labels and pickup points need a connection to PostNord's API.
 
 1. Go to the <a href="https://atdeveloper.postnord.com/" target="_blank">PostNord Developer Portal Sandbox</a> and sign up.
 1. Copy the **API Key** from your sandbox account and paste in the **API Key** field in Postie.

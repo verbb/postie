@@ -63,8 +63,9 @@ class InPost extends Provider
     {
         $rules = parent::defineRules();
 
+        // Rates only need the price table, so credentials are only required alongside each other
         $rules[] = [['clientId', 'clientSecret'], 'required', 'when' => function($model) {
-            return $model->enabled;
+            return $model->enabled && ($model->clientId || $model->clientSecret || $model->organizationId);
         }];
 
         return $rules;

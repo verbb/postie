@@ -3,11 +3,10 @@
 
 {{ forms.autosuggestField({
     label: 'Client ID' | t('postie'),
-    instructions: 'Enter your {name} Client ID here.' | t('postie', { name: provider.displayName() }),
+    instructions: 'Enter your {name} Client ID here. It’s required for tracking, labels and pickup points. Leave blank to only quote rates.' | t('postie', { name: provider.displayName() }),
     id: 'clientId',
     name: 'clientId',
     value: provider.clientId ?? '',
-    required: true,
     suggestEnvVars: true,
     warning: macros.configWarning("providers.#{provider.handle}.clientId", 'postie'),
     errors: provider.getErrors('clientId'),
@@ -15,11 +14,10 @@
 
 {{ forms.autosuggestField({
     label: 'Client Secret' | t('postie'),
-    instructions: 'Enter your {name} Client Secret here.' | t('postie', { name: provider.displayName() }),
+    instructions: 'Enter your {name} Client Secret here. It’s required for tracking, labels and pickup points. Leave blank to only quote rates.' | t('postie', { name: provider.displayName() }),
     id: 'clientSecret',
     name: 'clientSecret',
     value: provider.clientSecret ?? '',
-    required: true,
     suggestEnvVars: true,
     warning: macros.configWarning("providers.#{provider.handle}.clientSecret", 'postie'),
     errors: provider.getErrors('clientSecret'),
