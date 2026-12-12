@@ -55,20 +55,38 @@ class Providers extends Component
     public function getRegisteredProviders(): array
     {
         $providerTypes = [
+            registeredproviders\AmazonShipping::class,
             registeredproviders\Aramex::class,
             registeredproviders\AramexAustralia::class,
             registeredproviders\AramexNewZealand::class,
             registeredproviders\AustraliaPost::class,
+            registeredproviders\Bpost::class,
             registeredproviders\Bring::class,
             registeredproviders\CanadaPost::class,
+            registeredproviders\Chilexpress::class,
+            registeredproviders\Chronopost::class,
             registeredproviders\Colissimo::class,
+            registeredproviders\CouriersPlease::class,
             registeredproviders\DHLExpress::class,
+            registeredproviders\DHLParcelBenelux::class,
+            registeredproviders\DHLParcelGermany::class,
+            registeredproviders\DPDBenelux::class,
+            registeredproviders\DPDGermany::class,
+            registeredproviders\Econt::class,
             registeredproviders\Fastway::class,
             registeredproviders\FedEx::class,
             registeredproviders\FedExFreight::class,
+            registeredproviders\GLSCanada::class,
+            registeredproviders\GLSGroup::class,
+            registeredproviders\InPost::class,
             registeredproviders\Interparcel::class,
+            registeredproviders\MondialRelay::class,
             registeredproviders\NewZealandPost::class,
+            registeredproviders\NovaPost::class,
+            registeredproviders\Packeta::class,
             registeredproviders\PostNL::class,
+            registeredproviders\PostNord::class,
+            registeredproviders\Purolator::class,
             registeredproviders\RoyalMail::class,
             registeredproviders\Sendle::class,
             registeredproviders\TNTAustralia::class,
@@ -154,11 +172,11 @@ class Providers extends Component
 
         if ($isNewProvider) {
             $provider->uid = StringHelper::UUID();
-            
+
             $provider->sortOrder = (new Query())
                     ->from(['{{%postie_providers}}'])
                     ->max('[[sortOrder]]') + 1;
-        } else if (!$provider->uid) {
+        } elseif (!$provider->uid) {
             $provider->uid = Db::uidById('{{%postie_providers}}', $provider->id);
         }
 
@@ -179,6 +197,7 @@ class Providers extends Component
         $data = $event->newValue;
 
         $transaction = Craft::$app->getDb()->beginTransaction();
+
         try {
             $providerRecord = $this->_getProviderRecord($providerUid, true);
             $isNewProvider = $providerRecord->getIsNewRecord();
@@ -210,6 +229,7 @@ class Providers extends Component
             $transaction->commit();
         } catch (Throwable $e) {
             $transaction->rollBack();
+
             throw $e;
         }
 
@@ -348,6 +368,7 @@ class Providers extends Component
             $transaction->commit();
         } catch (Throwable $e) {
             $transaction->rollBack();
+
             throw $e;
         }
 

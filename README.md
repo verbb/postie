@@ -16,19 +16,37 @@ Postie is a Craft CMS plugin for fetching shipping rates, lodging shipments, gen
 - Provides events to write your own providers and support.
 
 ## Available Providers
+- Amazon Shipping
 - Aramex
 - Aramex Australia
 - Australia Post
+- bpost
 - Bring
 - Canada Post
+- Chilexpress
+- Chronopost
 - Colissimo
+- CouriersPlease
 - DHL Express
+- DHL Parcel Benelux
+- DHL Parcel Germany
+- DPD Benelux
+- DPD Germany
+- Econt
 - Fastway
 - FedEx
 - FedEx Freight
+- GLS Canada
+- GLS Group
+- InPost
 - Interparcel
+- Mondial Relay
 - New Zealand Post
+- Nova Post
+- Packeta
 - PostNL
+- PostNord
+- Purolator
 - Royal Mail
 - Sendle
 - TNT Australia

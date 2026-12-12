@@ -1,4 +1,5 @@
 # DHL Express
+This provider is for DHL Express accounts, through DHL's MyDHL API. DHL's parcel services have their own accounts and APIs, so use [DHL Parcel Germany](docs:shipping-providers/dhl-parcel-germany) or [DHL Parcel Benelux](docs:shipping-providers/dhl-parcel-benelux) for those.
 
 ## Support
 DHL Express supports the following APIs:

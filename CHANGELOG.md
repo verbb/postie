@@ -3,6 +3,31 @@
 ## Unreleased
 
 ### Added
+- Added price tables to Royal Mail, PostNL and Colissimo, for quoting rates from your own prices, such as contract prices, instead of the carrier’s list prices. Price tables can be imported and exported as CSV. See [Price Tables](https://verbb.io/craft-plugins/postie/docs/v4/feature-tour/price-tables).
+- Added pickup points for providers whose carrier delivers to them. Customers can choose a pickup point at checkout through `craft.postie.getPickupPoints()` and the `postie/pickup-points/save` action, and orders using a service that only delivers to a pickup point can’t be paid for until one is chosen. Shipments send the chosen point to the carrier, and the order’s Shipments tab shows it. See [Pickup Points](https://verbb.io/craft-plugins/postie/docs/v4/feature-tour/pickup-points).
+- Added the Amazon Shipping provider for the United States, the United Kingdom, France, Italy and Spain, with rates, tracking, labels and pickup points. See [Amazon Shipping](https://verbb.io/craft-plugins/postie/docs/v4/shipping-providers/amazon-shipping).
+- Added the bpost provider, with rates from your own price table, tracking, labels and pickup points. **bpost has no test environment, so every label you create is a real order.** See [bpost](https://verbb.io/craft-plugins/postie/docs/v4/shipping-providers/bpost).
+- Added the Chilexpress provider, with rates, tracking, labels and pickup points for shipments within Chile. See [Chilexpress](https://verbb.io/craft-plugins/postie/docs/v4/shipping-providers/chilexpress).
+- Added the Chronopost provider, with live rates from your contract or your own price table, tracking, labels and pickup points. **Chronopost has no test environment, so every label you create is real.** See [Chronopost](https://verbb.io/craft-plugins/postie/docs/v4/shipping-providers/chronopost).
+- Added the CouriersPlease provider, for rates within Australia. See [CouriersPlease](https://verbb.io/craft-plugins/postie/docs/v4/shipping-providers/couriersplease).
+- Added the DHL Parcel Benelux provider, with rates from your own price table, tracking, labels and pickup points for parcels sent from the Netherlands, Belgium and Luxembourg. See [DHL Parcel Benelux](https://verbb.io/craft-plugins/postie/docs/v4/shipping-providers/dhl-parcel-benelux).
+- Added the DHL Parcel Germany provider, with rates from your own price table, tracking, labels and pickup points. See [DHL Parcel Germany](https://verbb.io/craft-plugins/postie/docs/v4/shipping-providers/dhl-parcel-germany).
+- Added the DPD Benelux provider for DPD accounts in the Netherlands, Belgium and Luxembourg, with rates from your own price table, tracking, labels and pickup points. See [DPD Benelux](https://verbb.io/craft-plugins/postie/docs/v4/shipping-providers/dpd-benelux).
+- Added the DPD Germany provider, with rates from your own price table, tracking, labels and pickup points. See [DPD Germany](https://verbb.io/craft-plugins/postie/docs/v4/shipping-providers/dpd-germany).
+- Added the Econt provider, with rates, tracking, labels and pickup points. See [Econt](https://verbb.io/craft-plugins/postie/docs/v4/shipping-providers/econt).
+- Added the GLS Canada provider, with rates, tracking, and labels for shipments within Canada. See [GLS Canada](https://verbb.io/craft-plugins/postie/docs/v4/shipping-providers/gls-canada).
+- Added the GLS Group provider, with rates from your own price table, tracking, labels and pickup points. See [GLS Group](https://verbb.io/craft-plugins/postie/docs/v4/shipping-providers/gls-group).
+- Added the InPost provider, with rates from your own price table, tracking, labels and pickup points. See [InPost](https://verbb.io/craft-plugins/postie/docs/v4/shipping-providers/inpost).
+- Added the Mondial Relay provider, with rates from your own price table, tracking, labels and pickup points. See [Mondial Relay](https://verbb.io/craft-plugins/postie/docs/v4/shipping-providers/mondial-relay).
+- Added the Nova Post provider, with rates, tracking, labels and pickup points. See [Nova Post](https://verbb.io/craft-plugins/postie/docs/v4/shipping-providers/nova-post).
+- Added the Packeta provider, with rates from your own price table, tracking, labels and pickup points, including Z-BOX parcel lockers. See [Packeta](https://verbb.io/craft-plugins/postie/docs/v4/shipping-providers/packeta).
+- Added the PostNord provider, with rates from your own price table, tracking, labels and pickup points. See [PostNord](https://verbb.io/craft-plugins/postie/docs/v4/shipping-providers/postnord).
+- Added the Purolator provider, with rates, tracking, and labels for shipments within Canada. See [Purolator](https://verbb.io/craft-plugins/postie/docs/v4/shipping-providers/purolator).
+- Added labels, tracking and pickup points to PostNL, including the Pakket Pickup Point service, which is offered once you give it a price in the price table. Tracking needs an API Key, and labels and pickup points also need a Customer Number and Customer Code. Rates still need no credentials.
+- Added labels, tracking and pickup points to Colissimo, including the Point Retrait service, which is offered once you give it a price in the price table. Labels and pickup points need an API Key, or a Contract Number and Password, and tracking needs a Suivi API Key. Rates still need no credentials. **Colissimo has no test environment, so every label you create is a real one, even when Use Production API is off.**
+- Added StarTrack accounts to Australia Post’s Shipping and Tracking API, with settings for the packaging type and whether StarTrack can consolidate shipments.
+- Added the Label Layout setting to Australia Post, with a layout for each of Australia Post’s print groups.
+- Added Click & Drop labels to Royal Mail, for Royal Mail and Parcelforce services, with settings for your account’s service codes, returns labels and shipping accounts.
 - Added the Use Shipment Prices setting to Australia Post, which quotes Shipping and Tracking rates with the total Australia Post charges for the shipment, including surcharges such as fuel.
 - Added the Include VAT and Use Net Prices settings to Bring. Net prices are the prices of your Bring customer agreement and need a Customer Number.
 - Added the Transmit Shipments setting to Canada Post, which transmits each shipment as its label is created instead of adding it to a group.
@@ -10,8 +35,6 @@
 - Added the Tracking Client ID and Tracking Client Secret settings to FedEx, for tracking with a separate FedEx Track API project.
 - Added the Freight Class and Packaging Type settings to FedEx Freight. Freight class 50 is still the default.
 - Added the Product Type and Domestic Product Type settings to Aramex.
-- Added price tables to Royal Mail, PostNL and Colissimo, for quoting rates from your own prices, such as contract prices, instead of the carrier’s list prices. Price tables can be imported and exported as CSV. See [Price Tables](https://verbb.io/craft-plugins/postie/docs/v4/feature-tour/price-tables).
-- Added pickup points for providers whose carrier delivers to them. Customers can choose a pickup point at checkout through `craft.postie.getPickupPoints()` and the `postie/pickup-points/save` action, and orders using a service that only delivers to a pickup point can’t be paid for until one is chosen. Shipments send the chosen point to the carrier, and the order’s Shipments tab shows it. See [Pickup Points](https://verbb.io/craft-plugins/postie/docs/v4/feature-tour/pickup-points).
 
 ### Changed
 - Updated `verbb/shippy` to 1.5.0.
@@ -24,6 +47,7 @@
 - Fixed the Use Production API setting’s info showing “test” instead of explaining the setting.
 - Fixed Bring’s Customer Number field being labelled Username.
 - Fixed Royal Mail’s `acceptTerms` provider setting having no effect.
+- Fixed PostNL’s rate testing addresses being in Norway instead of the Netherlands.
 
 ## 4.0.24 - 2026-12-11
 
