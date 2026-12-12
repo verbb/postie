@@ -60,7 +60,7 @@ class Service extends Component
         // Create a Shippy shipment first for the origin/destination
         return new Shipment([
             'currency' => $order->currency,
-            'from' => ShippyHelper::toAddress($order, $storeLocation),
+            'from' => ShippyHelper::toSenderAddress($storeLocation),
             'to' => ShippyHelper::toAddress($order, $shippingAddress),
         ]);
     }

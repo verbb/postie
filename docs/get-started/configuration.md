@@ -13,6 +13,8 @@ return [
         'enableRouteCheck' => true,
         'shippedOrderStatus' => 'shipped',
         'partiallyShippedOrderStatus' => 'partiallyShipped',
+        'storePhone' => '$STORE_PHONE',
+        'phoneField' => 'phoneNumber',
         'routesChecks' => [
             '/{cpTrigger}/commerce/orders/\d+',
             '/checkout/shipping',
@@ -29,6 +31,8 @@ return [
 - `enableRouteCheck` - Whether to enable route-checking to protect fetching live rates unnecessarily.
 - `shippedOrderStatus` - The Order Status handle to be used to mark an order as shipped for Postie to update when lodging a shipment when printing labels.
 - `partiallyShippedOrderStatus` - The Order Status handle to be used to mark an order as partially shipped for Postie to update when lodging a shipment when printing labels.
+- `storePhone` - The phone number carriers can contact the store on. Supports environment variables. See [phone numbers](docs:feature-tour/shipments#phone-numbers).
+- `phoneField` - The handle of the custom field on addresses or orders that has the customer's phone number.
 - `routesChecks` - With `enableRouteCheck` enabled, only these routes will trigger fetching rates. Supports Regex and `{cpTrigger}`.
 - `providers` - A collection of options for each provider.
 

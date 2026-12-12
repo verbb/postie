@@ -6,6 +6,8 @@ use craft\base\Model;
 use PhpUnitsOfMeasure\PhysicalQuantity\Length;
 use PhpUnitsOfMeasure\PhysicalQuantity\Mass;
 
+use DVDoug\BoxPacker\PackedBox;
+
 class PackedBoxes extends Model
 {
     // Properties
@@ -22,21 +24,6 @@ class PackedBoxes extends Model
     public function __construct($packedBoxList, $weightUnit, $dimensionUnit)
     {
         parent::__construct();
-
-        // Populate the price of each packed box, now that we know what items are in what box.
-        // It can't realistically be set when the box is created, as items aren't packed yet, otherwise
-        // we could make the price dynamics based on the box contents.
-        if (is_array($packedBoxList)) {
-            foreach ($packedBoxList as $packedBox) {
-                $boxPrice = 0;
-
-                foreach ($packedBox->getItems() as $boxItem) {
-                    $boxPrice += $boxItem->getItem()->getItemValue();
-                }
-
-                $packedBox->getBox()->setPrice($boxPrice);
-            }
-        }
 
         $this->packedBoxList = $packedBoxList;
         $this->weightUnit = $weightUnit;
@@ -75,7 +62,7 @@ class PackedBoxes extends Model
             $width = round($width, 2);
             $length = round($length, 2);
 
-            // Just in case there's a 0 weight item, we want to set a min weight. This can happen due to how the 
+            // Just in case there's a 0 weight item, we want to set a min weight. This can happen due to how the
             // box-packer only handles integers. https://github.com/dvdoug/BoxPacker/discussions/241
             if ($weight == 0) {
                 // Set minimum weight to 1g, but convert that to the provider units.
@@ -89,7 +76,9 @@ class PackedBoxes extends Model
                 'length' => $length,
                 'height' => $height,
                 'type' => $packedBox->getBox()->getType() ?? '',
-                'price' => $packedBox->getBox()->getPrice() ?? 0,
+                // Several packed boxes can share the one box, so their value comes from the items packed in each, unless
+                // one has been set on the box, such as by an `afterPackOrder` event handler.
+                'price' => $packedBox->getBox()->getPrice() ?? $this->_getItemsValue($packedBox),
             ];
         }
 
@@ -106,6 +95,7 @@ class PackedBoxes extends Model
 
         // Box weights are always in grams
         $totalBoxWeight = (new Mass($totalBoxWeight, 'g'))->toUnit($this->weightUnit);
+
         return round($totalBoxWeight, 2);
     }
 
@@ -119,6 +109,7 @@ class PackedBoxes extends Model
 
         // Box lengths are always in mm
         $totalBoxLength = (new Length($totalBoxLength, 'mm'))->toUnit($this->dimensionUnit);
+
         return round($totalBoxLength, 2);
     }
 
@@ -132,6 +123,7 @@ class PackedBoxes extends Model
 
         // Box heights are always in mm
         $totalBoxHeight = (new Length($totalBoxHeight, 'mm'))->toUnit($this->dimensionUnit);
+
         return round($totalBoxHeight, 2);
     }
 
@@ -145,6 +137,7 @@ class PackedBoxes extends Model
 
         // Box widths are always in mm
         $totalBoxWidth = (new Length($totalBoxWidth, 'mm'))->toUnit($this->dimensionUnit);
+
         return round($totalBoxWidth, 2);
     }
 
@@ -153,11 +146,29 @@ class PackedBoxes extends Model
         $totalPrice = 0;
 
         foreach ($this->packedBoxList as $packedBox) {
-            foreach ($packedBox->getItems() as $packedItem) {
-                $totalPrice += (float)$packedItem->getItem()->getItemValue();
-            }
+            $totalPrice += $this->_getItemsValue($packedBox);
         }
 
         return $totalPrice;
+    }
+
+
+    // Private Methods
+    // =========================================================================
+
+    private function _getItemsValue(PackedBox $packedBox): float
+    {
+        $value = 0;
+
+        foreach ($packedBox->getItems() as $packedItem) {
+            $item = $packedItem->getItem();
+
+            // A custom packer can pack its own items, which don't have a value
+            if ($item instanceof Item) {
+                $value += (float)$item->getItemValue();
+            }
+        }
+
+        return round($value, 2);
     }
 }

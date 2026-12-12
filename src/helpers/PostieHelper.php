@@ -18,11 +18,13 @@ class PostieHelper
         $totalLength = 0;
         $totalWidth = 0;
         $totalHeight = 0;
+        $totalValue = 0;
 
         foreach (self::getOrderLineItems($order) as $lineItem) {
             $totalLength += ($lineItem->qty * $lineItem->length);
             $totalWidth += ($lineItem->qty * $lineItem->width);
             $totalHeight += ($lineItem->qty * $lineItem->height);
+            $totalValue += ($lineItem->qty * $lineItem->salePrice);
         }
 
         $signature = implode('.', [
@@ -32,6 +34,7 @@ class PostieHelper
             $totalWidth,
             $totalHeight,
             $totalLength,
+            $totalValue,
             implode('.', self::getAddressLines($order->shippingAddress)),
         ]);
 
@@ -84,9 +87,10 @@ class PostieHelper
             if ($hasLineItemLevelShippingRelatedDiscounts) {
                 foreach ($discounts as $discount) {
                     $matchedLineItem = Commerce::getInstance()->getDiscounts()->matchLineItem($item, $discount, true);
-                    
+
                     if ($discount->hasFreeShippingForMatchingItems && $matchedLineItem) {
                         $hasFreeShippingFromDiscount = true;
+
                         break;
                     }
 
@@ -99,7 +103,7 @@ class PostieHelper
             if ($item->purchasable) {
                 $freeShippingFlagOnProduct = $item->purchasable->hasFreeShipping();
                 $shippable = Commerce::getInstance()->getPurchasables()->isPurchasableShippable($item->getPurchasable());
-                
+
                 if (!$freeShippingFlagOnProduct && !$hasFreeShippingFromDiscount && $shippable) {
                     $items[] = $item;
                 }

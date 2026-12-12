@@ -147,7 +147,7 @@
 
 {{ forms.lightswitchField({
     label: 'Check Compensation' | t('postie'),
-    instructions: 'Whether to return rates where the order amount is greater than what will be compensated.' | t('postie'),
+    instructions: 'Whether to exclude rates when the order value exceeds what the service will compensate.' | t('postie'),
     id: 'checkCompensation',
     name: 'checkCompensation',
     on: provider.checkCompensation ?? false,

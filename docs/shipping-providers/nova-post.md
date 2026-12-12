@@ -66,7 +66,7 @@ As well as `limit`, which can be up to 100, you can pass these options.
 Each Postie shipment becomes one Nova Post shipment, with a single tracking number for all its packages and a 100 × 100 mm PDF label. Each package is insured for the value of its contents. Postie sends your Commerce order reference as Nova Post's order number.
 
 :::warning
-Nova Post requires a phone number for both you and the customer on every label. Postie doesn't send phone numbers, so Nova Post will refuse the label and you'll need to create it outside Postie.
+Nova Post requires a phone number for both you and the customer on every label. Add both in Postie's settings before you create labels. See [phone numbers](docs:feature-tour/shipments#phone-numbers).
 :::
 
 Nova Post needs customs details for shipments to Ukraine and other countries outside the EU, which Postie doesn't send. You can quote rates for these destinations, but create their labels with Nova Post directly, or add its `invoice` details to the request with the `beforeFetchLabels` [event](docs:developers/events).

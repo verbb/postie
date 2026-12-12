@@ -21,15 +21,28 @@ When creating a shipment, you can select the number of line items and quantity y
 
 Due to this, you're also able to partially ship items by selecting certain quantities or line items. 
 
+## Orders in Several Packages
+When a carrier returns a label for each package, Postie saves each one as its own shipment, with its own tracking number. The first lists the items you shipped, and the others say they're another package for the same items.
+
+If a carrier creates some labels and then refuses the rest, Postie keeps the ones it created and shows the carrier's error. Their items can still be shipped, so check those labels with the carrier before you try again.
+
+## Phone Numbers
+Many carriers use a phone number for delivery updates, and some won't create a label without one for both you and the customer. Craft's addresses don't have a phone number, so tell Postie where to find each in **Postie** → **Settings**:
+
+- **Store Phone Number** is the number carriers can contact you on.
+- **Customer Phone Number Field** is the custom field you collect the customer's number in. It can be on your addresses or your orders. If both have the field, the shipping address's number is used first.
+
+If your store location's address has the same field filled in, that number is used in place of **Store Phone Number**.
+
 ## Order Statuses
 Postie will create a **Shipped** and **Partially Shipped** order status (if they don't already exist) which will be used to change the order when creating shipments. When a shipment is created, if only partially fulfilled, the order will be marked as **Partially Shipped**. If all items in the order have been fulfilled, then the order status will change to **Shipped**.
 
 It might be a good idea to connect a Commerce email to this change in status to notify your customers that an item has been shipped. You can include the following in such an email:
 
 ```twig
-{% set shipments = craft.postie.getShipmentsForOrder(order) %}
-
-{% for shipment in shipments %}
+{% for shipment in order.shipments | filter(shipment => not shipment.errors) %}
     {{ shipment.trackingNumber }}
 {% endfor %}
 ```
+
+The `filter` leaves out labels that were created before a carrier refused the rest of a shipment.

@@ -3,9 +3,11 @@ namespace verbb\postie\models;
 
 use Craft;
 use craft\base\Model;
+use craft\elements\Address;
 use craft\helpers\App;
 
 use craft\commerce\Plugin as Commerce;
+use craft\commerce\elements\Order;
 
 class Settings extends Model
 {
@@ -17,6 +19,8 @@ class Settings extends Model
     public bool $enableRouteCheck = true;
     public ?string $shippedOrderStatus = 'shipped';
     public ?string $partiallyShippedOrderStatus = 'partiallyShipped';
+    public ?string $storePhone = null;
+    public ?string $phoneField = null;
 
     public array $routesChecks = [
         '/{cpTrigger}/commerce/orders/\d+',
@@ -65,6 +69,33 @@ class Settings extends Model
     public function getPartiallyShippedOrderStatus()
     {
         return Commerce::getInstance()->getOrderStatuses()->getOrderStatusByHandle($this->partiallyShippedOrderStatus);
+    }
+
+    public function getStorePhone(): ?string
+    {
+        return App::parseEnv($this->storePhone);
+    }
+
+    /**
+     * The custom fields on addresses and orders, which can hold a customer's phone number.
+     */
+    public function getPhoneFieldOptions(): array
+    {
+        $options = [
+            '' => [
+                'label' => Craft::t('postie', 'Select an option'),
+                'value' => '',
+            ],
+        ];
+
+        foreach ([Address::class, Order::class] as $elementType) {
+            foreach (Craft::$app->getFields()->getLayoutByType($elementType)->getCustomFields() as $field) {
+                // Addresses are checked first, so a field that's on both is only listed once
+                $options[$field->handle] ??= ['label' => $field->name, 'value' => $field->handle];
+            }
+        }
+
+        return array_values($options);
     }
 
     public function getOrderStatusOptions(): array
