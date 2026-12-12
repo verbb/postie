@@ -112,13 +112,15 @@ With `enableRouteCheck` enabled, only these routes will trigger fetching rates. 
 ### Providers
 Supply your client configurations as per the below. Must be keyed with the handle for the provider.
 
+Read API keys, passwords and other credentials from environment variables with `craft\helpers\App::env()`, so they stay out of your repository. Credentials typed into a provider's settings in the control panel are saved to project config, so enter an environment variable such as `$AUSPOST_API_KEY` there too.
+
 ```php
 'providers' => [
     'australiaPost' => [
         'name' => 'AusPost',
         'enabled' => true,
         'isProduction' => false,
-        'apiKey' => '•••••••••••••••••••••••••••••',
+        'apiKey' => App::env('AUSPOST_API_KEY'),
 
         // Markup
         'markUpRate' => '10',
