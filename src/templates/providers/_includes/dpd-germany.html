@@ -1,0 +1,94 @@
+{% import '_includes/forms' as forms %}
+{% import 'verbb-base/_macros' as macros %}
+
+{{ forms.autosuggestField({
+    label: 'Partner Name' | t('postie'),
+    instructions: 'Enter your {name} Partner Name here. All four credentials are required for tracking, labels and pickup points. Leave blank to only quote rates.' | t('postie', { name: provider.displayName() }),
+    id: 'partnerName',
+    name: 'partnerName',
+    value: provider.partnerName ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.partnerName", 'postie'),
+    errors: provider.getErrors('partnerName'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Partner Token' | t('postie'),
+    instructions: 'Enter your {name} Partner Token here.' | t('postie', { name: provider.displayName() }),
+    id: 'partnerToken',
+    name: 'partnerToken',
+    value: provider.partnerToken ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.partnerToken", 'postie'),
+    errors: provider.getErrors('partnerToken'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Cloud User ID' | t('postie'),
+    instructions: 'Enter your {name} Cloud User ID here.' | t('postie', { name: provider.displayName() }),
+    id: 'cloudUserId',
+    name: 'cloudUserId',
+    value: provider.cloudUserId ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.cloudUserId", 'postie'),
+    errors: provider.getErrors('cloudUserId'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'User Token' | t('postie'),
+    instructions: 'Enter your {name} User Token here.' | t('postie', { name: provider.displayName() }),
+    id: 'userToken',
+    name: 'userToken',
+    value: provider.userToken ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.userToken", 'postie'),
+    errors: provider.getErrors('userToken'),
+}) }}
+
+{{ forms.selectField({
+    label: 'Language' | t('postie'),
+    instructions: 'The language of {name}’s messages, such as errors and tracking updates.' | t('postie', { name: provider.displayName() }),
+    id: 'language',
+    name: 'language',
+    options: [
+        { label: 'English' | t('postie'), value: 'en_EN' },
+        { label: 'German' | t('postie'), value: 'de_DE' },
+    ],
+    value: provider.language,
+    warning: macros.configWarning("providers.#{provider.handle}.language", 'postie'),
+    errors: provider.getErrors('language'),
+}) }}
+
+{{ forms.selectField({
+    label: 'Label Size' | t('postie'),
+    instructions: 'Whether {name} labels are one to a page or four to an A4 page.' | t('postie', { name: provider.displayName() }),
+    id: 'labelSize',
+    name: 'labelSize',
+    options: [
+        { label: 'A6 (one label per page)' | t('postie'), value: 'PDF_A6' },
+        { label: 'A4 (four labels per page)' | t('postie'), value: 'PDF_A4' },
+    ],
+    value: provider.labelSize,
+    toggle: true,
+    targetPrefix: '.dpd-germany-label-size-',
+    warning: macros.configWarning("providers.#{provider.handle}.labelSize", 'postie'),
+    errors: provider.getErrors('labelSize'),
+}) }}
+
+<div class="dpd-germany-label-size-PDF_A4 {% if provider.labelSize != 'PDF_A4' %}hidden{% endif %}" style="margin: 24px 0;">
+    {{ forms.selectField({
+        label: 'Label Start Position' | t('postie'),
+        instructions: 'Where the first label goes on the A4 page, for using up a partly used sheet.' | t('postie'),
+        id: 'labelStartPosition',
+        name: 'labelStartPosition',
+        options: [
+            { label: 'Upper left' | t('postie'), value: 'UpperLeft' },
+            { label: 'Upper right' | t('postie'), value: 'UpperRight' },
+            { label: 'Lower left' | t('postie'), value: 'LowerLeft' },
+            { label: 'Lower right' | t('postie'), value: 'LowerRight' },
+        ],
+        value: provider.labelStartPosition,
+        warning: macros.configWarning("providers.#{provider.handle}.labelStartPosition", 'postie'),
+        errors: provider.getErrors('labelStartPosition'),
+    }) }}
+</div>
