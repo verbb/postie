@@ -48,6 +48,7 @@
 - Royal Mail’s Parcelforce rates now include the cost of extra cover for packages worth more than the cover they come with, such as £150 within the UK, and aren’t offered over £2,500, whether Check Compensation is on or off.
 - Carriers now get the store’s email address for the sender, instead of the customer’s.
 - A shipment’s `lineItems` are now the quantity shipped for each line item ID, instead of the whole line items. **If your templates or emails loop over `shipment.lineItems`, update them when you update Postie.**
+- Updated `verbb/shippy` to 1.6.0.
 
 ### Fixed
 - Fixed the Use Production API setting’s info showing “test” instead of explaining the setting.
