@@ -92,10 +92,14 @@ class ShipmentsController extends Controller
         $lineItemObjects = [];
 
         foreach ($lineItems as $lineItemId => $qty) {
-            if ((int)$qty && $lineItem = Commerce::getInstance()->getLineItems()->getLineItemById($lineItemId)) {
+            if ((int)$qty > 0 && $lineItem = Commerce::getInstance()->getLineItems()->getLineItemById($lineItemId)) {
                 // Only line items from this order can be shipped with it.
                 if ((int)$lineItem->orderId !== (int)$order->id) {
                     continue;
+                }
+
+                if ((int)$qty > Postie::$plugin->getShipments()->getShippableQty($lineItem)) {
+                    return $this->asFailure('A selected quantity is greater than the remaining shippable quantity.');
                 }
 
                 // Be sure to update the qty with what we've picked
@@ -103,6 +107,10 @@ class ShipmentsController extends Controller
 
                 $lineItemObjects[] = $lineItem;
             }
+        }
+
+        if (!$lineItemObjects) {
+            return $this->asFailure('Select at least one line item for the shipment.');
         }
 
         $shipment = new Shipment([

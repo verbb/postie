@@ -43,8 +43,11 @@
 - UPS Require Signature and Include Insurance now take effect, so UPS rates include their charges for stores that turned them on.
 - Canada Post rates now use your contract prices when a Contract ID is set, for either API. The Contract ID field now shows for the Rates Only API too. **If you use the Rates Only API, check the Contract ID field when you update, as a Contract ID saved before you switched APIs will now change your rates. Clear it to keep your commercial prices.**
 - TNT Australia packages are now limited to 70kg for every destination, as TNT only quotes shipments within Australia.
-- Packages are now sent to carriers with the value of the items in them, at their sale price before any discounts, instead of a value of 0. This changes what’s declared for customs and insurance, and can add insurance charges to rates for stores that turned insurance on. **If you use Royal Mail, check the Check Compensation setting when you update. It’s on by default and now takes effect, so services that don’t cover a package’s value are no longer offered, such as First and Second Class for a package worth more than £20, and Tracked 24 and Tracked 48 for one worth more than £75. If you only offer those services, some carts will have no Royal Mail rates.** Parcelforce rates now include the cost of extra cover with the setting on or off.
+- Packages are now sent to carriers with the value of the items in them, at their sale price before any discounts, instead of a value of 0. This changes what’s declared for customs and insurance, and can add insurance charges to rates for stores that turned insurance on.
+- Royal Mail’s Check Compensation setting now takes effect, and is turned off for existing providers when you update, so they keep offering the same services. **Turn it on to only offer services that cover a package’s value, which leaves out First and Second Class over £20, and Tracked 24 and Tracked 48 over £75. If you’ve set `checkCompensation` to `true` in `config/postie.php`, it stays on, so check the services you offer.**
+- Royal Mail’s Parcelforce rates now include the cost of extra cover for packages worth more than the cover they come with, such as £150 within the UK, and aren’t offered over £2,500, whether Check Compensation is on or off.
 - Carriers now get the store’s email address for the sender, instead of the customer’s.
+- A shipment’s `lineItems` are now the quantity shipped for each line item ID, instead of the whole line items. **If your templates or emails loop over `shipment.lineItems`, update them when you update Postie.**
 
 ### Fixed
 - Fixed the Use Production API setting’s info showing “test” instead of explaining the setting.
@@ -52,6 +55,10 @@
 - Fixed Royal Mail’s `acceptTerms` provider setting having no effect.
 - Fixed PostNL’s rate testing addresses being in Norway instead of the Netherlands.
 - Fixed shipments with several packages only keeping the last label and tracking number. Each label is now saved as its own shipment, including any created before a carrier returned an error.
+- Fixed an error showing after a shipment was created, and the order’s Shipments tab not reloading to show it.
+- Fixed being able to create a shipment twice by clicking Create Shipment again before it finished.
+- Fixed shipped items not being counted, so orders never moved to Shipped, the Shipments tab didn’t list a shipment’s items, and items could be shipped again. Existing shipments are counted too, but their orders keep their current status.
+- Fixed an order moving to Partially Shipped when a carrier returned no labels.
 - Fixed the API setting not being saved for providers with more than one API, such as Australia Post, Canada Post, Royal Mail and USPS. **Your earlier choice wasn’t kept, so choose the API again and save the provider after you update, then clear Craft’s data caches.**
 - Fixed rates not being fetched again when the price of an item in the cart changes.
 

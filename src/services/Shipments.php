@@ -12,6 +12,7 @@ use craft\base\Component;
 use craft\base\MemoizableArray;
 use craft\db\Query;
 use craft\helpers\Db;
+use craft\helpers\Json;
 
 use craft\commerce\Plugin as Commerce;
 use craft\commerce\elements\Order;
@@ -76,7 +77,7 @@ class Shipments extends Component
         $shipmentRecord->orderId = $shipment->orderId;
         $shipmentRecord->providerHandle = $shipment->providerHandle;
         $shipmentRecord->trackingNumber = $shipment->trackingNumber;
-        $shipmentRecord->lineItems = $shipment->lineItems;
+        $shipmentRecord->lineItems = $this->_normalizeLineItemQuantities($shipment->lineItems);
         $shipmentRecord->labels = $shipment->labels;
         $shipmentRecord->response = $shipment->response;
         $shipmentRecord->errors = $shipment->errors;
@@ -149,6 +150,12 @@ class Shipments extends Component
             return false;
         }
 
+        if (!$labelResponse->labels) {
+            $shipment->addError('labels', 'The shipping provider did not return any labels.');
+
+            return false;
+        }
+
         if (!$this->_saveLabels($shipment, $labelResponse)) {
             return false;
         }
@@ -216,7 +223,7 @@ class Shipments extends Component
             }
         }
 
-        return $quantity;
+        return max(0, $quantity);
     }
 
 
@@ -291,6 +298,8 @@ class Shipments extends Component
             $shipments = [];
 
             foreach ($this->_createShipmentsQuery()->all() as $result) {
+                $result['lineItems'] = $this->_normalizeLineItemQuantities($result['lineItems'] ?? []);
+
                 $shipments[] = new Shipment($result);
             }
 
@@ -298,6 +307,38 @@ class Shipments extends Component
         }
 
         return $this->_shipments;
+    }
+
+    /**
+     * The quantity shipped of each line item, keyed by its ID. Shipments used to be saved with whole line items instead.
+     */
+    private function _normalizeLineItemQuantities(mixed $lineItems): array
+    {
+        if (is_string($lineItems)) {
+            $lineItems = Json::decodeIfJson($lineItems);
+        }
+
+        if (!is_array($lineItems)) {
+            return [];
+        }
+
+        $quantities = [];
+
+        foreach ($lineItems as $lineItemId => $quantity) {
+            if ($quantity instanceof LineItem) {
+                $lineItemId = $quantity->id;
+                $quantity = $quantity->qty;
+            } elseif (is_array($quantity)) {
+                $lineItemId = $quantity['id'] ?? null;
+                $quantity = $quantity['qty'] ?? null;
+            }
+
+            if ((int)$lineItemId > 0 && (int)$quantity > 0) {
+                $quantities[(int)$lineItemId] = ($quantities[(int)$lineItemId] ?? 0) + (int)$quantity;
+            }
+        }
+
+        return $quantities;
     }
 
     private function _createShipmentsQuery(): Query
