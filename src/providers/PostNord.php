@@ -60,8 +60,9 @@ class PostNord extends Provider
     {
         $rules = parent::defineRules();
 
+        // Rates only need the price table, so the key is only required alongside the settings it's used with
         $rules[] = [['apiKey'], 'required', 'when' => function($model) {
-            return $model->enabled;
+            return $model->enabled && ($model->customerNumber || $model->applicationId);
         }];
 
         return $rules;

@@ -59,7 +59,7 @@ If a service has a different participation number in your contract, enter its fu
 With **Use Production API** off, Postie uses DHL's sandbox for labels and tracking, so labels created there can't be sent. The sandbox uses your app's API key and secret, with the test username, password and customer number from DHL's Parcel DE Shipping documentation in place of your own. Turn **Use Production API** on when you switch to your own login. Pickup points always use DHL's live API, as DHL has no test environment for them.
 
 ## Pickup Points
-DHL can deliver any of its domestic parcels to a post office or DHL parcel shop in Germany, so choosing a pickup point is optional for your customers. In your [checkout template](docs:feature-tour/pickup-points), check `provider.supportsPickupPoints()` rather than `provider.isPickupPointService()`, which is always `false` for DHL Parcel Germany. Points are only listed for addresses in Germany.
+DHL can deliver any of its domestic parcels to a post office or DHL parcel shop in Germany, so choosing a pickup point is optional for your customers. In your [checkout template](docs:feature-tour/pickup-points), check `provider.supportsPickupPoints()` rather than `provider.isPickupPointService()`, which is always `false` for DHL Parcel Germany. Points are only listed for addresses in Germany. If a customer chooses one and then changes to an address or service outside Germany, the label is made for their address.
 
 To deliver to a post office or parcel shop, DHL needs the customer's email address. Postie sends the one on their order with the label.
 

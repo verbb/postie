@@ -3,11 +3,10 @@
 
 {{ forms.autosuggestField({
     label: 'API Password' | t('postie'),
-    instructions: 'Enter your {name} API Password here.' | t('postie', { name: provider.displayName() }),
+    instructions: 'Enter your {name} API Password here. It’s required for tracking, labels and pickup points. Leave blank to only quote rates.' | t('postie', { name: provider.displayName() }),
     id: 'apiPassword',
     name: 'apiPassword',
     value: provider.apiPassword ?? '',
-    required: true,
     suggestEnvVars: true,
     warning: macros.configWarning("providers.#{provider.handle}.apiPassword", 'postie'),
     errors: provider.getErrors('apiPassword'),

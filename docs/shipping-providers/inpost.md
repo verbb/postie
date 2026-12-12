@@ -15,7 +15,7 @@ InPost support is at Spec level. Its requests are checked against InPost's publi
 :::
 
 ## API Credentials
-InPost only gives API credentials to businesses with an InPost contract.
+Rates don't need any credentials, so you can leave these fields blank if you only quote rates. Tracking, labels and pickup points do, and InPost only gives API credentials to businesses with an InPost contract.
 
 1. Ask the InPost integration team for your market to set up API access. They'll send you an invitation to InPost's Merchant Portal.
 1. In the Merchant Portal, generate credentials with access to shipments, tracking and points.

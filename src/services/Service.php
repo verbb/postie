@@ -9,6 +9,7 @@ use verbb\postie\models\Settings;
 use verbb\postie\models\ShippingMethod;
 
 use Craft;
+use craft\helpers\Json;
 
 use craft\commerce\elements\Order;
 use craft\commerce\events\RegisterAvailableShippingMethodsEvent;
@@ -23,7 +24,7 @@ class Service extends Component
 {
     // Constants
     // =========================================================================
-    
+
     public const EVENT_BEFORE_REGISTER_SHIPPING_METHODS = 'beforeRegisterShippingMethods';
 
 
@@ -161,7 +162,7 @@ class Service extends Component
         // Setup some caching mechanism to save API requests
         if ($settings->getEnableCaching()) {
             $signature = PostieHelper::getSignature($order);
-            $cacheKey = 'postie-shipment-' . $signature;
+            $cacheKey = 'postie-shipment-' . $signature . $this->_getPriceTablesSignature();
 
             // Get the rate from the cache (if any)
             $cachedShippingMethods = Craft::$app->getCache()->get($cacheKey);
@@ -208,5 +209,26 @@ class Service extends Component
         foreach ($modifyShippingMethodsEvent->shippingMethods as $shippingMethod) {
             $event->shippingMethods[] = $shippingMethod;
         }
+    }
+
+
+    // Private Methods
+    // =========================================================================
+
+    /**
+     * Identifies the prices in enabled providers' price tables, so editing them applies to orders already quoted. It's
+     * empty when there are none.
+     */
+    private function _getPriceTablesSignature(): string
+    {
+        $priceTables = [];
+
+        foreach (Postie::$plugin->getProviders()->getAllEnabledProviders() as $provider) {
+            if ($provider::supportsPriceTable() && ($rows = $provider->getPriceTableRows())) {
+                $priceTables[$provider->handle] = $rows;
+            }
+        }
+
+        return $priceTables ? '-' . md5(Json::encode($priceTables)) : '';
     }
 }
