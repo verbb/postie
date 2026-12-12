@@ -61,4 +61,74 @@
         warning: macros.configWarning("providers.#{provider.handle}.useShipmentPrices", 'postie'),
         errors: provider.getErrors('useShipmentPrices'),
     }) }}
+
+    {{ forms.lightswitchField({
+        label: 'StarTrack Account' | t('postie'),
+        instructions: 'Whether the **Account Number** is for a StarTrack contract, so rates and labels use your StarTrack products. Rates are always the total StarTrack charges for the shipment.' | t('postie'),
+        id: 'isStarTrack',
+        name: 'isStarTrack',
+        on: provider.isStarTrack ?? false,
+        toggle: 'star-track-settings',
+        warning: macros.configWarning("providers.#{provider.handle}.isStarTrack", 'postie'),
+        errors: provider.getErrors('isStarTrack'),
+    }) }}
+
+    <div id="star-track-settings" class="{% if not provider.isStarTrack %}hidden{% endif %}">
+        {% set packagingTypes = [] %}
+
+        {% for value, label in provider.getStarTrackPackagingTypes() %}
+            {% set packagingTypes = packagingTypes | merge([{ name: value, hint: label }]) %}
+        {% endfor %}
+
+        {{ forms.autosuggestField({
+            label: 'StarTrack Packaging Type' | t('postie'),
+            instructions: 'The packaging type, or unit type, sent to StarTrack for packages without their own. Your contract may allow types that aren’t suggested here. Leave blank to use `CTN`, for a carton.' | t('postie'),
+            id: 'starTrackPackagingType',
+            name: 'starTrackPackagingType',
+            value: provider.starTrackPackagingType ?? '',
+            placeholder: 'CTN',
+            suggestions: [{ label: 'Packaging Types' | t('postie'), data: packagingTypes }],
+            suggestEnvVars: true,
+            warning: macros.configWarning("providers.#{provider.handle}.starTrackPackagingType", 'postie'),
+            errors: provider.getErrors('starTrackPackagingType'),
+        }) }}
+
+        {{ forms.lightswitchField({
+            label: 'Consolidate Shipments' | t('postie'),
+            instructions: 'Whether StarTrack can add a new shipment to a matching one that hasn’t been despatched yet. When this is off, each label books its own shipment.' | t('postie'),
+            id: 'consolidateShipments',
+            name: 'consolidateShipments',
+            on: provider.consolidateShipments ?? false,
+            warning: macros.configWarning("providers.#{provider.handle}.consolidateShipments", 'postie'),
+            errors: provider.getErrors('consolidateShipments'),
+        }) }}
+    </div>
+
+    {{ forms.selectField({
+        label: 'Label Layout' | t('postie'),
+        instructions: 'The page layout for shipping labels. Products that don’t support it use an A6 layout when you choose A6, or one label per A4 page.' | t('postie'),
+        id: 'labelLayout',
+        name: 'labelLayout',
+        options: provider.getLabelLayoutOptions(),
+        value: provider.labelLayout,
+        warning: macros.configWarning("providers.#{provider.handle}.labelLayout", 'postie'),
+        errors: provider.getErrors('labelLayout'),
+    }) }}
+
+    <a class="fieldtoggle" data-target="label-layouts">{{ 'Layouts by Print Group' | t('postie') }}</a>
+
+    <div id="label-layouts" class="hidden">
+        <p class="light">{{ 'Australia Post prints each product’s labels with the settings for its print group. Choose a layout for the groups that shouldn’t use the **Label Layout**.' | t('postie') | md(inlineOnly: true) }}</p>
+
+        {% for printGroup, printGroupLabel in provider.getPrintGroups() %}
+            {{ forms.selectField({
+                label: printGroupLabel,
+                id: 'labelLayouts-' ~ (printGroup | kebab),
+                name: "labelLayouts[#{printGroup}]",
+                options: provider.getLabelLayoutOptions(printGroup),
+                value: provider.labelLayouts[printGroup] ?? '',
+                warning: macros.configWarning("providers.#{provider.handle}.labelLayouts", 'postie'),
+            }) }}
+        {% endfor %}
+    </div>
 </div>

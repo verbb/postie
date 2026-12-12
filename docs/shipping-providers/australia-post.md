@@ -27,3 +27,34 @@ A more involved API that handles all features. You will be required to have an A
 
 ## Shipment Prices
 With the Shipping and Tracking API, rates are priced for each item by default, without surcharges such as fuel. Turn on **Use Shipment Prices** to quote the total Australia Post charges for the shipment, including those surcharges. Rates are named by their Australia Post product ID when it's on.
+
+## StarTrack
+StarTrack contracts use the same Shipping and Tracking API, with a StarTrack account number in place of an Australia Post one.
+
+1. Follow the [Shipping and Tracking (All)](#shipping-and-tracking-all) steps with your StarTrack contract's details.
+1. Paste your 8-digit StarTrack account number in the **Account Number** field in Postie.
+1. Turn on **StarTrack Account**.
+1. Set **StarTrack Packaging Type** to the type most of your packages are sent as, such as `CTN` for a carton or `SAT` for a satchel.
+
+An account number is for either Australia Post or StarTrack. To offer both, create a provider for each.
+
+StarTrack rates are the total StarTrack charges for the shipment, so **Use Shipment Prices** makes no difference to them. You'll get a rate for every product on your contract. Road Express (`EXP`), Premium (`PRM`) and Fixed Price Premium (`FPP`) are listed on the provider's **Services** tab. Your contract's other products are named by their product ID and aren't listed there, so leave **Restrict Shipping Methods** off if you want to offer them.
+
+If you pack items into boxes, save the provider with **StarTrack Account** on, and each box's **Type** can be one of StarTrack's own packaging types, such as a pallet. Boxes with any other type use the **StarTrack Packaging Type**. Postie doesn't apply Australia Post's parcel weight limits to StarTrack accounts.
+
+Each label books its own StarTrack shipment. Turn on **Consolidate Shipments** to let StarTrack add a new shipment to a matching one that hasn't been despatched yet.
+
+StarTrack rates and labels are built and tested against Australia Post's published API documentation, and haven't been tested with a StarTrack account yet. Try them with your test credentials before you go live.
+
+## Label Layouts
+Labels are PDFs with one label per A4 page by default. Choose another layout with the **Label Layout** setting.
+
+Australia Post prints each product's labels with the settings for its print group, and each group only supports some layouts. When a group doesn't support the layout you've chosen, its labels use an A6 layout if you chose A6, or one label per A4 page. To choose a different layout for a group, such as Express Post or StarTrack, use the settings under **Layouts by Print Group**.
+
+| Print Group | Layouts |
+| --- | --- |
+| Parcel Post, Express Post | A4 with one, three or four labels, A6, A6 thermal |
+| International | A4 with one or four labels, A6 thermal |
+| Commercial | A4 with one or four labels, A6, A6 thermal |
+| StarTrack | A4 with one, two or four labels, A4 landscape with one or two labels, A6, A6 thermal |
+| StarTrack Courier, On Demand | A4 with one or four labels, A6, A6 thermal |
