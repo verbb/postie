@@ -1,0 +1,78 @@
+{% import '_includes/forms' as forms %}
+{% import 'verbb-base/_macros' as macros %}
+
+{{ forms.autosuggestField({
+    label: 'Client ID' | t('postie'),
+    instructions: 'Enter the Client ID of your GLS developer portal app here. It’s required for tracking, labels and pickup points, unless you use a web backend. Leave blank to only quote rates.' | t('postie'),
+    id: 'clientId',
+    name: 'clientId',
+    value: provider.clientId ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.clientId", 'postie'),
+    errors: provider.getErrors('clientId'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Client Secret' | t('postie'),
+    instructions: 'Enter the Client Secret of your GLS developer portal app here.' | t('postie'),
+    id: 'clientSecret',
+    name: 'clientSecret',
+    value: provider.clientSecret ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.clientSecret", 'postie'),
+    errors: provider.getErrors('clientSecret'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Contact ID' | t('postie'),
+    instructions: 'Enter the Contact ID from your GLS contract here. It’s required to create labels.' | t('postie'),
+    id: 'contactId',
+    name: 'contactId',
+    value: provider.contactId ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.contactId", 'postie'),
+    errors: provider.getErrors('contactId'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Web Backend URL' | t('postie'),
+    instructions: 'Enter the address of your ShipIT web backend here, if GLS gave you one, such as `https://shipit-wbm-de01.gls-group.eu:8443`. It’s used instead of the **Client ID** and **Client Secret**, and **Use Production API** doesn’t change it.' | t('postie'),
+    id: 'apiUrl',
+    name: 'apiUrl',
+    value: provider.apiUrl ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.apiUrl", 'postie'),
+    errors: provider.getErrors('apiUrl'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Username' | t('postie'),
+    instructions: 'Enter the username for your ShipIT web backend here.' | t('postie'),
+    id: 'username',
+    name: 'username',
+    value: provider.username ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.username", 'postie'),
+    errors: provider.getErrors('username'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Password' | t('postie'),
+    instructions: 'Enter the password for your ShipIT web backend here.' | t('postie'),
+    id: 'password',
+    name: 'password',
+    value: provider.password ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.password", 'postie'),
+    errors: provider.getErrors('password'),
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Send Shipper Address' | t('postie'),
+    instructions: 'Whether labels are sent with your store location as the sender. GLS uses the address of your **Contact ID** when this is off. Only turn it on if GLS gave you a shared Contact ID, such as in the Netherlands and Hungary.' | t('postie'),
+    id: 'sendShipperAddress',
+    name: 'sendShipperAddress',
+    on: provider.sendShipperAddress ?? false,
+    warning: macros.configWarning("providers.#{provider.handle}.sendShipperAddress", 'postie'),
+    errors: provider.getErrors('sendShipperAddress'),
+}) }}
