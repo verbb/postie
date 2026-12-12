@@ -1,0 +1,102 @@
+{% import '_includes/forms' as forms %}
+{% import 'verbb-base/_macros' as macros %}
+
+{{ forms.autosuggestField({
+    label: 'Coverage API Key' | t('postie'),
+    instructions: 'Enter the key for the {name} **Coberturas** API here. It’s required for rates, labels and pickup points.' | t('postie', { name: provider.displayName() }),
+    id: 'coverageApiKey',
+    name: 'coverageApiKey',
+    value: provider.coverageApiKey ?? '',
+    required: true,
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.coverageApiKey", 'postie'),
+    errors: provider.getErrors('coverageApiKey'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Rates API Key' | t('postie'),
+    instructions: 'Enter the key for the {name} **Cotizador** API here. It’s required for rates.' | t('postie', { name: provider.displayName() }),
+    id: 'ratesApiKey',
+    name: 'ratesApiKey',
+    value: provider.ratesApiKey ?? '',
+    required: true,
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.ratesApiKey", 'postie'),
+    errors: provider.getErrors('ratesApiKey'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Shipments API Key' | t('postie'),
+    instructions: 'Enter the key for the {name} **Envíos** API here. It’s required for labels and tracking.' | t('postie', { name: provider.displayName() }),
+    id: 'shipmentsApiKey',
+    name: 'shipmentsApiKey',
+    value: provider.shipmentsApiKey ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.shipmentsApiKey", 'postie'),
+    errors: provider.getErrors('shipmentsApiKey'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Customer Card Number' | t('postie'),
+    instructions: 'Enter your {name} customer card number (TCC) here, which labels are billed to. It’s required for labels and business rates.' | t('postie', { name: provider.displayName() }),
+    id: 'customerCardNumber',
+    name: 'customerCardNumber',
+    value: provider.customerCardNumber ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.customerCardNumber", 'postie'),
+    errors: provider.getErrors('customerCardNumber'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'RUT' | t('postie'),
+    instructions: 'Enter your company’s RUT here, with a hyphen before the check digit, such as `96.756.430-3`. It’s required for tracking.' | t('postie'),
+    id: 'rut',
+    name: 'rut',
+    value: provider.rut ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.rut", 'postie'),
+    errors: provider.getErrors('rut'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Origin Coverage Code' | t('postie'),
+    instructions: 'Enter the {name} coverage code of the commune you send from, such as `STGO`. Leave blank to find it from your store location.' | t('postie', { name: provider.displayName() }),
+    id: 'originCountyCode',
+    name: 'originCountyCode',
+    value: provider.originCountyCode ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.originCountyCode", 'postie'),
+    errors: provider.getErrors('originCountyCode'),
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Use Business Rates' | t('postie'),
+    instructions: 'Whether rates are the business prices for your **Customer Card Number** instead of Chilexpress’s list prices.' | t('postie'),
+    id: 'businessRates',
+    name: 'businessRates',
+    on: provider.businessRates ?? false,
+    warning: macros.configWarning("providers.#{provider.handle}.businessRates", 'postie'),
+    errors: provider.getErrors('businessRates'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Sender Phone Number' | t('postie'),
+    instructions: 'Enter the phone number {name} can contact you on about shipments. It’s required to create labels.' | t('postie', { name: provider.displayName() }),
+    id: 'senderPhone',
+    name: 'senderPhone',
+    value: provider.senderPhone ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.senderPhone", 'postie'),
+    errors: provider.getErrors('senderPhone'),
+}) }}
+
+{{ forms.selectField({
+    label: 'Phone Number Field' | t('postie'),
+    instructions: 'Select the custom field on your orders that has the customer’s phone number. It’s required to create labels.' | t('postie'),
+    id: 'phoneField',
+    name: 'phoneField',
+    options: provider.getPhoneFieldOptions(),
+    value: provider.phoneField ?? '',
+    warning: macros.configWarning("providers.#{provider.handle}.phoneField", 'postie'),
+    errors: provider.getErrors('phoneField'),
+}) }}
