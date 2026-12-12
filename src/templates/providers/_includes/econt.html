@@ -1,0 +1,59 @@
+{% import '_includes/forms' as forms %}
+{% import 'verbb-base/_macros' as macros %}
+
+{{ forms.autosuggestField({
+    label: 'Username' | t('postie'),
+    instructions: 'Enter your {name} Username here.' | t('postie', { name: provider.displayName() }),
+    id: 'username',
+    name: 'username',
+    value: provider.username ?? '',
+    required: true,
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.username", 'postie'),
+    errors: provider.getErrors('username'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Password' | t('postie'),
+    instructions: 'Enter your {name} Password here.' | t('postie', { name: provider.displayName() }),
+    id: 'password',
+    name: 'password',
+    value: provider.password ?? '',
+    required: true,
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.password", 'postie'),
+    errors: provider.getErrors('password'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Sender Office Code' | t('postie'),
+    instructions: 'Enter the code of the Econt office you hand parcels in at, such as `1107`. Leave blank to have Econt collect them from your store location.' | t('postie'),
+    id: 'senderOfficeCode',
+    name: 'senderOfficeCode',
+    value: provider.senderOfficeCode ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.senderOfficeCode", 'postie'),
+    errors: provider.getErrors('senderOfficeCode'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Sender Phone Number' | t('postie'),
+    instructions: 'Enter the phone number {name} can contact you on about shipments. It’s required to create labels.' | t('postie', { name: provider.displayName() }),
+    id: 'senderPhone',
+    name: 'senderPhone',
+    value: provider.senderPhone ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.senderPhone", 'postie'),
+    errors: provider.getErrors('senderPhone'),
+}) }}
+
+{{ forms.selectField({
+    label: 'Phone Number Field' | t('postie'),
+    instructions: 'Select the custom field on your orders that has the customer’s phone number. It’s required to create labels.' | t('postie'),
+    id: 'phoneField',
+    name: 'phoneField',
+    options: provider.getPhoneFieldOptions(),
+    value: provider.phoneField ?? '',
+    warning: macros.configWarning("providers.#{provider.handle}.phoneField", 'postie'),
+    errors: provider.getErrors('phoneField'),
+}) }}
