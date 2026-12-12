@@ -266,18 +266,26 @@ Craft.Postie.OrderShipmentModal = Garnish.Modal.extend({
     onSubmit: function(e) {
         e.preventDefault();
 
+        // Creating a shipment can be charged for, so a second click mustn't create another
+        if (this.isSubmitting) {
+            return;
+        }
+
+        this.isSubmitting = true;
         this.$footerSpinner.removeClass('hidden');
 
         const data = this.$form.serialize();
 
         Craft.sendActionRequest('POST', 'postie/shipments/create-shipment', { data })
             .then((response) => {
-                if (response.success) {
+                if (response.data.success) {
                     Craft.cp.displayNotice(Craft.t('postie', 'Shipment Created.'));
 
+                    // Leave the button off, as it can still be clicked until the page reloads
                     location.reload();
                 } else {
                     Craft.cp.displayError();
+                    this.onSubmitEnd();
                 }
             })
             .catch(({response}) => {
@@ -286,9 +294,13 @@ Craft.Postie.OrderShipmentModal = Garnish.Modal.extend({
                 } else {
                     Craft.cp.displayError();
                 }
-            })
-            .finally(() => {
-                this.$footerSpinner.addClass('hidden');
+
+                this.onSubmitEnd();
             });
+    },
+
+    onSubmitEnd: function() {
+        this.isSubmitting = false;
+        this.$footerSpinner.addClass('hidden');
     },
 });
