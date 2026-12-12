@@ -1,0 +1,35 @@
+{% import '_includes/forms' as forms %}
+{% import 'verbb-base/_macros' as macros %}
+
+{{ forms.autosuggestField({
+    label: 'API Key' | t('postie'),
+    instructions: 'Enter your {name} API Key here. It’s required for tracking, labels and pickup points. Leave blank to only quote rates.' | t('postie', { name: provider.displayName() }),
+    id: 'apiKey',
+    name: 'apiKey',
+    value: provider.apiKey ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.apiKey", 'postie'),
+    errors: provider.getErrors('apiKey'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Customer Number' | t('postie'),
+    instructions: 'Enter your {name} Customer Number here. It’s required for labels and pickup points.' | t('postie', { name: provider.displayName() }),
+    id: 'customerNumber',
+    name: 'customerNumber',
+    value: provider.customerNumber ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.customerNumber", 'postie'),
+    errors: provider.getErrors('customerNumber'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Customer Code' | t('postie'),
+    instructions: 'Enter your {name} Customer Code here. It’s required for labels and pickup points.' | t('postie', { name: provider.displayName() }),
+    id: 'customerCode',
+    name: 'customerCode',
+    value: provider.customerCode ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.customerCode", 'postie'),
+    errors: provider.getErrors('customerCode'),
+}) }}
