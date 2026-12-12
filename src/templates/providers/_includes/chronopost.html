@@ -1,0 +1,58 @@
+{% import '_includes/forms' as forms %}
+{% import 'verbb-base/_macros' as macros %}
+
+<p class="warning with-icon">{{ '{name} has no test environment, so every label you create is a real one, even when **Use Production API** is off.' | t('postie', { name: provider.displayName() }) | md(inlineOnly: true) }}</p>
+
+{{ forms.autosuggestField({
+    label: 'Account Number' | t('postie'),
+    instructions: 'Enter your {name} Account Number here, which Chronopost also calls the contract number. It’s required for labels and pickup points, and for rates unless you enter a price table.' | t('postie', { name: provider.displayName() }),
+    id: 'accountNumber',
+    name: 'accountNumber',
+    value: provider.accountNumber ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.accountNumber", 'postie'),
+    errors: provider.getErrors('accountNumber'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Password' | t('postie'),
+    instructions: 'Enter the web services password for your {name} Account Number here.' | t('postie', { name: provider.displayName() }),
+    id: 'password',
+    name: 'password',
+    value: provider.password ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.password", 'postie'),
+    errors: provider.getErrors('password'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Sub-Account' | t('postie'),
+    instructions: 'Enter the {name} sub-account to bill labels to. Leave blank if your contract has no sub-accounts.' | t('postie', { name: provider.displayName() }),
+    id: 'subAccount',
+    name: 'subAccount',
+    value: provider.subAccount ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.subAccount", 'postie'),
+    errors: provider.getErrors('subAccount'),
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Include VAT' | t('postie'),
+    instructions: 'Whether to return rates with VAT included.' | t('postie'),
+    id: 'includeTax',
+    name: 'includeTax',
+    on: provider.includeTax ?? true,
+    warning: macros.configWarning("providers.#{provider.handle}.includeTax", 'postie'),
+    errors: provider.getErrors('includeTax'),
+}) }}
+
+{{ forms.selectField({
+    label: 'Tracking Language' | t('postie'),
+    instructions: 'The language of Chronopost’s tracking event descriptions.' | t('postie'),
+    id: 'trackingLanguage',
+    name: 'trackingLanguage',
+    options: provider.getTrackingLanguageOptions(),
+    value: provider.trackingLanguage ?? 'fr_FR',
+    warning: macros.configWarning("providers.#{provider.handle}.trackingLanguage", 'postie'),
+    errors: provider.getErrors('trackingLanguage'),
+}) }}
