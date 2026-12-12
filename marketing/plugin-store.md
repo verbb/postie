@@ -18,20 +18,38 @@ Postie connects Craft Commerce with shipping carriers. Fetch live rates at check
 
 ## Providers
 
+- Amazon Shipping
 - Aramex
 - Aramex Australia
 - Aramex New Zealand
 - Australia Post
+- bpost
 - Bring
 - Canada Post
+- Chilexpress
+- Chronopost
 - Colissimo
+- CouriersPlease
 - DHL Express
+- DHL Parcel Benelux
+- DHL Parcel Germany
+- DPD Benelux
+- DPD Germany
+- Econt
 - Fastway
 - FedEx
 - FedEx Freight
+- GLS Canada
+- GLS Group
+- InPost
 - Interparcel
+- Mondial Relay
 - New Zealand Post
+- Nova Post
+- Packeta
 - PostNL
+- PostNord
+- Purolator
 - Royal Mail
 - Sendle
 - TNT Australia
