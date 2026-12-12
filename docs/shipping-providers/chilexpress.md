@@ -37,12 +37,9 @@ To create labels and track shipments, you'll be required to supply a few more de
 1. Subscribe to the **Envíos** product. Copy its primary key and paste in the **Shipments API Key** field in Postie.
 1. Enter your Chilexpress customer card number (TCC) in the **Customer Card Number** field in Postie. Labels are billed to it.
 1. Enter your company's RUT in the **RUT** field in Postie, including the hyphen before its check digit, such as `96.756.430-3`. Tracking needs it.
-1. Enter your own phone number in the **Sender Phone Number** field in Postie.
-1. Add a custom field for the customer's phone number to your Commerce order fields, and ask for it at checkout. Craft addresses don't have a phone number, and Chilexpress needs one for labels.
-1. Select that field as the **Phone Number Field** in Postie.
 
 ## Test Environment
-With **Use Production API** off, Postie uses Chilexpress's test system. Chilexpress publishes a test customer card number and RUT in its API reference, so you can create test labels before you have your own. Turn **Use Production API** on to create real transport orders, which Chilexpress bills to your customer card.
+With **Use Production API** off, Postie uses Chilexpress's test system. Chilexpress publishes a test customer card number and RUT in its API reference, which you can use before you have your own. Turn **Use Production API** on to create real transport orders, which Chilexpress bills to your customer card.
 
 ## Addresses
 Chilexpress prices and delivers between communes. Postie finds the commune from an address's city, so customers need to enter their commune there, such as `Providencia` or `Ñuñoa`. Letter case and accents don't matter. Ask for the region too, because without one every region is searched for the commune, which makes rates slower to load.
@@ -68,5 +65,9 @@ As well as `limit`, `craft.postie.getPickupPoints()` takes a `type` of `office` 
 
 ## Labels and Tracking
 Chilexpress creates a transport order for each package, with its own tracking number and label.
+
+:::warning
+Chilexpress requires a phone number for both you and the customer on every label. Postie doesn't send phone numbers, so Chilexpress will refuse the label and you'll need to create it outside Postie.
+:::
 
 Chilexpress looks up a transport order by its number and the reference it was created with. Postie uses your Commerce order reference, and sends it again when you [track](docs:feature-tour/tracking-status) a shipment you created in Postie. Transport orders created outside Postie may not be found.

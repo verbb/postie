@@ -43,8 +43,6 @@ class Chilexpress extends Provider
     public ?string $rut = null;
     public ?string $originCountyCode = null;
     public bool $businessRates = false;
-    public ?string $senderPhone = null;
-    public ?string $phoneField = null;
 
     private bool $_addsTrackingReferences = false;
 
@@ -80,11 +78,6 @@ class Chilexpress extends Provider
     public function getOriginCountyCode(): ?string
     {
         return App::parseEnv($this->originCountyCode);
-    }
-
-    public function getSenderPhone(): ?string
-    {
-        return App::parseEnv($this->senderPhone);
     }
 
     public function defineRules(): array
@@ -136,16 +129,6 @@ class Chilexpress extends Provider
     {
         parent::prepareForShippy($shipment, $order, $lineItems);
 
-        // Addresses have no phone number, which Chilexpress needs for labels
-        if ($senderPhone = $this->getSenderPhone()) {
-            $shipment->getFrom()->setPhone($senderPhone);
-        }
-
-        // The field may have been removed from orders since it was chosen
-        if ($this->phoneField && $order->getFieldLayout()?->getFieldByHandle($this->phoneField)) {
-            $shipment->getTo()->setPhone((string)$order->getFieldValue($this->phoneField));
-        }
-
         // Chilexpress needs the reference again to track the shipment. Without one, Shippy sends the box's name
         $shipment->setLabelOptions(array_merge($shipment->getLabelOptions(), [
             'reference' => $this->_getOrderReference($order),
@@ -172,19 +155,6 @@ class Chilexpress extends Provider
 
             $request->setPayload($payload);
         }
-    }
-
-    public function getPhoneFieldOptions(): array
-    {
-        $options = [
-            ['label' => Craft::t('postie', 'Select an option'), 'value' => ''],
-        ];
-
-        foreach (Craft::$app->getFields()->getLayoutByType(Order::class)->getCustomFields() as $field) {
-            $options[] = ['label' => $field->name, 'value' => $field->handle];
-        }
-
-        return $options;
     }
 
     public function getTestingOriginAddress(): Address

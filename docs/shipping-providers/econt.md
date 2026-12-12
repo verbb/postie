@@ -27,12 +27,6 @@ In order to use Econt, you'll need the login of an e-Econt account.
 1. Register at <a href="https://ee.econt.com/load_direct.php?target=Register" target="_blank">e-Econt</a>, or ask your Econt representative for an account linked to your contract.
 1. Enter the account's username and password in the **Username** and **Password** fields in Postie.
 
-To create labels, Econt also needs a phone number for you and your customer. Craft addresses don't have one, so you'll be required to supply a few more details.
-
-1. Enter your own phone number in the **Sender Phone Number** field in Postie.
-1. Add a custom field for the customer's phone number to your Commerce order fields, and ask for it at checkout.
-1. Select that field as the **Phone Number Field** in Postie.
-
 ## Test Environment
 With **Use Production API** off, Postie uses Econt's demo system, which is separate from the live one and doesn't accept your own login. Econt publishes a demo username and password on its <a href="https://ee.econt.com/services/" target="_blank">services page</a>. Labels created there are test shipments. Turn **Use Production API** on when you switch to your own login.
 
@@ -57,3 +51,7 @@ As well as `limit` and `type`, you can pass `language` as `en` for English names
 
 ## Labels
 Each Postie shipment becomes one Econt shipment, with a single tracking number and PDF label for all its packages. Postie sends your Commerce order reference as Econt's order number.
+
+:::warning
+Econt labels name a contact phone number for both you and the customer. Postie doesn't send phone numbers, so Econt may refuse the label and you'll need to create it outside Postie.
+:::

@@ -36,8 +36,6 @@ class NovaPost extends Provider
     public ?string $payerContractNumber = null;
     public ?string $senderDivision = null;
     public ?string $companyTin = null;
-    public ?string $senderPhone = null;
-    public ?string $phoneField = null;
 
 
     // Public Methods
@@ -61,11 +59,6 @@ class NovaPost extends Provider
     public function getCompanyTin(): ?string
     {
         return App::parseEnv($this->companyTin);
-    }
-
-    public function getSenderPhone(): ?string
-    {
-        return App::parseEnv($this->senderPhone);
     }
 
     public function defineRules(): array
@@ -111,33 +104,10 @@ class NovaPost extends Provider
     {
         parent::prepareForShippy($shipment, $order, $lineItems);
 
-        // Addresses have no phone number, which Nova Post needs for labels
-        if ($senderPhone = $this->getSenderPhone()) {
-            $shipment->getFrom()->setPhone($senderPhone);
-        }
-
-        // The field may have been removed from orders since it was chosen
-        if ($this->phoneField && $order->getFieldLayout()?->getFieldByHandle($this->phoneField)) {
-            $shipment->getTo()->setPhone((string)$order->getFieldValue($this->phoneField));
-        }
-
         // Without it, Nova Post gets the first package's box name as the order number. It takes up to 50 characters
         $shipment->setLabelOptions(array_merge($shipment->getLabelOptions(), [
             'clientOrder' => mb_substr($order->reference ?: $order->getShortNumber(), 0, 50),
         ]));
-    }
-
-    public function getPhoneFieldOptions(): array
-    {
-        $options = [
-            ['label' => Craft::t('postie', 'Select an option'), 'value' => ''],
-        ];
-
-        foreach (Craft::$app->getFields()->getLayoutByType(Order::class)->getCustomFields() as $field) {
-            $options[] = ['label' => $field->name, 'value' => $field->handle];
-        }
-
-        return $options;
     }
 
     public function getTestingOriginAddress(): Address

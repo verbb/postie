@@ -34,8 +34,6 @@ class Econt extends Provider
     public ?string $username = null;
     public ?string $password = null;
     public ?string $senderOfficeCode = null;
-    public ?string $senderPhone = null;
-    public ?string $phoneField = null;
 
 
     // Public Methods
@@ -54,11 +52,6 @@ class Econt extends Provider
     public function getSenderOfficeCode(): ?string
     {
         return App::parseEnv($this->senderOfficeCode);
-    }
-
-    public function getSenderPhone(): ?string
-    {
-        return App::parseEnv($this->senderPhone);
     }
 
     public function defineRules(): array
@@ -86,33 +79,10 @@ class Econt extends Provider
     {
         parent::prepareForShippy($shipment, $order, $lineItems);
 
-        // Addresses have no phone number, which Econt needs for labels
-        if ($senderPhone = $this->getSenderPhone()) {
-            $shipment->getFrom()->setPhone($senderPhone);
-        }
-
-        // The field may have been removed from orders since it was chosen
-        if ($this->phoneField && $order->getFieldLayout()?->getFieldByHandle($this->phoneField)) {
-            $shipment->getTo()->setPhone((string)$order->getFieldValue($this->phoneField));
-        }
-
         // Show the store's order reference on the Econt shipment
         $shipment->setLabelOptions(array_merge($shipment->getLabelOptions(), [
             'orderNumber' => $order->reference ?: $order->getShortNumber(),
         ]));
-    }
-
-    public function getPhoneFieldOptions(): array
-    {
-        $options = [
-            ['label' => Craft::t('postie', 'Select an option'), 'value' => ''],
-        ];
-
-        foreach (Craft::$app->getFields()->getLayoutByType(Order::class)->getCustomFields() as $field) {
-            $options[] = ['label' => $field->name, 'value' => $field->handle];
-        }
-
-        return $options;
     }
 
     public function getTestingOriginAddress(): Address
