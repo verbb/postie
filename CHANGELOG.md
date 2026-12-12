@@ -35,6 +35,7 @@
 - Royal Mail’s Check Compensation setting now takes effect, and is turned off for existing providers when you update, so they keep offering the same services. **Turn it on to only offer services that cover a package’s value, which leaves out First and Second Class over £20, and Tracked 24 and Tracked 48 over £75. If you’ve set `checkCompensation` to `true` in `config/postie.php`, it stays on, so check the services you offer.**
 - Royal Mail’s Parcelforce rates now include the cost of extra cover for packages worth more than the cover they come with, such as £150 within the UK, and aren’t offered over £2,500, whether Check Compensation is on or off.
 - Carriers now get the store’s email address for the sender, instead of the customer’s.
+- Updated `verbb/shippy` to 1.6.0.
 
 ### Fixed
 - Fixed PostNL’s rate testing addresses being in Norway instead of the Netherlands.
