@@ -1,0 +1,72 @@
+{% import '_includes/forms' as forms %}
+{% import 'verbb-base/_macros' as macros %}
+
+{{ forms.autosuggestField({
+    label: 'Client ID' | t('postie'),
+    instructions: 'Enter your {name} Client ID here.' | t('postie', { name: provider.displayName() }),
+    id: 'clientId',
+    name: 'clientId',
+    value: provider.clientId ?? '',
+    required: true,
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.clientId", 'postie'),
+    errors: provider.getErrors('clientId'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Client Secret' | t('postie'),
+    instructions: 'Enter your {name} Client Secret here.' | t('postie', { name: provider.displayName() }),
+    id: 'clientSecret',
+    name: 'clientSecret',
+    value: provider.clientSecret ?? '',
+    required: true,
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.clientSecret", 'postie'),
+    errors: provider.getErrors('clientSecret'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Organization ID' | t('postie'),
+    instructions: 'Enter your {name} Organization ID here. It’s required to create labels. In markets where InPost works with brands, such as Poland, enter your brand ID instead.' | t('postie', { name: provider.displayName() }),
+    id: 'organizationId',
+    name: 'organizationId',
+    value: provider.organizationId ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.organizationId", 'postie'),
+    errors: provider.getErrors('organizationId'),
+}) }}
+
+{{ forms.selectField({
+    label: 'Sending Method' | t('postie'),
+    instructions: 'How your parcels reach InPost. This applies to every label.' | t('postie'),
+    id: 'sendingMethod',
+    name: 'sendingMethod',
+    value: provider.sendingMethod ?? '',
+    options: [
+        { label: 'Drop off at any locker or point' | t('postie'), value: 'ANY_POINT' },
+        { label: 'Drop off at a parcel locker' | t('postie'), value: 'APM' },
+        { label: 'Drop off at a partner point' | t('postie'), value: 'PUDO' },
+        { label: 'Drop off at an InPost hub' | t('postie'), value: 'HUB' },
+        { label: 'Courier collection from your store address' | t('postie'), value: 'ADDRESS' },
+    ],
+    warning: macros.configWarning("providers.#{provider.handle}.sendingMethod", 'postie'),
+    errors: provider.getErrors('sendingMethod'),
+}) }}
+
+{{ forms.selectField({
+    label: 'Sender Region' | t('postie'),
+    instructions: 'The region you send from in the United Kingdom, which InPost requires when you drop off parcels there. Leave blank to send from any other country.' | t('postie'),
+    id: 'senderRegion',
+    name: 'senderRegion',
+    value: provider.senderRegion ?? '',
+    options: [
+        { label: 'None' | t('postie'), value: '' },
+        { label: 'England' | t('postie'), value: 'GB-ENG' },
+        { label: 'Scotland' | t('postie'), value: 'GB-SCT' },
+        { label: 'Wales' | t('postie'), value: 'GB-WLS' },
+        { label: 'Great Britain' | t('postie'), value: 'GB-GBN' },
+        { label: 'Northern Ireland' | t('postie'), value: 'GB-NIR' },
+    ],
+    warning: macros.configWarning("providers.#{provider.handle}.senderRegion", 'postie'),
+    errors: provider.getErrors('senderRegion'),
+}) }}
