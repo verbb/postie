@@ -33,7 +33,7 @@ DPD can block an account that logs in more than 10 times a day. Each login lasts
 Some services have conditions to keep in mind when you add them to your price table.
 
 - DPD Shop delivers to a pickup point the customer chooses.
-- DPD Home tells the customer when to expect their parcel, by email or text message.
+- DPD Home tells the customer when to expect their parcel, at the order's email address.
 - DPD Express 8:30 and DPD ParcelLetter are only offered by DPD Netherlands. Labels for them fail with a DPD Belgium & Luxembourg account.
 - Saturday services need Saturday delivery enabled on your DPD account.
 
@@ -45,7 +45,7 @@ DPD returns one PDF with a label for every package in a shipment. Labels are A6 
 DPD takes the house number separately from the street, so make sure customers enter it at the start or end of the first address line.
 
 ## Pickup Points
-Customers can choose a DPD Pickup parcel shop or locker at checkout for DPD Shop. You'll need to add the choice to your checkout before you offer the service, as orders can't be paid for without one. See [Pickup Points](docs:feature-tour/pickup-points) for how to set it up. Looking up pickup points needs your DPD credentials, and DPD Shop labels need the customer's email address or phone number.
+Customers can choose a DPD Pickup parcel shop or locker at checkout for DPD Shop. You'll need to add the choice to your checkout before you offer the service, as orders can't be paid for without one. See [Pickup Points](docs:feature-tour/pickup-points) for how to set it up. Looking up pickup points needs your DPD credentials. DPD emails the customer at the order's email address when their parcel arrives.
 
 As well as `limit`, you can pass these options to `craft.postie.getPickupPoints()`. DPD Belgium & Luxembourg returns at most 10 pickup points.
 

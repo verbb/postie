@@ -27,7 +27,7 @@ Sandbox credentials only work with **Use Production API** off. To send real parc
 ## Services
 Some services have conditions to keep in mind when you add them to your price table.
 
-- DPD Predict tells the customer a one-hour delivery window, and needs their email address or mobile number.
+- DPD Predict tells the customer a one-hour delivery window. Postie sends DPD the order's email address for this.
 - DPD Shop Delivery delivers to a pickup point the customer chooses.
 - DPD Express services are for deliveries within Germany, except for DPD Express International. DPD can't receive customs data through this API, so only offer DPD Express International to countries that don't need it.
 
