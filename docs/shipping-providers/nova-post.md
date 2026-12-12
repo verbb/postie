@@ -29,12 +29,6 @@ In order to use Nova Post, you'll need to connect to their API.
 1. Ask your Nova Post manager for an API key.
 1. Copy the **API Key** from Nova Post and paste in the **API Key** field in Postie.
 
-To create labels, Nova Post also needs a phone number for you and your customer. Craft addresses don't have one, so you'll be required to supply a few more details.
-
-1. Enter your own phone number in the **Sender Phone Number** field in Postie, in international form, such as `+48 512 345 678`.
-1. Add a custom field for the customer's phone number to your Commerce order fields, and ask for it at checkout. Deliveries to another country need a mobile number from that country for partner points and addresses.
-1. Select that field as the **Phone Number Field** in Postie.
-
 ## Test Environment
 With **Use Production API** off, Postie uses Nova Post's test environment, which needs its own API key. Nova Post's <a href="https://api-portal.novapost.com/en/api-nova-post/start/api-keys" target="_blank">API key guide</a> explains how to request one for the phone number you registered with. Change the key when you turn **Use Production API** on.
 
@@ -70,5 +64,9 @@ As well as `limit`, which can be up to 100, you can pass these options.
 
 ## Labels
 Each Postie shipment becomes one Nova Post shipment, with a single tracking number for all its packages and a 100 × 100 mm PDF label. Each package is insured for the value of its contents. Postie sends your Commerce order reference as Nova Post's order number.
+
+:::warning
+Nova Post requires a phone number for both you and the customer on every label. Postie doesn't send phone numbers, so Nova Post will refuse the label and you'll need to create it outside Postie.
+:::
 
 Nova Post needs customs details for shipments to Ukraine and other countries outside the EU, which Postie doesn't send. You can quote rates for these destinations, but create their labels with Nova Post directly, or add its `invoice` details to the request with the `beforeFetchLabels` [event](docs:developers/events).

@@ -78,25 +78,3 @@
     warning: macros.configWarning("providers.#{provider.handle}.businessRates", 'postie'),
     errors: provider.getErrors('businessRates'),
 }) }}
-
-{{ forms.autosuggestField({
-    label: 'Sender Phone Number' | t('postie'),
-    instructions: 'Enter the phone number {name} can contact you on about shipments. It’s required to create labels.' | t('postie', { name: provider.displayName() }),
-    id: 'senderPhone',
-    name: 'senderPhone',
-    value: provider.senderPhone ?? '',
-    suggestEnvVars: true,
-    warning: macros.configWarning("providers.#{provider.handle}.senderPhone", 'postie'),
-    errors: provider.getErrors('senderPhone'),
-}) }}
-
-{{ forms.selectField({
-    label: 'Phone Number Field' | t('postie'),
-    instructions: 'Select the custom field on your orders that has the customer’s phone number. It’s required to create labels.' | t('postie'),
-    id: 'phoneField',
-    name: 'phoneField',
-    options: provider.getPhoneFieldOptions(),
-    value: provider.phoneField ?? '',
-    warning: macros.configWarning("providers.#{provider.handle}.phoneField", 'postie'),
-    errors: provider.getErrors('phoneField'),
-}) }}
