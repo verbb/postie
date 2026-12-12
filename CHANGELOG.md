@@ -56,7 +56,17 @@
 - Added the Product Type and Domestic Product Type settings to Aramex.
 
 ### Changed
-- Updated `verbb/shippy` to 1.5.0.
+- Updated `verbb/shippy` to 1.5.0, which changes the rates customers see for several providers, as listed below. See [Shippy’s changelog](https://github.com/verbb/shippy/blob/1.5.0/CHANGELOG.md) for every change.
+- Bring rates are now quoted for each package’s full weight. They were quoted for packages 1,000 times lighter. **Bring rates rise for most shipments, so check your markups.**
+- USPS rates now include USPS’s own fees, such as those for long or large parcels. **Rates rise for those parcels, so check your markups.**
+- New Zealand Post domestic rates now use your account’s prices instead of its list prices. **Check your markups.**
+- Colissimo rates now use its January 2027 prices, and PostNL rates use its January 2027 or January 2026 prices, depending on the country. Both used 2018 prices before. **Check your markups.**
+- Royal Mail rates for Jersey, Guernsey and the Isle of Man now use its UK services and prices.
+- Australia Post, Canada Post and New Zealand Post rates for orders with more than one package now add up the price of each package.
+- New Zealand Post labels now need a **Site Code** in the provider’s settings. Labels aren’t created without one.
+- Canada Post labels to other countries now need the recipient’s phone number.
+- USPS international labels now need a customs form, which can be added to the label request in the `beforeFetchLabels` event.
+- Sendle and UPS Freight now return an error saying they’re unavailable, as both have closed their APIs. Fastway rates return one too, as Fastway is now Aramex Australia, so use that provider instead.
 - USPS and TNT Australia now use their test environments when Use Production API is off. **If you’ve entered production credentials with Use Production API off, turn it on when you update, or you’ll get test rates and labels.**
 - UPS Require Signature and Include Insurance now take effect, so UPS rates include their charges for stores that turned them on.
 - Canada Post rates now use your contract prices when a Contract ID is set, for either API. The Contract ID field now shows for the Rates Only API too. **If you use the Rates Only API, check the Contract ID field when you update, as a Contract ID saved before you switched APIs will now change your rates. Clear it to keep your commercial prices.**
@@ -64,6 +74,8 @@
 - Provider connection errors are no longer shown with a `500` status code, as the provider never responded.
 
 ### Fixed
+- Fixed Interparcel rates and tracking, and TNT Australia rates, always failing since the carriers moved their APIs.
+- Fixed Australia Post, Bring and FedEx Freight labels always failing, and FedEx labels failing for shipments with more than one package.
 - Fixed the Use Production API setting’s info showing “test” instead of explaining the setting.
 - Fixed Bring’s Customer Number field being labelled Username.
 - Fixed Royal Mail’s `acceptTerms` provider setting having no effect.
