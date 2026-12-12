@@ -1,0 +1,36 @@
+{% import '_includes/forms' as forms %}
+{% import 'verbb-base/_macros' as macros %}
+
+{{ forms.autosuggestField({
+    label: 'API Key' | t('postie'),
+    instructions: 'Enter your {name} API Key here.' | t('postie', { name: provider.displayName() }),
+    id: 'apiKey',
+    name: 'apiKey',
+    value: provider.apiKey ?? '',
+    required: true,
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.apiKey", 'postie'),
+    errors: provider.getErrors('apiKey'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Customer Number' | t('postie'),
+    instructions: 'Enter your {name} Customer Number here. It’s required to create labels.' | t('postie', { name: provider.displayName() }),
+    id: 'customerNumber',
+    name: 'customerNumber',
+    value: provider.customerNumber ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.customerNumber", 'postie'),
+    errors: provider.getErrors('customerNumber'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Application ID' | t('postie'),
+    instructions: 'Enter the Application ID {name} gave you for its Booking API here. It’s required to create labels.' | t('postie', { name: provider.displayName() }),
+    id: 'applicationId',
+    name: 'applicationId',
+    value: provider.applicationId ?? '',
+    suggestEnvVars: true,
+    warning: macros.configWarning("providers.#{provider.handle}.applicationId", 'postie'),
+    errors: provider.getErrors('applicationId'),
+}) }}
