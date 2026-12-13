@@ -74,6 +74,7 @@
 - Fixed shipments for some of an order’s line items using the whole order’s box size with Single Box packing.
 - Fixed orders staying at Partially Shipped when a donation or other item that isn’t shipped was left out of a shipment. These items are no longer offered when creating one.
 - Fixed the Shipments tab erroring, or showing a blank provider, for orders whose provider was deleted.
+- Fixed the Shipments tab on the order edit page running several database queries for every shipped line item.
 - Fixed Store Setup only checking the first 50 variants, so it could report every product as ready while some were missing a weight or dimensions.
 - Fixed the setup checklist marking products as ready when a variant had no weight.
 - Fixed carrier errors for rates, labels and pickup points not being written to the Postie log.

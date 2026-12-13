@@ -4,6 +4,10 @@
 
 {% set rate = craft.postie.getRateByOrder(order) %}
 
+{#- Shipments list line items by ID. Look them up from the order, which has them loaded already, rather than querying each
+   one and reloading the order for its purchasable. #}
+{% set lineItemsById = rate ? order.lineItems | index('id') : [] %}
+
 <div id="shipmentsTab" class="hidden">
     {% if rate %}
         {% set pickupPoint = rate.getPickupPoint() %}
@@ -85,7 +89,7 @@
 
                             <tbody>
                                 {% for lineItemId, lineItemQty in shipment.lineItems %}
-                                    {% set lineItem = craft.commerce.lineItems.getLineItemById(lineItemId) %}
+                                    {% set lineItem = lineItemsById[lineItemId] ?? null %}
 
                                     {% if lineItem and lineItemQty %}
                                         <tr class="infoRow">

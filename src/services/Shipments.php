@@ -200,6 +200,9 @@ class Shipments extends Component
         $lineItems = [];
 
         foreach (Commerce::getInstance()->getLineItems()->getAllLineItemsByOrderId($order->id) as $lineItem) {
+            // The line items are read fresh, so give them this order. Otherwise each one loads the order again.
+            $lineItem->setOrder($order);
+
             if ($this->getShippableQty($lineItem) > 0) {
                 $lineItems[] = $lineItem;
             }
