@@ -159,6 +159,18 @@ class Postie extends Plugin
         try {
             $query = $this->getShippableVariantQuery($limit);
 
+            // Only fetch variants missing a value, so the limit caps how many are listed rather than how many are
+            // checked. Querying by weight also limits the query to product types with dimensions.
+            $query
+                ->weight(['or', ':empty:', '>= 0'])
+                ->andWhere([
+                    'or',
+                    ['commerce_purchasables.width' => [null, 0]],
+                    ['commerce_purchasables.height' => [null, 0]],
+                    ['commerce_purchasables.length' => [null, 0]],
+                    ['commerce_purchasables.weight' => [null, 0]],
+                ]);
+
             foreach (Db::each($query) as $variant) {
                 if (!$variant->product->type->hasDimensions) {
                     continue;
