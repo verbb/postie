@@ -274,7 +274,9 @@ abstract class Provider extends SavableComponent implements ProviderInterface
     public function isProduction(bool $parse = true): bool|string
     {
         if ($parse) {
-            return App::parseBooleanEnv($this->_isProduction) ?? true;
+            // A missing or unreadable value uses the test API, the provider default, so an environment that doesn't
+            // define the variable never switches to the live API
+            return App::parseBooleanEnv($this->_isProduction) ?? false;
         }
 
         return $this->_isProduction;
