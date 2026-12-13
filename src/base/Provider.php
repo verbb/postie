@@ -1025,12 +1025,19 @@ abstract class Provider extends SavableComponent implements ProviderInterface
         }
 
         // We can pass in specific line items to pack, but default to the entire order
-        if (!$lineItems) {
+        $packWholeOrder = !$lineItems;
+
+        if ($packWholeOrder) {
             $lineItems = PostieHelper::getOrderLineItems($order);
         }
 
         if ($this->getPackingMethod() === self::PACKING_SINGLE_BOX) {
-            $dimensions = $this->getOrderDimensions($order, static::getWeightUnit(), static::getDimensionUnit());
+            // Size the box to the items being packed, so a shipment for some line items isn't given the whole order's box
+            if ($packWholeOrder) {
+                $dimensions = $this->getOrderDimensions($order, static::getWeightUnit(), static::getDimensionUnit());
+            } else {
+                $dimensions = $this->_getLineItemsDimensions($lineItems);
+            }
 
             // Let providers define the max weight for boxes
             $maxWeight = $this->getMaxPackageWeight($order) ?? $dimensions['weight'];
@@ -1191,5 +1198,33 @@ abstract class Provider extends SavableComponent implements ProviderInterface
         }
 
         return $boxes;
+    }
+
+    private function _getLineItemsDimensions(array $lineItems): array
+    {
+        $maxWidth = 0;
+        $maxLength = 0;
+        $totalHeight = 0;
+        $totalWeight = 0;
+
+        // Size the box like `getOrderDimensions()`, but for the given line items only. Measure them with
+        // `getLineItemDimensions()` (in g/mm) as the packed items are, so custom line items' options are used.
+        foreach ($lineItems as $lineItem) {
+            if (!$dimensions = $this->getLineItemDimensions($lineItem)) {
+                continue;
+            }
+
+            $maxLength = max($maxLength, $dimensions['length']);
+            $maxWidth = max($maxWidth, $dimensions['width']);
+            $totalHeight += ($lineItem->qty * $dimensions['height']);
+            $totalWeight += ($lineItem->qty * $dimensions['weight']);
+        }
+
+        return [
+            'length' => $maxLength,
+            'width' => $maxWidth,
+            'height' => $totalHeight,
+            'weight' => $totalWeight,
+        ];
     }
 }
