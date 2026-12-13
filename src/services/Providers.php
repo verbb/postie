@@ -232,6 +232,17 @@ class Providers extends Component
             $providerRecord = $this->_getProviderRecord($providerUid, true);
             $isNewProvider = $providerRecord->getIsNewRecord();
 
+            // Deleting a provider only soft-deletes its row, which keeps its handle so its shipments and rates (keyed
+            // on the handle) survive. A new provider with that handle takes over the row rather than failing the
+            // unique index, which also reconnects those shipments and rates.
+            if ($isNewProvider) {
+                $trashedRecord = ProviderRecord::findTrashed()->andWhere(['handle' => $data['handle']])->one();
+
+                if ($trashedRecord) {
+                    $providerRecord = $trashedRecord;
+                }
+            }
+
             $settings = $data['settings'] ?? [];
 
             $providerRecord->name = $data['name'];

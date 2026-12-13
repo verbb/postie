@@ -11,6 +11,7 @@ use verbb\postie\helpers\TestingHelper;
 use verbb\postie\models\Box;
 use verbb\postie\models\Item;
 use verbb\postie\models\PackedBoxes;
+use verbb\postie\records\Provider as ProviderRecord;
 
 use Craft;
 use craft\base\SavableComponent;
@@ -20,6 +21,7 @@ use craft\helpers\App;
 use craft\helpers\ArrayHelper;
 use craft\helpers\StringHelper;
 use craft\helpers\UrlHelper;
+use craft\validators\UniqueValidator;
 
 use craft\commerce\Plugin as Commerce;
 use craft\commerce\elements\Order;
@@ -205,6 +207,11 @@ abstract class Provider extends SavableComponent implements ProviderInterface
     {
         $rules = parent::defineRules();
 
+        // Shipments, rates and config overrides refer to a provider by its handle, which the database keeps unique.
+        // A new provider can reuse a deleted provider's handle, as `Providers::handleChangedProvider()` takes over its row.
+        $rules[] = [['handle'], 'required'];
+        $rules[] = [['handle'], UniqueValidator::class, 'targetClass' => ProviderRecord::class, 'caseInsensitive' => true];
+        $rules[] = [['handle'], 'validateDeletedHandle', 'when' => fn() => !$this->getIsNew()];
         $rules[] = ['boxSizes', 'validateBoxSizes', 'skipOnEmpty' => false, 'skipOnError' => false];
 
         if (static::supportsPriceTable()) {
@@ -222,6 +229,22 @@ abstract class Provider extends SavableComponent implements ProviderInterface
         }
 
         return parent::beforeSave($isNew);
+    }
+
+    public function validateDeletedHandle(string $attribute): void
+    {
+        // An existing provider can't take over a deleted provider's row, so it can't be renamed to that handle
+        $isTaken = ProviderRecord::findTrashed()
+            ->andWhere(['handle' => $this->$attribute])
+            ->andWhere(['not', ['id' => $this->id]])
+            ->exists();
+
+        if ($isTaken) {
+            $this->addError($attribute, Craft::t('yii', '{attribute} "{value}" has already been taken.', [
+                'attribute' => $this->getAttributeLabel($attribute),
+                'value' => $this->$attribute,
+            ]));
+        }
     }
 
     public function validatePriceTable($attribute, $params, $validator): void
