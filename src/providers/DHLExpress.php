@@ -115,7 +115,8 @@ class DHLExpress extends Provider
     {
         $config = parent::getCarrierConfig();
 
-        $shipDate = DateTimeHelper::toDateTime($this->shipTime);
+        // Ship Time is optional. `toDateTime()` returns `false` when it's blank, so fall back to now (as Shippy does for no date)
+        $shipDate = DateTimeHelper::toDateTime($this->shipTime) ?: new DateTime();
 
         if ($this->shipDate === 'nextDay') {
             $shipDate = $shipDate->modify('+1 day');
