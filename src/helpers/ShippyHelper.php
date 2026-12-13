@@ -44,15 +44,17 @@ class ShippyHelper
 
     private static function _createAddress(Address $address, string $email, string $phone): ShippyAddress
     {
+        [$firstName, $lastName] = self::_getNameParts($address);
+
         // For things like the store address, there's no first/last name, but we need to supply a name regardless.
         // Note also the scenario where we are estimating shipping, and no custom details yet
-        $firstName = ((string)$address->firstName ?: $address->title) ?? 'Customer';
+        $firstName = ($firstName ?: $address->title) ?? 'Customer';
 
         return new ShippyAddress([
             'email' => $email,
             'phone' => $phone,
             'firstName' => $firstName,
-            'lastName' => (string)$address->lastName,
+            'lastName' => $lastName,
             'companyName' => (string)$address->organization,
             'street1' => (string)$address->addressLine1,
             'street2' => (string)$address->addressLine2,
@@ -61,6 +63,52 @@ class ShippyHelper
             'postalCode' => (string)$address->postalCode,
             'countryCode' => $address->countryCode,
         ]);
+    }
+
+    /**
+     * Craft fills `firstName` and `lastName` by parsing the entered full name, which drops middle names and reads
+     * short first names as initials ("Mary Jane Watson" becomes "Mary" and "Watson"). Carriers print the two parts
+     * joined, so split the full name where the parsed last name starts instead, keeping everything that was entered.
+     * Falls back to the stored parts when the full name doesn't contain the last name.
+     */
+    private static function _getNameParts(Address $address): array
+    {
+        $firstName = (string)$address->firstName;
+        $lastName = (string)$address->lastName;
+        $fullName = trim((string)$address->fullName);
+
+        if ($fullName === '' || $lastName === '') {
+            return [$firstName, $lastName];
+        }
+
+        // Craft can change the last name's casing, spacing and full stops ("St John" is stored as "st. John"), so match its
+        // words loosely. Match whole words, from the last one, so "Lee" isn't found inside "Leeanne" or "Ann-Lee".
+        $words = array_map(fn($word) => preg_quote($word, '/'), preg_split('/[\s.]+/u', $lastName, -1, PREG_SPLIT_NO_EMPTY));
+        $pattern = '/^(.*)(?<![\p{L}\p{M}\p{N}\'’-])(' . implode('(?:\.\s*|\s+)', $words) . ')(?![\p{L}\p{M}\p{N}\'’-])(.*)$/isu';
+
+        if (!$words || !preg_match($pattern, $fullName, $matches)) {
+            return [$firstName, $lastName];
+        }
+
+        [, $before, $lastName, $after] = $matches;
+
+        if (trim($before) !== '') {
+            return [trim($before), trim($lastName . $after)];
+        }
+
+        $rest = trim($after, ", \t\n\r");
+
+        // "Watson, Mary Jane" has the last name first
+        if ($rest !== '' && str_starts_with(trim($after), ',')) {
+            return [$rest, $lastName];
+        }
+
+        // "Smith (Reception)" has nothing before the last name, but some carriers need both parts
+        if ($rest !== '') {
+            return [$lastName, trim($after)];
+        }
+
+        return [$fullName, ''];
     }
 
     /**
