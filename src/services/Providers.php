@@ -29,6 +29,7 @@ use yii\base\Component;
 use yii\base\UnknownPropertyException;
 
 use Throwable;
+use WeakMap;
 
 class Providers extends Component
 {
@@ -43,12 +44,15 @@ class Providers extends Component
     public const EVENT_AFTER_DELETE_PROVIDER = 'afterDeleteProvider';
     public const CONFIG_PROVIDERS_KEY = 'postie.providers';
 
+    private const OVERRIDABLE_CONFIG_KEYS = ['name', 'enabled', 'isProduction', 'markUpRate', 'markUpBase', 'restrictServices', 'services', 'packingMethod', 'boxSizes'];
+
 
     // Properties
     // =========================================================================
 
     private ?MemoizableArray $_providers = null;
     private ?array $_overrides = null;
+    private ?WeakMap $_unsavedConfigs = null;
 
 
     // Public Methods
@@ -134,13 +138,22 @@ class Providers extends Component
     public function createProviderConfig(ProviderInterface $provider, bool $includeOverrides = false): array
     {
         $settings = $provider->getSettings();
+        $storedConfig = null;
+        $overrides = [];
 
         // Runtime overrides are already merged into the provider, but must not be written back to project config.
-        if (!$includeOverrides && $provider->handle) {
-            $settings = array_diff_key($settings, $this->getProviderOverrides($provider->handle));
+        if (!$includeOverrides && $this->_hasProviderOverrides()) {
+            $storedConfig = $provider->uid ? $this->_createProviderQuery()->andWhere(['uid' => $provider->uid])->one() : null;
+
+            // A provider that's being renamed still has the overrides for its stored handle.
+            foreach (array_filter([$provider->handle, $storedConfig['handle'] ?? null]) as $handle) {
+                $overrides += $this->getProviderOverrides($handle);
+            }
+
+            $settings = array_diff_key($settings, $overrides);
         }
 
-        return [
+        $config = [
             'name' => $provider->name,
             'handle' => $provider->handle,
             'type' => get_class($provider),
@@ -155,6 +168,14 @@ class Providers extends Component
             'boxSizes' => $provider->boxSizes,
             'settings' => ProjectConfigHelper::packAssociativeArrays($settings),
         ];
+
+        // These can't be left out like the settings can, so keep the values from before they were overridden.
+        if ($overriddenKeys = array_intersect(self::OVERRIDABLE_CONFIG_KEYS, array_keys($overrides))) {
+            $originalConfig = $storedConfig ? $this->_createConfigWithoutOverrides($storedConfig) : $this->_getUnsavedConfig($provider, $config);
+            $config = array_merge($config, array_intersect_key($originalConfig, array_flip($overriddenKeys)));
+        }
+
+        return $config;
     }
 
     public function saveProvider(ProviderInterface $provider, bool $runValidation = true): bool
@@ -285,6 +306,7 @@ class Providers extends Component
 
         $handle = $config['handle'] ?? null;
         $settings = $config['settings'] ?? [];
+        $configBeforeOverrides = $config;
 
         // Allow config settings to override provider settings
         if ($handle) {
@@ -309,6 +331,15 @@ class Providers extends Component
             unset($config['type']);
 
             $provider = new MissingProvider($config);
+        }
+
+        // Saving a provider that isn't stored yet needs the values it was given, not the overrides.
+        if ($handle && empty($config['uid']) && $this->getProviderOverrides($handle)) {
+            $this->_unsavedConfigs ??= new WeakMap();
+            $this->_unsavedConfigs[$provider] = [
+                'before' => $configBeforeOverrides,
+                'after' => $this->createProviderConfig($provider, includeOverrides: true),
+            ];
         }
 
         return $provider;
@@ -466,6 +497,47 @@ class Providers extends Component
         }
 
         return $this->_providers;
+    }
+
+    private function _hasProviderOverrides(): bool
+    {
+        // Looking up any handle loads the config file
+        $this->getProviderOverrides('');
+
+        return !empty($this->_overrides['providers']);
+    }
+
+    private function _createConfigWithoutOverrides(array $config): array
+    {
+        // Overrides are looked up by handle, so none are applied without one.
+        unset($config['handle']);
+
+        return $this->createProviderConfig($this->createProvider($config), includeOverrides: true);
+    }
+
+    /**
+     * Returns the values that a provider with nothing stored was created with, without any that have been changed since.
+     */
+    private function _getUnsavedConfig(ProviderInterface $provider, array $config): array
+    {
+        $unsavedConfig = $this->_unsavedConfigs[$provider] ?? null;
+
+        if (!$unsavedConfig) {
+            return [];
+        }
+
+        $originalConfig = array_filter(
+            $this->_createConfigWithoutOverrides($unsavedConfig['before']),
+            fn($key) => $config[$key] === $unsavedConfig['after'][$key],
+            ARRAY_FILTER_USE_KEY,
+        );
+
+        // A name is required, so keep the override's if the provider wasn't given one.
+        if (!isset($originalConfig['name'])) {
+            unset($originalConfig['name']);
+        }
+
+        return $originalConfig;
     }
 
     private function _createProviderQuery(): Query
