@@ -298,7 +298,9 @@ class Service extends Component
         }
 
         $providers = Postie::$plugin->getProviders()->getAllEnabledProviders();
-        $fingerprint = $this->_getRateFingerprint($order, $providers);
+        $fingerprintData = $this->_getRateFingerprintData($order, $providers);
+        $fingerprint = $this->_hashFingerprintData($fingerprintData);
+        $quoteFingerprint = $this->_getQuoteFingerprint($fingerprintData, $providers);
         $memoized = $this->_availableShippingMethods?->offsetExists($order) ? $this->_availableShippingMethods[$order] : null;
 
         if (($memoized['fingerprint'] ?? null) === $fingerprint && ($memoized['expiresAt'] ?? 0) > time() && !empty($memoized['rates']) && is_array($memoized['rates'])) {
@@ -312,7 +314,10 @@ class Service extends Component
         $cacheKey = $order->uid ? self::RATE_CACHE_PREFIX . $order->uid : null;
 
         if ($settings->getEnableCaching() && $cacheKey) {
-            $cachedEntry = $this->_getCachedRateEntry($cacheKey, $fingerprint);
+            // Carriers can't be contacted from other routes, so a quote is kept there unless something it was priced on
+            // has changed. Order notes added on the payment page shouldn't drop the customer's shipping method.
+            $canFetchRates = !$settings->getEnableRouteCheck() || $settings->hasMatchedRoute();
+            $cachedEntry = $this->_getCachedRateEntry($cacheKey, $fingerprint, $canFetchRates ? null : $quoteFingerprint);
 
             if ($cachedEntry !== null) {
                 $this->_memoizeRates($order, $fingerprint, $cachedEntry['rates'], $cachedEntry['expiresAt']);
@@ -358,6 +363,7 @@ class Service extends Component
                     Craft::$app->getCache()->set($cacheKey, [
                         'version' => self::RATE_CACHE_VERSION,
                         'fingerprint' => $fingerprint,
+                        'quoteFingerprint' => $quoteFingerprint,
                         'rates' => $rateData,
                         'expiresAt' => $expiresAt,
                     ], $settings->getRateCacheDuration());
@@ -395,7 +401,7 @@ class Service extends Component
         return true;
     }
 
-    private function _getRateFingerprint(Order $order, array $providers): string
+    private function _getRateFingerprintData(Order $order, array $providers): array
     {
         $commerceSettings = Commerce::getInstance()->getSettings();
         $shippingAddress = $order->getShippingAddress() ?? $order->getEstimatedShippingAddress();
@@ -453,7 +459,28 @@ class Service extends Component
             $this->trigger(self::EVENT_MODIFY_RATE_FINGERPRINT, $event);
         }
 
-        return $this->_hashFingerprintData($event->fingerprintData);
+        return $event->fingerprintData;
+    }
+
+    /**
+     * A fingerprint without the order's email and custom fields, which carriers don't price. The fields with the customer's
+     * phone number, which carriers are sent, and anything added by the `modifyRateFingerprint` event are still included.
+     */
+    private function _getQuoteFingerprint(array $fingerprintData, array $providers): string
+    {
+        $phoneFields = [Postie::$plugin->getSettings()->phoneField];
+
+        // UPS has its own setting
+        foreach ($providers as $provider) {
+            $phoneFields[] = property_exists($provider, 'phoneField') ? $provider->phoneField : null;
+        }
+
+        $orderFields = $fingerprintData['order']['fields'] ?? [];
+        $fingerprintData['order']['fields'] = array_intersect_key($orderFields, array_flip(array_filter($phoneFields)));
+
+        unset($fingerprintData['order']['email']);
+
+        return $this->_hashFingerprintData($fingerprintData);
     }
 
     private function _normalizeFingerprintValue(mixed $value, bool $parseEnv = false): mixed
@@ -497,11 +524,17 @@ class Service extends Component
         return hash('sha256', Craft::$app->getSecurity()->hashData($encodedData));
     }
 
-    private function _getCachedRateEntry(string $cacheKey, string $fingerprint): ?array
+    private function _getCachedRateEntry(string $cacheKey, string $fingerprint, ?string $quoteFingerprint = null): ?array
     {
         $cached = Craft::$app->getCache()->get($cacheKey);
 
-        if (!is_array($cached) || ($cached['version'] ?? null) !== self::RATE_CACHE_VERSION || ($cached['fingerprint'] ?? null) !== $fingerprint || !is_int($cached['expiresAt'] ?? null) || $cached['expiresAt'] <= time() || empty($cached['rates']) || !is_array($cached['rates'])) {
+        if (!is_array($cached)) {
+            return null;
+        }
+
+        $matches = ($cached['fingerprint'] ?? null) === $fingerprint || ($quoteFingerprint !== null && ($cached['quoteFingerprint'] ?? null) === $quoteFingerprint);
+
+        if (!$matches || ($cached['version'] ?? null) !== self::RATE_CACHE_VERSION || !is_int($cached['expiresAt'] ?? null) || $cached['expiresAt'] <= time() || empty($cached['rates']) || !is_array($cached['rates'])) {
             return null;
         }
 

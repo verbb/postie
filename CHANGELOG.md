@@ -40,6 +40,7 @@
 ### Fixed
 - Fixed providers offering no shipping methods when Restrict Shipping Methods was turned off.
 - Fixed orders with a discount or added tax losing their shipping cost when recalculated away from the shipping route, which could complete the order without shipping after a payment error.
+- Fixed the selected shipping method being removed from a cart when the order’s email or a custom field, such as order notes, changed away from the shipping page.
 - Fixed orders losing their shipping method, or sending UPS the wrong phone number, when recalculated outside the customer’s session with a UPS phone number field set.
 - Fixed cached rates being kept when the customer’s phone number changes in a custom field on their address.
 - Fixed PostNL’s rate testing addresses being in Norway instead of the Netherlands.

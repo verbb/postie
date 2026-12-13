@@ -233,6 +233,8 @@ Event::on(USPS::class, USPS::EVENT_AFTER_PACK_ORDER, function(PackOrderEvent $ev
 ### The `modifyRateFingerprint` Event
 The event that is triggered before Postie creates the private fingerprint used to decide whether a cached live quote still matches an order. Postie includes its built-in order, address, line-item, store and unit inputs automatically, together with one-way digests of the enabled provider configurations. If custom rate or packing logic depends on additional data, add that data here so a change causes a fresh quote.
 
+Add any of the order's custom fields, or its email, that your rates depend on too. On routes where Postie can't contact a carrier, a cached quote stays available when only those change, so order notes added on your payment page don't remove the customer's shipping method.
+
 Do not add secrets as array keys or log the fingerprint data. Postie hashes the complete data structure before using it for cache matching.
 
 ```php
