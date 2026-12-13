@@ -311,6 +311,16 @@ class Providers extends Component
         // Allow config settings to override provider settings
         if ($handle) {
             if ($configOverrides = $this->getProviderOverrides($handle)) {
+                // The config file can list services as `'CODE' => 'Name'`. Expand those to the array the provider
+                // form saves, so the name applies and the service counts as enabled when restricting services.
+                if (isset($configOverrides['services']) && is_array($configOverrides['services'])) {
+                    foreach ($configOverrides['services'] as $serviceHandle => $service) {
+                        if (is_string($service)) {
+                            $configOverrides['services'][$serviceHandle] = ['name' => $service, 'enabled' => true];
+                        }
+                    }
+                }
+
                 $config['settings'] = array_merge($settings, $configOverrides);
             }
         }

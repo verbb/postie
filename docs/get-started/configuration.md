@@ -129,6 +129,9 @@ Read API keys, passwords and other credentials from environment variables with `
         // Packing method
         'packingMethod' => 'boxPacking',
 
+        // Only offer the services listed below
+        'restrictServices' => true,
+
         // List of provided services
         'services' => [
             'AUS_PARCEL_EXPRESS' => 'Express Post',
@@ -146,6 +149,7 @@ Read API keys, passwords and other credentials from environment variables with `
 - `markUpRate` - If specifying a markup amount, provide it here.
 - `markUpBase` - What the markup rate should be. Either `percentage` or `value`.
 - `packingMethod` - The packing method for box-packing calculation. Either `perItem`, `boxPacking` or `singleBox`.
+- `restrictServices` - Whether to offer only the services listed in `services`. When `false`, every service the provider returns is offered.
 - `services` - A list of all enabled services, keyed by their service handle, and value of what you'd like to call it. Consult each providers `getServiceList()` function for options.
 - `priceTable` - Your own prices, for providers with a [price table](docs:feature-tour/price-tables).
 
