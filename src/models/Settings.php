@@ -80,8 +80,8 @@ class Settings extends Model
             ], $url);
 
             foreach ($paths as $path) {
-                // Escape slashes for regex
-                if (preg_match('/' . str_replace('/', '\/', $url) . '$/', $path, $matches)) {
+                // Escape slashes for regex, and allow a trailing slash for sites that use `addTrailingSlashesToUrls`
+                if (preg_match('/' . str_replace('/', '\/', $url) . '\/?$/', $path, $matches)) {
                     return true;
                 }
             }
