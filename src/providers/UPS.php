@@ -7,7 +7,6 @@ use verbb\postie\base\Provider;
 use Craft;
 use craft\helpers\App;
 
-use craft\commerce\Plugin as Commerce;
 use craft\commerce\elements\Order;
 
 use verbb\shippy\carriers\UPS as UPSCarrier;
@@ -217,8 +216,9 @@ class UPS extends Provider
         // Add in the phone number for the recipient, which isn't included in an order address, but is required for international rates
         if ($this->phoneField) {
             try {
-                $cart = Commerce::getInstance()->getCarts()->getCart();
-                $phoneValue = (string)$cart->getFieldValue($this->phoneField);
+                // Read from the order being rated, which may not be the current user's cart. Order field values are
+                // already part of the rate fingerprint, so a changed phone number fetches fresh rates.
+                $phoneValue = (string)$order->getFieldValue($this->phoneField);
 
                 if ($phoneValue) {
                     $payload = $event->getRequest()->getPayload();

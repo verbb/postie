@@ -22,7 +22,6 @@ use DateTime;
 use DateTimeInterface;
 use DateTimeZone;
 use Stringable;
-use Throwable;
 use WeakMap;
 
 use craft\commerce\Plugin as Commerce;
@@ -399,6 +398,7 @@ class Service extends Component
     private function _getRateFingerprint(Order $order, array $providers): string
     {
         $commerceSettings = Commerce::getInstance()->getSettings();
+        $shippingAddress = $order->getShippingAddress() ?? $order->getEstimatedShippingAddress();
         $providerConfigs = [];
 
         foreach ($providers as $provider) {
@@ -434,13 +434,14 @@ class Service extends Component
                 'lineItems' => $lineItems,
             ],
             'origin' => PostieHelper::getAddressLines(Postie::getStoreShippingAddress()),
-            'destination' => PostieHelper::getAddressLines($order->getShippingAddress() ?? $order->getEstimatedShippingAddress()),
+            'destination' => PostieHelper::getAddressLines($shippingAddress),
+            // The phone number sent to carriers can come from a custom field on the address, which isn't an address line
+            'destinationPhone' => $shippingAddress ? ShippyHelper::toAddress($order, $shippingAddress)->getPhone() : '',
             'units' => [
                 'dimension' => $commerceSettings->dimensionUnits,
                 'weight' => $commerceSettings->weightUnits,
             ],
             'providers' => $providerConfigs,
-            'runtime' => $this->_getRuntimeFingerprintData($providers),
         ];
 
         $event = new ModifyRateFingerprintEvent([
@@ -453,23 +454,6 @@ class Service extends Component
         }
 
         return $this->_hashFingerprintData($event->fingerprintData);
-    }
-
-    private function _getRuntimeFingerprintData(array $providers): array
-    {
-        foreach ($providers as $provider) {
-            if (property_exists($provider, 'phoneField') && $provider->phoneField) {
-                try {
-                    return [
-                        'cartFields' => Commerce::getInstance()->getCarts()->getCart()->getSerializedFieldValues(),
-                    ];
-                } catch (Throwable) {
-                    return [];
-                }
-            }
-        }
-
-        return [];
     }
 
     private function _normalizeFingerprintValue(mixed $value, bool $parseEnv = false): mixed
