@@ -57,9 +57,18 @@ class Settings extends Model
 
     public function hasMatchedRoute(): bool
     {
-        if (Craft::$app->getRequest()->getIsConsoleRequest()) {
+        $request = Craft::$app->getRequest();
+
+        if ($request->getIsConsoleRequest()) {
             return false;
         }
+
+        // Check the requested URL and the path Craft resolved from it, as action URLs can carry the path
+        // in the query string (`index.php?p=admin/actions/...`) instead of the URL path.
+        $paths = array_unique([
+            explode('?', $request->url)[0],
+            '/' . $request->getFullPath(),
+        ]);
 
         foreach ($this->routesChecks as $url) {
             $url = str_replace([
@@ -70,11 +79,11 @@ class Settings extends Model
                 rtrim(Craft::$app->getConfig()->getGeneral()->actionTrigger, '/'),
             ], $url);
 
-            // Escape slashes for regex
-            $path = explode('?', Craft::$app->getRequest()->url)[0];
-
-            if (preg_match('/' . str_replace('/', '\/', $url) . '$/', $path, $matches)) {
-                return true;
+            foreach ($paths as $path) {
+                // Escape slashes for regex
+                if (preg_match('/' . str_replace('/', '\/', $url) . '$/', $path, $matches)) {
+                    return true;
+                }
             }
         }
 
