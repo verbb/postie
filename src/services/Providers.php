@@ -410,7 +410,10 @@ class Providers extends Component
         $shippingMethod->handle = $handle;
         $shippingMethod->provider = $provider;
         $shippingMethod->name = $overrides['name'] ?? '';
-        $shippingMethod->enabled = $overrides['enabled'] ?? true;
+
+        // Per-service switches only apply when restricting services. Otherwise every service the carrier returns is
+        // offered, even though the provider form still saves each service as disabled.
+        $shippingMethod->enabled = !$provider->getRestrictServices() || ($overrides['enabled'] ?? true);
 
         // Also sort out saved shipping categories
         if (isset($overrides['shippingCategories'])) {
