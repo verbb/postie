@@ -389,6 +389,12 @@ class ProvidersController extends Controller
         $services = $services === '' ? [] : $services;
         $boxSizes = $boxSizes === '' ? [] : $boxSizes;
 
+        // Reordered box rows post with their original keys, and project config sorts by key, so re-key them in the
+        // posted order to keep it.
+        if (is_array($boxSizes)) {
+            $boxSizes = array_values($boxSizes);
+        }
+
         if (($settings['priceTable'] ?? null) === '') {
             $settings['priceTable'] = [];
         }
