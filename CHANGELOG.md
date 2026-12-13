@@ -50,6 +50,7 @@
 - Fixed cached rates being kept when the customer’s phone number changes in a custom field on their address.
 - Fixed UPS and FedEx default boxes using inch and pound sizes as centimetres and kilograms for stores outside the US.
 - Fixed shipping estimates for domestic addresses using international package weight limits.
+- Fixed the Pack items individually packing method being very slow for line items with large quantities.
 - Fixed provider settings from `config/postie.php`, such as `enabled`, `isProduction` and `services`, being saved to project config when saving a provider or shipping method, or rebuilding project config.
 - Fixed saving a provider removing the shipping category conditions set on its services.
 - Fixed a provider using its production API when `isProduction` is set to an environment variable that isn’t defined.

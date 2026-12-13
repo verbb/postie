@@ -1091,8 +1091,9 @@ abstract class Provider extends SavableComponent implements ProviderInterface
             foreach ($lineItems as $lineItem) {
                 // Don't forget to factor in quantities
                 for ($i = 0; $i < $lineItem->qty; $i++) {
-                    // Generate a box for each item. It'll be exactly fitted to the item
-                    if ($box = $this->getBoxFromLineItem($lineItem)) {
+                    // Generate a box that's exactly fitted to the item. Only add it once per line item, as the packer can use each
+                    // box any number of times, and trying identical copies of it for every item gets very slow.
+                    if ($i === 0 && ($box = $this->getBoxFromLineItem($lineItem))) {
                         $packer->addBox($box);
                     }
 
