@@ -85,9 +85,10 @@ class Service extends Component
         $location = $store->getSettings()->getLocationAddress();
 
         // Postie packs each order by its variants' weight and dimensions, so every variant of a product type with
-        // dimensions needs all four. Querying any of them limits the query to those product types.
+        // dimensions needs all four. Querying any of them limits the query to those product types. Commerce stores a
+        // blank weight as null, which `>= 0` alone would leave out of the count.
         $variantQuery = Postie::$plugin->getShippableVariantQuery();
-        $variantCount = (clone $variantQuery)->weight('>= 0')->count();
+        $variantCount = (clone $variantQuery)->weight(['or', ':empty:', '>= 0'])->count();
         $packableCount = (clone $variantQuery)->weight('> 0')->width('> 0')->height('> 0')->length('> 0')->count();
 
         return [
