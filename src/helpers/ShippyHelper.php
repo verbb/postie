@@ -50,14 +50,22 @@ class ShippyHelper
         // Note also the scenario where we are estimating shipping, and no custom details yet
         $firstName = ($firstName ?: $address->title) ?? 'Customer';
 
+        // Close any gap between the lines, such as a blank line 2, as some carriers' requests are invalid with one
+        $addressLines = array_values(array_filter([
+            (string)$address->addressLine1,
+            (string)$address->addressLine2,
+            (string)$address->addressLine3,
+        ], fn($line) => trim($line) !== ''));
+
         return new ShippyAddress([
             'email' => $email,
             'phone' => $phone,
             'firstName' => $firstName,
             'lastName' => $lastName,
             'companyName' => (string)$address->organization,
-            'street1' => (string)$address->addressLine1,
-            'street2' => (string)$address->addressLine2,
+            'street1' => $addressLines[0] ?? '',
+            'street2' => $addressLines[1] ?? '',
+            'street3' => $addressLines[2] ?? '',
             'city' => (string)$address->locality,
             'stateProvince' => (string)$address->administrativeArea,
             'postalCode' => (string)$address->postalCode,

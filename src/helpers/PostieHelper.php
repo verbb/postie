@@ -80,6 +80,7 @@ class PostieHelper
             'sortingCode' => $address->sortingCode,
             'addressLine1' => $address->addressLine1,
             'addressLine2' => $address->addressLine2,
+            'addressLine3' => $address->addressLine3,
             'organization' => $address->organization,
             'organizationTaxId' => $address->organizationTaxId,
             'latitude' => $address->latitude,
