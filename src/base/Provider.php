@@ -642,7 +642,9 @@ abstract class Provider extends SavableComponent implements ProviderInterface
         $storeLocation = Postie::$plugin->getService()->getPrimaryStoreLocation();
 
         $sourceCountry = $storeLocation->countryCode ?? '';
-        $destinationCountry = $order->shippingAddress->countryCode ?? '';
+        // Rates are also fetched for an estimated address, so check it the same way as a real one
+        $shippingAddress = $order->getShippingAddress() ?? $order->getEstimatedShippingAddress();
+        $destinationCountry = $shippingAddress->countryCode ?? '';
 
         return $sourceCountry !== $destinationCountry;
     }
