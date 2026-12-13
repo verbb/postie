@@ -16,6 +16,16 @@ use Throwable;
 
 class UPS extends Provider
 {
+    // Constants
+    // =========================================================================
+
+    // The countries Shippy names with its `EU` services, unless they have a list of their own
+    private const EU_COUNTRY_CODES = [
+        'AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'HU',
+        'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK',
+    ];
+
+
     // Static Methods
     // =========================================================================
 
@@ -107,7 +117,28 @@ class UPS extends Provider
 
     public static function getServiceList(): array
     {
-        return array_merge(...array_values(parent::getServiceList()));
+        $allServices = parent::getServiceList();
+
+        // Shippy names each rate from the store's own region, so list that region first and its names win for codes
+        // other regions share. The rest still follow, so every UPS code has a row.
+        $countryCode = Postie::getStoreShippingAddress()->countryCode;
+
+        if (!isset($allServices[$countryCode]) && in_array($countryCode, self::EU_COUNTRY_CODES, true)) {
+            $countryCode = 'EU';
+        }
+
+        $storeServices = $allServices[$countryCode] ?? $allServices['international'];
+
+        $services = [];
+
+        // Codes like `11` and `65` become integer keys in PHP, which `array_merge()` would renumber, so keep every code as-is
+        foreach ([$storeServices, ...array_values($allServices)] as $regionServices) {
+            foreach ($regionServices as $code => $name) {
+                $services[$code] ??= $name;
+            }
+        }
+
+        return $services;
     }
 
 

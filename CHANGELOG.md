@@ -41,6 +41,7 @@
 - Fixed providers offering no shipping methods when Restrict Shipping Methods was turned off.
 - Fixed orders with a discount or added tax losing their shipping cost when recalculated away from the shipping route, which could complete the order without shipping after a payment error.
 - Fixed the selected shipping method being removed from a cart when the order’s email or a custom field, such as order notes, changed away from the shipping page.
+- Fixed UPS service codes being renumbered in the Shipping Methods list, which showed customers the wrong UPS service names, stopped restricted services such as UPS Standard and UPS Worldwide Saver returning rates and left some UPS services unlisted. **After updating, re-save each UPS provider and turn on any newly listed services you want to offer.** Saved names and switches aren’t changed, so check both for services `01`, `02`, `07`, `08` and `11` to `14`. `11` is UPS Standard and `12` is UPS 3 Day Select.
 - Fixed orders losing their shipping method, or sending UPS the wrong phone number, when recalculated outside the customer’s session with a UPS phone number field set.
 - Fixed cached rates being kept when the customer’s phone number changes in a custom field on their address.
 - Fixed provider settings from `config/postie.php`, such as `enabled`, `isProduction` and `services`, being saved to project config when saving a provider or shipping method, or rebuilding project config.
