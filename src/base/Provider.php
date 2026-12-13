@@ -577,7 +577,7 @@ abstract class Provider extends SavableComponent implements ProviderInterface
     public function getPickupPoints(ShippyAddress $address, array $options = []): PickupPointResponse
     {
         // Set the Shippy logger for consolidated logging with Postie
-        if ($logTarget = (Craft::$app->getLog()->targets['postie'] ?? null)) {
+        if ($logTarget = (Craft::$app->getLog()->targets['verbb\postie\*'] ?? null)) {
             Shippy::setLogger($logTarget->getLogger());
         }
 
@@ -781,7 +781,7 @@ abstract class Provider extends SavableComponent implements ProviderInterface
     public function getTestRates(array $payload): RateResponse
     {
         // Set the Shippy logger for consolidated logging with Postie
-        if ($logTarget = (Craft::$app->getLog()->targets['postie'] ?? null)) {
+        if ($logTarget = (Craft::$app->getLog()->targets['verbb\postie\*'] ?? null)) {
             Shippy::setLogger($logTarget->getLogger());
         }
 

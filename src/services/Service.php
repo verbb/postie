@@ -110,7 +110,7 @@ class Service extends Component
         $shippingAddress = $order->getShippingAddress() ?? $order->getEstimatedShippingAddress();
 
         // Set the Shippy logger for consolidated logging with Postie
-        if (($logTarget = (Craft::$app->getLog()->targets['postie'] ?? null))) {
+        if (($logTarget = (Craft::$app->getLog()->targets['verbb\postie\*'] ?? null))) {
             Shippy::setLogger($logTarget->getLogger());
         }
 
