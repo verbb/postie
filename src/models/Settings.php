@@ -83,11 +83,21 @@ class Settings extends Model
 
     public function getShippedOrderStatus()
     {
+        // No status selected means shipments leave the order status alone
+        if (!$this->shippedOrderStatus) {
+            return null;
+        }
+
         return Commerce::getInstance()->getOrderStatuses()->getOrderStatusByHandle($this->shippedOrderStatus);
     }
 
     public function getPartiallyShippedOrderStatus()
     {
+        // No status selected means shipments leave the order status alone
+        if (!$this->partiallyShippedOrderStatus) {
+            return null;
+        }
+
         return Commerce::getInstance()->getOrderStatuses()->getOrderStatusByHandle($this->partiallyShippedOrderStatus);
     }
 

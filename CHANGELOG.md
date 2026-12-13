@@ -53,6 +53,7 @@
 - Fixed reordering a provider’s box sizes not being saved.
 - Fixed provider test rates failing for Canada Post with no additional options, Interparcel with All selected, or an unsaved handle change.
 - Fixed PostNL’s rate testing addresses being in Norway instead of the Netherlands.
+- Fixed creating a shipment throwing an error when the Shipped or Partially Shipped order status setting is blank.
 - Fixed shipments with several packages only keeping the last label and tracking number. Each label is now saved as its own shipment, including any created before a carrier returned an error.
 - Fixed an error showing after a shipment was created, and the order’s Shipments tab not reloading to show it.
 - Fixed being able to create a shipment twice by clicking Create Shipment again before it finished.
