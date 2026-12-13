@@ -39,6 +39,12 @@ class UPS extends Provider
         return UPSCarrier::class;
     }
 
+    public static function defineDefaultBoxUnits(): array
+    {
+        // Default boxes are sized in inches and pounds, and converted for stores that use other units
+        return ['in', 'lb'];
+    }
+
     public static function defineDefaultBoxes(): array
     {
         return [

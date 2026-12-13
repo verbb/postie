@@ -74,6 +74,8 @@ abstract class Provider extends SavableComponent implements ProviderInterface
     public const EVENT_BEFORE_PACK_ORDER = 'beforePackOrder';
     public const EVENT_AFTER_PACK_ORDER = 'afterPackOrder';
 
+    private const BOX_SIZE_ATTRIBUTES = ['boxLength', 'boxWidth', 'boxHeight', 'boxWeight', 'maxWeight'];
+
 
     // Static Methods
     // =========================================================================
@@ -81,6 +83,12 @@ abstract class Provider extends SavableComponent implements ProviderInterface
     public static function defineDefaultBoxes(): array
     {
         return [];
+    }
+
+    public static function defineDefaultBoxUnits(): array
+    {
+        // The dimension and weight units the default boxes are defined in
+        return [static::getDimensionUnit(), static::getWeightUnit()];
     }
 
     public static function getServiceList(): array
@@ -703,11 +711,13 @@ abstract class Provider extends SavableComponent implements ProviderInterface
 
     public function getBoxSizesRows(): array
     {
+        $defaultBoxes = $this->_getDefaultBoxes();
+
         // For brand-new providers, use the defaults.
         if (!$this->boxSizes) {
             $boxSizes = [];
 
-            foreach (static::defineDefaultBoxes() as $defaultBox) {
+            foreach ($defaultBoxes as $defaultBox) {
                 $defaultBox['default'] = true;
 
                 $boxSizes[] = $defaultBox;
@@ -716,7 +726,31 @@ abstract class Provider extends SavableComponent implements ProviderInterface
             return $boxSizes;
         }
 
-        return $this->boxSizes;
+        $boxSizes = $this->boxSizes;
+
+        // Default boxes used to be saved without converting them to the provider's units, so convert any that are still unchanged
+        $unconvertedBoxes = ArrayHelper::index(static::defineDefaultBoxes(), 'id');
+        $convertedBoxes = ArrayHelper::index($defaultBoxes, 'id');
+
+        foreach ($boxSizes as $key => $boxSize) {
+            $id = $boxSize['id'] ?? null;
+
+            if (!$id || !isset($unconvertedBoxes[$id]) || $unconvertedBoxes[$id] === $convertedBoxes[$id]) {
+                continue;
+            }
+
+            foreach (self::BOX_SIZE_ATTRIBUTES as $attribute) {
+                if (!is_numeric($boxSize[$attribute] ?? null) || (float)$boxSize[$attribute] !== (float)$unconvertedBoxes[$id][$attribute]) {
+                    continue 2;
+                }
+            }
+
+            foreach (self::BOX_SIZE_ATTRIBUTES as $attribute) {
+                $boxSizes[$key][$attribute] = $convertedBoxes[$id][$attribute];
+            }
+        }
+
+        return $boxSizes;
     }
 
     public function getTestRates(array $payload): RateResponse
@@ -1128,5 +1162,34 @@ abstract class Provider extends SavableComponent implements ProviderInterface
     public function getTestingPackage(): array
     {
         return TestingHelper::getTestPackedBoxes(static::getDimensionUnit(), static::getWeightUnit())[0];
+    }
+
+
+    // Private Methods
+    // =========================================================================
+
+    private function _getDefaultBoxes(): array
+    {
+        $boxes = static::defineDefaultBoxes();
+        [$dimensionUnit, $weightUnit] = static::defineDefaultBoxUnits();
+        $toDimensionUnit = static::getDimensionUnit();
+        $toWeightUnit = static::getWeightUnit();
+
+        if ($dimensionUnit === $toDimensionUnit && $weightUnit === $toWeightUnit) {
+            return $boxes;
+        }
+
+        // Box sizes are read in the provider's units, so convert any defaults defined in other units
+        foreach ($boxes as $key => $box) {
+            foreach (['boxLength', 'boxWidth', 'boxHeight'] as $attribute) {
+                $boxes[$key][$attribute] = round((new Length($box[$attribute], $dimensionUnit))->toUnit($toDimensionUnit), 2);
+            }
+
+            foreach (['boxWeight', 'maxWeight'] as $attribute) {
+                $boxes[$key][$attribute] = round((new Mass($box[$attribute], $weightUnit))->toUnit($toWeightUnit), 3);
+            }
+        }
+
+        return $boxes;
     }
 }
