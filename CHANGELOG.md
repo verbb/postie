@@ -44,6 +44,7 @@
 - Fixed UPS service codes being renumbered in the Shipping Methods list, which showed customers the wrong UPS service names, stopped restricted services such as UPS Standard and UPS Worldwide Saver returning rates and left some UPS services unlisted. **After updating, re-save each UPS provider and turn on any newly listed services you want to offer.** Saved names and switches aren’t changed, so check both for services `01`, `02`, `07`, `08` and `11` to `14`. `11` is UPS Standard and `12` is UPS 3 Day Select.
 - Fixed an error when fetching rates, testing rates or tracking with a DHL Express provider that has no Ship Time set and ships the next day, which also stopped other providers returning rates.
 - Fixed box sizes accepting values that aren’t numbers, such as `0,5` or `20kg`, which caused an error when fetching rates at checkout.
+- Fixed an error when fetching rates with an enabled provider whose class can’t be found, such as a removed custom provider, which stopped other providers returning rates.
 - Fixed shipping rates not being fetched on checkout pages when Craft’s `addTrailingSlashesToUrls` setting is on.
 - Fixed orders losing their shipping method, or sending UPS the wrong phone number, when recalculated outside the customer’s session with a UPS phone number field set.
 - Fixed cached rates being kept when the customer’s phone number changes in a custom field on their address.

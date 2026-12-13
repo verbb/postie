@@ -12,6 +12,7 @@ use verbb\postie\models\ShippingMethod;
 use verbb\postie\records\Provider as ProviderRecord;
 
 use Craft;
+use craft\base\MissingComponentInterface;
 use craft\elements\Address;
 use craft\helpers\App;
 use craft\helpers\Json;
@@ -165,6 +166,16 @@ class Service extends Component
         }
 
         foreach ($providers as $provider) {
+            // A provider whose class can't be found (such as a removed custom provider) has no carrier to fetch rates
+            // with, so skip it rather than let it break rate fetching for every other provider
+            if ($provider instanceof MissingComponentInterface) {
+                Postie::debugPaneLog('{provider}: Skipped, as its provider class can’t be found.', [
+                    'provider' => $provider->name,
+                ]);
+
+                continue;
+            }
+
             // Prepare the shipment based on the provider
             $provider->prepareForShippy($shipment, $order);
 
