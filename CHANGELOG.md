@@ -36,6 +36,7 @@
 - Royal Mail’s Parcelforce rates now include the cost of extra cover for packages worth more than the cover they come with, such as £150 within the UK, and aren’t offered over £2,500, whether Check Compensation is on or off.
 - Carriers now get the store’s email address for the sender, instead of the customer’s.
 - Updated `verbb/shippy` to 1.6.0.
+- USPS rates for orders with more than one package now add up the price of each package.
 
 ### Fixed
 - Fixed providers offering no shipping methods when Restrict Shipping Methods was turned off.
@@ -72,6 +73,7 @@
 - Fixed carrier errors showing as code when creating a shipment.
 - Fixed carriers receiving a shortened sender or recipient name, missing middle names, extra initials or parts of compound surnames, instead of the full name entered on the address.
 - Fixed Address Line 3 not being sent to carriers, so rate and label requests were missing the third address line.
+- Fixed orders over a provider’s package weight limit being sent as several packages with the whole order’s dimensions, when packing items into a single box.
 - Fixed shipments for some of an order’s line items using the whole order’s box size with Single Box packing.
 - Fixed orders staying at Partially Shipped when a donation or other item that isn’t shipped was left out of a shipment. These items are no longer offered when creating one.
 - Fixed the Shipments tab erroring, or showing a blank provider, for orders whose provider was deleted.

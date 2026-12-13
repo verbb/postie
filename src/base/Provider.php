@@ -33,6 +33,7 @@ use PhpUnitsOfMeasure\PhysicalQuantity\Mass;
 
 use DVDoug\BoxPacker\InfalliblePacker;
 use DVDoug\BoxPacker\PackedBox;
+use DVDoug\BoxPacker\PackedBoxList;
 use DVDoug\BoxPacker\PackedItem;
 use DVDoug\BoxPacker\PackedItemList;
 
@@ -1033,6 +1034,7 @@ abstract class Provider extends SavableComponent implements ProviderInterface
     public function packOrder(Order $order, ?array $lineItems = [])
     {
         $packer = new InfalliblePacker();
+        $singleBox = null;
 
         $packOrderEvent = new PackOrderEvent([
             'packer' => $packer,
@@ -1067,7 +1069,7 @@ abstract class Provider extends SavableComponent implements ProviderInterface
             // Let providers define the max weight for boxes
             $maxWeight = $this->getMaxPackageWeight($order) ?? $dimensions['weight'];
 
-            $packer->addBox(new Box([
+            $singleBox = new Box([
                 'reference' => "Single Box",
                 'outerWidth' => $dimensions['width'],
                 'outerLength' => $dimensions['length'],
@@ -1077,7 +1079,9 @@ abstract class Provider extends SavableComponent implements ProviderInterface
                 'innerLength' => $dimensions['length'],
                 'innerDepth' => $dimensions['height'],
                 'maxWeight' => $maxWeight,
-            ]));
+            ]);
+
+            $packer->addBox($singleBox);
 
             foreach ($lineItems as $lineItem) {
                 if ($boxItem = $this->getBoxItemFromLineItem($lineItem)) {
@@ -1168,6 +1172,37 @@ abstract class Provider extends SavableComponent implements ProviderInterface
                 // Add the packed box to any other boxes, natively packed.
                 $packedBoxes->insert($packedBox);
             }
+        }
+
+        // The single box is sized to fit the whole order. When the order ends up in several packages, usually because it's
+        // too heavy for one, size each package to what's packed in it, instead of giving them all the whole order's size.
+        if ($singleBox && count($packedBoxes) > 1) {
+            $resizedBoxes = new PackedBoxList();
+
+            foreach ($packedBoxes as $packedBox) {
+                // Leave extra boxes, and any boxes that `beforePackOrder` handlers added
+                if ($packedBox->getBox() === $singleBox) {
+                    // Items without dimensions take up no space, so keep the single box's size for any side they leave at zero
+                    $width = $packedBox->getUsedWidth() ?: $singleBox->getInnerWidth();
+                    $length = $packedBox->getUsedLength() ?: $singleBox->getInnerLength();
+                    $depth = $packedBox->getUsedDepth() ?: $singleBox->getInnerDepth();
+
+                    // Packed boxes share the one box, so each needs its own copy
+                    $box = clone $singleBox;
+                    $box->setOuterWidth($width);
+                    $box->setOuterLength($length);
+                    $box->setOuterDepth($depth);
+                    $box->setInnerWidth($width);
+                    $box->setInnerLength($length);
+                    $box->setInnerDepth($depth);
+
+                    $packedBox = new PackedBox($box, $packedBox->getItems());
+                }
+
+                $resizedBoxes->insert($packedBox);
+            }
+
+            $packedBoxes = $resizedBoxes;
         }
 
         $packedBoxes = new PackedBoxes($packedBoxes, static::getWeightUnit(), static::getDimensionUnit());
