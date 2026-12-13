@@ -44,13 +44,18 @@
         {% endif %}
 
         {% for shipment in order.shipments %}
+            {# A deleted provider no longer resolves, so fall back to the handle stored against the shipment. #}
+            {% set shipmentProvider = shipment.provider %}
+
             <div class="pane postie-shipments-pane">
                 <div class="flex flex-nowrap postie-shipments-pane-header">
                     <div class="postie-shipments-pane-header-wrap">
-                        <img class="postie-provider-icon" src="{{ shipment.provider.getIconUrl() }}">
+                        {% if shipmentProvider %}
+                            <img class="postie-provider-icon" src="{{ shipmentProvider.getIconUrl() }}">
+                        {% endif %}
 
                         <div>
-                            <h3>{{ '{provider} Shipment #{index}' | t('postie', { provider: shipment.provider, index: loop.index }) }}</h3>
+                            <h3>{{ '{provider} Shipment #{index}' | t('postie', { provider: shipmentProvider.name ?? shipment.providerHandle, index: loop.index }) }}</h3>
                             <small>Created: {{ shipment.dateCreated | datetime('short') }}</small>
                         </div>
                     </div>

@@ -38,12 +38,15 @@
 
     <h2 class="first">{{ 'Shipment Summary' | t('postie') }}</h2>
 
+    {# A deleted provider no longer resolves, so fall back to the handle stored against the rate. #}
+    {% set providerName = rate.provider.name ?? rate.providerHandle %}
+
     {{ 'You are about to create a shipment with **{provider}** for the service **`{service}`**.' | t('postie', {
-        provider: rate.provider.name,
+        provider: providerName,
         service: rate.service,
     }) | md }}
 
     {{ '**This will incur charges on your {provider} account.**' | t('postie', {
-        provider: rate.provider.name,
+        provider: providerName,
     }) | md }}
  </div>

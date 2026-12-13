@@ -70,6 +70,7 @@
 - Fixed carriers receiving a shortened sender or recipient name, missing middle names, extra initials or parts of compound surnames, instead of the full name entered on the address.
 - Fixed Address Line 3 not being sent to carriers, so rate and label requests were missing the third address line.
 - Fixed shipments for some of an order’s line items using the whole order’s box size with Single Box packing.
+- Fixed the Shipments tab erroring, or showing a blank provider, for orders whose provider was deleted.
 - Fixed carrier errors for rates, labels and pickup points not being written to the Postie log.
 - Fixed an error when a `beforePackOrder` event handler replaces the packer with a class that extends `DVDoug\BoxPacker\Packer`.
 - Fixed `beforeFetchRates` and `afterFetchRates` event handlers being called again for earlier rate requests, with the wrong order.
