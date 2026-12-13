@@ -8,6 +8,7 @@ use verbb\postie\models\MissingProvider;
 use Craft;
 use craft\helpers\ArrayHelper;
 use craft\helpers\Json;
+use craft\helpers\Typecast;
 use craft\web\Controller;
 
 use craft\commerce\Plugin as Commerce;
@@ -232,17 +233,28 @@ class ProvidersController extends Controller
             return $this->asFailure('Please provide all required values.');
         }
 
-        $provider = Postie::$plugin->getProviders()->getProviderByHandle($handle);
+        $providersService = Postie::$plugin->getProviders();
+        $providerId = (int)$request->getParam('id');
+
+        // Look the provider up by its ID where we have it, as the Handle field may have been edited but not saved.
+        $provider = $providerId ? $providersService->getProviderById($providerId) : $providersService->getProviderByHandle($handle);
+
+        if (!$provider) {
+            return $this->asFailure(Craft::t('postie', 'Save this provider before testing for rates.'));
+        }
 
         // Populate the provider with the updated settings from POST
         $providerData = $this->_getProviderFromPost();
 
         ArrayHelper::remove($providerData, 'type');
         $settings = ArrayHelper::remove($providerData, 'settings') ?? [];
-
-        Craft::configure($provider, array_merge($providerData, $settings));
+        $config = array_merge($providerData, $settings);
 
         try {
+            // Typecast the posted values as saving does, as checkbox fields post strings like `''` or `*` for array settings
+            Typecast::properties(get_class($provider), $config);
+            Craft::configure($provider, $config);
+
             // Check to see if it's valid. Exceptions help to provide errors nicely
             $rates = $provider->getTestRates($payload);
 

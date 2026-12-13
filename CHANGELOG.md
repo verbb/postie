@@ -45,6 +45,7 @@
 - Fixed cached rates being kept when the customer’s phone number changes in a custom field on their address.
 - Fixed provider settings from `config/postie.php`, such as `enabled`, `isProduction` and `services`, being saved to project config when saving a provider or shipping method, or rebuilding project config.
 - Fixed saving a provider removing the shipping category conditions set on its services.
+- Fixed provider test rates failing for Canada Post with no additional options, Interparcel with All selected, or an unsaved handle change.
 - Fixed PostNL’s rate testing addresses being in Norway instead of the Netherlands.
 - Fixed shipments with several packages only keeping the last label and tracking number. Each label is now saved as its own shipment, including any created before a carrier returned an error.
 - Fixed an error showing after a shipment was created, and the order’s Shipments tab not reloading to show it.
