@@ -15,8 +15,11 @@ class Settings extends Model
     // =========================================================================
 
     public string $pluginName = 'Postie';
-    public bool $enableCaching = true;
-    public bool $enableRouteCheck = true;
+
+    // Not typed `bool`, so Craft's settings typecasting keeps an env variable reference (`'$VAR'`) for the getters to parse
+    public bool|string|null $enableCaching = true;
+    public bool|string|null $enableRouteCheck = true;
+
     public int $rateCacheDuration = 3600;
     public int $maxPackingQuantity = 1000;
     public ?string $shippedOrderStatus = 'shipped';
@@ -35,14 +38,16 @@ class Settings extends Model
     // Public Methods
     // =========================================================================
 
-    public function getEnableCaching(): bool|string
+    public function getEnableCaching(): bool
     {
-        return App::parseBooleanEnv($this->enableCaching);
+        // A missing or unreadable value is off, as it was when this was typecast to `bool`
+        return App::parseBooleanEnv($this->enableCaching) ?? false;
     }
 
-    public function getEnableRouteCheck(): bool|string
+    public function getEnableRouteCheck(): bool
     {
-        return App::parseBooleanEnv($this->enableRouteCheck);
+        // A missing or unreadable value is off, as it was when this was typecast to `bool`
+        return App::parseBooleanEnv($this->enableRouteCheck) ?? false;
     }
 
     public function getRateCacheDuration(): int
