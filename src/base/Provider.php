@@ -250,6 +250,15 @@ abstract class Provider extends SavableComponent implements ProviderInterface
 
                         break;
                     }
+
+                    // Packing converts these to grams and millimetres, which throws for anything but a plain number (such as "0,5" or "20kg")
+                    foreach ([$boxLength, $boxWidth, $boxHeight, $boxWeight, $maxWeight] as $value) {
+                        if (!is_numeric($value)) {
+                            $this->addError($attribute, Craft::t('postie', 'Enter box dimensions and weights as numbers, such as 0.5.'));
+
+                            break 2;
+                        }
+                    }
                 }
             } else {
                 $this->addError($attribute, Craft::t('postie', 'You must provide at least one box.'));
