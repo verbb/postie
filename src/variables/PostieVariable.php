@@ -32,6 +32,11 @@ class PostieVariable
 
     public function getRateByOrder(Order $order): ?Rate
     {
+        // A new visitor's cart isn't saved until they add something to it
+        if (!$order->id) {
+            return null;
+        }
+
         $rates = Postie::$plugin->getRates()->getRatesByOrderId($order->id);
 
         // Rates without a service only hold a pickup point chosen before the order was complete
