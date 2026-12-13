@@ -37,7 +37,7 @@ Many carriers use a phone number for delivery updates, and some won't create a l
 If your store location's address has the same field filled in, that number is used in place of **Store Phone Number**.
 
 ## Order Statuses
-Postie will create a **Shipped** and **Partially Shipped** order status (if they don't already exist) which will be used to change the order when creating shipments. When a shipment is created, if only partially fulfilled, the order will be marked as **Partially Shipped**. If all items in the order have been fulfilled, then the order status will change to **Shipped**.
+Postie will create a **Shipped** and **Partially Shipped** order status (if they don't already exist) which will be used to change the order when creating shipments. When a shipment is created, if only partially fulfilled, the order will be marked as **Partially Shipped**. If all items in the order have been fulfilled, then the order status will change to **Shipped**. Items that Commerce doesn't ship, such as donations, aren't offered for a shipment and don't need one.
 
 It might be a good idea to connect a Commerce email to this change in status to notify your customers that an item has been shipped.
 

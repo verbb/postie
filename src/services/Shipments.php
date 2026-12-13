@@ -15,6 +15,7 @@ use craft\helpers\Json;
 
 use craft\commerce\Plugin as Commerce;
 use craft\commerce\elements\Order;
+use craft\commerce\enums\LineItemType;
 use craft\commerce\models\LineItem;
 
 use verbb\shippy\models\Label;
@@ -222,12 +223,37 @@ class Shipments extends Component
             $quantity -= $shipment->lineItems[$lineItem->id] ?? 0;
         }
 
-        return max(0, $quantity);
+        $quantity = max(0, $quantity);
+
+        // Donations, digital products and anything else Commerce doesn't ship never need a shipment
+        return $quantity && $this->_isShippable($lineItem) ? $quantity : 0;
     }
 
 
     // Private Methods
     // =========================================================================
+
+    private function _isShippable(LineItem $lineItem): bool
+    {
+        // For a deleted purchasable, Commerce uses the value it stored with the line item
+        if ($lineItem->getIsShippable()) {
+            return true;
+        }
+
+        if ($lineItem->type !== LineItemType::Custom) {
+            return false;
+        }
+
+        // Custom line items aren't shippable in Commerce until someone says so, but Postie quotes and packs the ones with a
+        // weight and dimensions, so they need a shipment too
+        foreach (['weight', 'length', 'height', 'width'] as $property) {
+            if (!($lineItem->getOptions()[$property] ?? $lineItem->$property)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     private function _lodgeShipment(Shipment $shipment, Order $order, Rate $rate): bool
     {
@@ -404,6 +430,11 @@ class Shipments extends Component
                 $shipment->addError('lineItems', 'A selected line item does not belong to this order.');
 
                 return null;
+            }
+
+            // Leave these out rather than refusing the shipment, as custom code may send every line item on the order
+            if (!$this->_isShippable($lineItem)) {
+                continue;
             }
 
             if ($quantity > $this->getShippableQty($lineItem)) {
