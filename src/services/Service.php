@@ -415,6 +415,9 @@ class Service extends Component
             $lineItems[] = PostieHelper::getLineItemFingerprintData($lineItem);
         }
 
+        // Leave out totals that come from adjustments, such as the discount total. Commerce clears adjustments before
+        // running its Shipping adjuster, so those totals differ within one recalculation and the cached quote would
+        // never match from inside the adjuster.
         $data = [
             'version' => self::RATE_CACHE_VERSION,
             'order' => [
@@ -427,7 +430,6 @@ class Service extends Component
                 'totalQty' => $order->getTotalQty(),
                 'totalWeight' => $order->getTotalWeight(),
                 'itemSubtotal' => $order->getItemSubtotal(),
-                'totalDiscount' => $order->getTotalDiscount(),
                 'fields' => $order->getSerializedFieldValues(),
                 'lineItems' => $lineItems,
             ],

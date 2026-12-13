@@ -42,6 +42,7 @@ class PostieHelper
 
     public static function getLineItemFingerprintData(LineItem $lineItem): array
     {
+        // Don't include the line item total. It comes from adjustments, which change during a recalculation.
         return [
             'id' => $lineItem->id,
             'uid' => $lineItem->uid,
@@ -54,7 +55,6 @@ class PostieHelper
             'promotionalPrice' => $lineItem->getPromotionalPrice(),
             'salePrice' => $lineItem->getSalePrice(),
             'subtotal' => $lineItem->getSubtotal(),
-            'total' => $lineItem->getTotal(),
             'weight' => $lineItem->weight,
             'length' => $lineItem->length,
             'width' => $lineItem->width,
@@ -114,6 +114,7 @@ class PostieHelper
 
                     if ($discount->hasFreeShippingForMatchingItems && $matchedLineItem) {
                         $hasFreeShippingFromDiscount = true;
+
                         break;
                     }
 

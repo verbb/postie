@@ -39,6 +39,7 @@
 
 ### Fixed
 - Fixed providers offering no shipping methods when Restrict Shipping Methods was turned off.
+- Fixed orders with a discount or added tax losing their shipping cost when recalculated away from the shipping route, which could complete the order without shipping after a payment error.
 - Fixed PostNL’s rate testing addresses being in Norway instead of the Netherlands.
 - Fixed shipments with several packages only keeping the last label and tracking number. Each label is now saved as its own shipment, including any created before a carrier returned an error.
 - Fixed an error showing after a shipment was created, and the order’s Shipments tab not reloading to show it.
