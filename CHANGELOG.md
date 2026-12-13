@@ -70,6 +70,7 @@
 - Fixed shipments for some of an order’s line items using the whole order’s box size with Single Box packing.
 - Fixed carrier errors for rates, labels and pickup points not being written to the Postie log.
 - Fixed an error when a `beforePackOrder` event handler replaces the packer with a class that extends `DVDoug\BoxPacker\Packer`.
+- Fixed `beforeFetchRates` and `afterFetchRates` event handlers being called again for earlier rate requests, with the wrong order.
 
 ## 5.2.0 - 2026-12-11
 

@@ -51,6 +51,7 @@ class Service extends Component
     // =========================================================================
 
     private ?WeakMap $_availableShippingMethods = null;
+    private ?WeakMap $_rateEventOrders = null;
 
 
     // Public Methods
@@ -181,13 +182,24 @@ class Service extends Component
 
             $carrier = $provider->getCarrier();
 
+            // Providers keep their carrier for the whole request, so only attach the event handlers once per carrier.
+            // Otherwise, every fetch adds another pair, and earlier pairs would run again with their own order.
+            // The handlers look up the order currently being rated instead.
+            $this->_rateEventOrders ??= new WeakMap();
+            $hasHandlers = isset($this->_rateEventOrders[$carrier]);
+            $this->_rateEventOrders[$carrier] = $order;
+
+            if ($hasHandlers) {
+                continue;
+            }
+
             // Attach event handlers for Craft
-            $carrier->on($carrier::EVENT_BEFORE_FETCH_RATES, function(RateEvent $event) use ($provider, $order) {
-                $provider->beforeFetchRates($event, $order);
+            $carrier->on($carrier::EVENT_BEFORE_FETCH_RATES, function(RateEvent $event) use ($provider, $carrier) {
+                $provider->beforeFetchRates($event, $this->_rateEventOrders[$carrier]);
             });
 
-            $carrier->on($carrier::EVENT_AFTER_FETCH_RATES, function(RateEvent $event) use ($provider, $order) {
-                $provider->afterFetchRates($event, $order);
+            $carrier->on($carrier::EVENT_AFTER_FETCH_RATES, function(RateEvent $event) use ($provider, $carrier) {
+                $provider->afterFetchRates($event, $this->_rateEventOrders[$carrier]);
             });
         }
 
