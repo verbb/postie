@@ -58,6 +58,7 @@
 - Fixed sites that saved Postie’s settings before updating keeping an old list of route checks, which stopped rates being fetched when recalculating an order in the control panel.
 - Fixed recalculating an order in the control panel dropping its Postie shipping method when Craft’s action URLs include `index.php?p=`, as they do with the default `pathParam` setting.
 - Fixed an error when saving a provider with a handle used by another provider, or by one that was deleted.
+- Fixed FedEx Freight providers not saving unless both Street Address 2 fields were filled in.
 - Fixed reordering a provider’s box sizes not being saved.
 - Fixed provider test rates failing for Canada Post with no additional options, Interparcel with All selected, or an unsaved handle change.
 - Fixed PostNL’s rate testing addresses being in Norway instead of the Netherlands.

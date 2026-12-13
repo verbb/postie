@@ -171,7 +171,8 @@ class FedExFreight extends FedEx
     {
         $rules = parent::defineRules();
 
-        $rules[] = [['freightAccountNumber', 'freightBillingStreetAddress', 'freightBillingStreetAddress2', 'freightBillingCity', 'freightBillingZipcode', 'freightBillingStateCode', 'freightBillingCountryCode', 'freightShipperStreetAddress', 'freightShipperStreetAddress2', 'freightShipperCity', 'freightShipperZipcode', 'freightShipperStateCode', 'freightShipperCountryCode'], 'required', 'when' => function($model) {
+        // The second address lines are optional, as they are for any other address
+        $rules[] = [['freightAccountNumber', 'freightBillingStreetAddress', 'freightBillingCity', 'freightBillingZipcode', 'freightBillingStateCode', 'freightBillingCountryCode', 'freightShipperStreetAddress', 'freightShipperCity', 'freightShipperZipcode', 'freightShipperStateCode', 'freightShipperCountryCode'], 'required', 'when' => function($model) {
             return $model->enabled;
         }];
 
@@ -187,10 +188,10 @@ class FedExFreight extends FedEx
         $config['freightClass'] = $this->freightClass ?: null;
         $config['subPackagingType'] = $this->subPackagingType ?: null;
 
-        // Format address information
+        // Format address information. Shippy needs a string for the optional second line, even when it's blank.
         $config['billing'] = new Address([
             'street1' => $this->getFreightBillingStreetAddress(),
-            'street2' => $this->getFreightBillingStreetAddress2(),
+            'street2' => (string)$this->getFreightBillingStreetAddress2(),
             'city' => $this->getFreightBillingCity(),
             'stateProvince' => $this->getFreightBillingStateCode(),
             'postalCode' => $this->getFreightBillingZipcode(),
@@ -199,7 +200,7 @@ class FedExFreight extends FedEx
 
         $config['shipper'] = new Address([
             'street1' => $this->getFreightShipperStreetAddress(),
-            'street2' => $this->getFreightShipperStreetAddress2(),
+            'street2' => (string)$this->getFreightShipperStreetAddress2(),
             'city' => $this->getFreightShipperCity(),
             'stateProvince' => $this->getFreightShipperStateCode(),
             'postalCode' => $this->getFreightShipperZipcode(),
