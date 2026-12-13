@@ -60,6 +60,7 @@
 - Fixed an error when saving a provider with a handle used by another provider, or by one that was deleted.
 - Fixed FedEx Freight providers not saving unless both Street Address 2 fields were filled in.
 - Fixed reordering a provider’s box sizes not being saved.
+- Fixed Interparcel’s All carriers, service levels and pickup types showing nothing selected when the provider was reopened.
 - Fixed provider test rates failing for Canada Post with no additional options, Interparcel with All selected, or an unsaved handle change.
 - Fixed PostNL’s rate testing addresses being in Norway instead of the Netherlands.
 - Fixed creating a shipment throwing an error when the Shipped or Partially Shipped order status setting is blank.

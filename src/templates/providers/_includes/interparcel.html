@@ -1,6 +1,8 @@
 {% import '_includes/forms' as forms %}
 {% import 'verbb-base/_macros' as macros %}
 
+{# "All" saves as `['*']`, and nothing selected also sends no filter, so both show as All. #}
+
 {{ forms.autosuggestField({
     label: 'API Key' | t('postie'),
     instructions: 'Enter your {name} API Key here.' | t('postie', { name: provider.displayName() }),
@@ -19,7 +21,7 @@
     id: 'carriers',
     name: 'carriers',
     showAllOption: true,
-    values: provider.carriers ?? '*',
+    values: (not provider.carriers or '*' in provider.carriers) ? '*' : provider.carriers,
     required: true,
     options: [
         { label: 'TNT Express' | t('postie'), value: 'TNT' },
@@ -47,7 +49,7 @@
     id: 'serviceLevels',
     name: 'serviceLevels',
     showAllOption: true,
-    values: provider.serviceLevels ?? '*',
+    values: (not provider.serviceLevels or '*' in provider.serviceLevels) ? '*' : provider.serviceLevels,
     required: true,
     options: [
         { label: 'Express' | t('postie'), value: 'express' },
@@ -66,7 +68,7 @@
     id: 'pickupTypes',
     name: 'pickupTypes',
     showAllOption: true,
-    values: provider.pickupTypes ?? '*',
+    values: (not provider.pickupTypes or '*' in provider.pickupTypes) ? '*' : provider.pickupTypes,
     required: true,
     options: [
         { label: 'Collection' | t('postie'), value: 'collection' },
