@@ -154,6 +154,19 @@ class ProvidersController extends Controller
         }
 
         $providerData = $this->_getProviderFromPost();
+
+        // The Services tab only posts each service's name and enabled state, so keep anything else saved against a
+        // service, such as the shipping category conditions from its shipping method page.
+        if ($savedProvider && $type === get_class($savedProvider)) {
+            foreach ($providerData['services'] as $serviceHandle => $service) {
+                $savedService = $savedProvider->services[$serviceHandle] ?? null;
+
+                if (is_array($service) && is_array($savedService)) {
+                    $providerData['services'][$serviceHandle] = array_merge($savedService, $service);
+                }
+            }
+        }
+
         $providerData['sortOrder'] = $savedProvider->sortOrder ?? null;
         $providerData['uid'] = $savedProvider->uid ?? null;
 
