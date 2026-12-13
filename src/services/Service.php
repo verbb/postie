@@ -327,7 +327,9 @@ class Service extends Component
         $quoteFingerprint = $this->_getQuoteFingerprint($fingerprintData, $providers);
         $memoized = $this->_availableShippingMethods?->offsetExists($order) ? $this->_availableShippingMethods[$order] : null;
 
-        if (($memoized['fingerprint'] ?? null) === $fingerprint && ($memoized['expiresAt'] ?? 0) > time() && !empty($memoized['rates']) && is_array($memoized['rates'])) {
+        // Empty rates are a valid hit too. The carriers have already been asked about this order and returned no rates (or an
+        // error), so don't ask them again for every lookup.
+        if (($memoized['fingerprint'] ?? null) === $fingerprint && ($memoized['expiresAt'] ?? 0) > time() && is_array($memoized['rates'] ?? null)) {
             return $this->_createShippingMethodsFromData($memoized['rates']);
         }
 
@@ -335,12 +337,12 @@ class Service extends Component
             unset($this->_availableShippingMethods[$order]);
         }
 
+        $canFetchRates = !$settings->getEnableRouteCheck() || $settings->hasMatchedRoute();
         $cacheKey = $order->uid ? self::RATE_CACHE_PREFIX . $order->uid : null;
 
         if ($settings->getEnableCaching() && $cacheKey) {
             // Carriers can't be contacted from other routes, so a quote is kept there unless something it was priced on
             // has changed. Order notes added on the payment page shouldn't drop the customer's shipping method.
-            $canFetchRates = !$settings->getEnableRouteCheck() || $settings->hasMatchedRoute();
             $cachedEntry = $this->_getCachedRateEntry($cacheKey, $fingerprint, $canFetchRates ? null : $quoteFingerprint);
 
             if ($cachedEntry !== null) {
@@ -354,7 +356,8 @@ class Service extends Component
             $shippingMethods = $this->getShippingMethodsForOrder($order);
             $rateData = $this->_createRateData($shippingMethods);
 
-            if ($rateData) {
+            // Memoize empty results too, unless the route check stopped the carriers from being asked
+            if ($rateData || $canFetchRates) {
                 $this->_memoizeRates($order, $fingerprint, $rateData, time() + $settings->getRateCacheDuration());
             }
 
@@ -394,7 +397,9 @@ class Service extends Component
                 }
             }
 
-            if ($rateData) {
+            // Only rates are cached, so a failed or empty fetch is tried again on the next request. Memoize empty results for
+            // this one, unless the route check stopped the carriers from being asked.
+            if ($rateData || $canFetchRates) {
                 $this->_memoizeRates($order, $fingerprint, $rateData, $expiresAt);
             }
 
