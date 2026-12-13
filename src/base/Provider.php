@@ -1136,8 +1136,11 @@ abstract class Provider extends SavableComponent implements ProviderInterface
         $packedBoxes = $packer->pack();
 
         // Any unpacked items need to be re-packed with their own individual boxes. This is to ensure that no
-        // large items get left behind in shipping calculations.
-        if ($unpackedItems = $packer->getUnpackedItems()) {
+        // large items get left behind in shipping calculations. Only `InfalliblePacker` keeps unpacked items, and
+        // `beforePackOrder` handlers can swap in any other `Packer`.
+        $unpackedItems = method_exists($packer, 'getUnpackedItems') ? $packer->getUnpackedItems() : null;
+
+        if ($unpackedItems) {
             foreach ($unpackedItems as $i => $unpackedItem) {
                 // Create a single box, and create a packed item manually
                 $box = new Box([

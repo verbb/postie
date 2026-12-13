@@ -198,6 +198,8 @@ The event that is triggered before the order contents are packed in boxes.
 
 You can replace `$event->packer` with your own class that extends `DVDoug\BoxPacker\Packer`, or replace `$event->order`.
 
+Postie packs with `DVDoug\BoxPacker\InfalliblePacker`, which hands back any item that doesn't fit a box so Postie can pack it on its own. Extend that class if you want to keep this, because `Packer` throws an exception for those items.
+
 ```php
 use verbb\postie\events\PackOrderEvent;
 use verbb\postie\providers\USPS;
