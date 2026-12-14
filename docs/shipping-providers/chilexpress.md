@@ -41,6 +41,8 @@ To create labels and track shipments, you'll be required to supply a few more de
 ## Test Environment
 With **Use Production API** off, Postie uses Chilexpress's test system. Chilexpress publishes a test customer card number and RUT in its API reference, which you can use before you have your own. Turn **Use Production API** on to create real transport orders, which Chilexpress bills to your customer card.
 
+The developer portal's keys are only for the test system. Before you go live, email <a href="mailto:soporteintegraciones@chilexpress.cl">soporteintegraciones@chilexpress.cl</a> to ask for your production credentials (“credenciales productivas”), and replace the keys in Postie with those. You'll need a TCC, and Chilexpress can open one for you as part of the same request.
+
 ## Addresses
 Chilexpress prices and delivers between communes. Postie finds the commune from an address's city, so customers need to enter their commune there, such as `Providencia` or `Ñuñoa`. Letter case and accents don't matter. Ask for the region too, because without one every region is searched for the commune, which makes rates slower to load.
 
