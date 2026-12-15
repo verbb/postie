@@ -171,3 +171,23 @@ You can also expand the `services` setting to include additional information.
 ```
 
 Note that the array index `4` in this case refers to your Shipping Category ID, not just the array index.
+
+Shipping category conditions are saved against each category's ID. That includes the conditions you set in the control panel, by clicking a service on a provider's **Services** tab, which are saved to project config with the provider. Commerce shipping categories aren't part of project config, so the same category can have a different ID in each environment, such as your local site and production. When the IDs differ, applying project config attaches each condition to whichever category has that ID in the other environment, or to none.
+
+If your category IDs differ between environments, set the conditions in `config/postie.php` with each environment's own IDs, such as by reading them from environment variables. The `services` setting there replaces the services saved in the control panel, so include every service you want to offer.
+
+```php
+'services' => [
+    'AUS_PARCEL_EXPRESS' => [
+        'enabled' => true,
+        'name' => 'Express Post (1-2 Days)',
+        'shippingCategories' => [
+            (int)App::env('FRAGILE_CATEGORY_ID') => [
+                'condition' => 'disallow',
+            ],
+        ],
+    ],
+],
+```
+
+Define the variable in every environment. Without the `(int)`, a missing variable gives the condition an empty key, and fetching rates for that service fails with an error. With it, a missing variable becomes `0`, which matches no category, so the service is offered without the condition.
