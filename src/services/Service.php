@@ -167,6 +167,8 @@ class Service extends Component
             return [];
         }
 
+        $providerShipments = [];
+
         foreach ($providers as $provider) {
             // A provider whose class can't be found (such as a removed custom provider) has no carrier to fetch rates
             // with, so skip it rather than let it break rate fetching for every other provider
@@ -178,8 +180,12 @@ class Service extends Component
                 continue;
             }
 
-            // Prepare the shipment based on the provider
-            $provider->prepareForShippy($shipment, $order);
+            // Each provider packs the order with its own packing method, box sizes and weight limit, as it does for
+            // labels, so it gets its own copy of the shipment. In one shared shipment, every carrier would be quoted on
+            // the packages of whichever provider packed first.
+            $providerShipment = clone $shipment;
+            $provider->prepareForShippy($providerShipment, $order);
+            $providerShipments[] = $providerShipment;
 
             $carrier = $provider->getCarrier();
 
@@ -204,11 +210,20 @@ class Service extends Component
             });
         }
 
-        // Actually fetch the rates
-        $rateResponse = $shipment->getRates();
+        // Actually fetch the rates, one shipment per provider
+        $rates = [];
+
+        foreach ($providerShipments as $providerShipment) {
+            $rates[] = $providerShipment->getRates()->getRates();
+        }
+
+        // Shippy sorts each shipment's rates by cost, so sort all providers' rates together, as one shipment did. The
+        // sort is stable, so equal rates keep the providers' order.
+        $rates = $rates ? array_merge(...$rates) : [];
+        usort($rates, fn($a, $b) => $a->getRate() <=> $b->getRate());
 
         // Convert all rates into shipping methods
-        foreach ($rateResponse->getRates() as $rate) {
+        foreach ($rates as $rate) {
             // We've stored the provider against the rate's carrier, so we can make use of Shippy's rate consolidation
             $provider = $rate->getCarrier()->getSetting('provider');
 

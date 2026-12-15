@@ -85,6 +85,7 @@
 - Fixed `beforeFetchRates` and `afterFetchRates` event handlers being called again for earlier rate requests, with the wrong order.
 - Fixed an error when using `craft.postie.getRateByOrder()` with a cart that hasn’t been saved yet.
 - Fixed the Postie nav item and the Providers subnav showing a 403 error for non-admins with the “Access Postie” permission.
+- Fixed rates using the first provider’s packing settings for every provider, when more than one provider is enabled. Each provider now packs the order with its own Packing Method, Box Sizes and weight limit, and the `beforePackOrder` and `afterPackOrder` events are triggered once for each provider.
 
 ## 5.2.0 - 2026-12-11
 

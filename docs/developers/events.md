@@ -196,6 +196,8 @@ Event::on(USPS::class, USPS::EVENT_AFTER_FETCH_LABELS, function(FetchLabelsEvent
 ### The `beforePackOrder` Event
 The event that is triggered before the order contents are packed in boxes.
 
+Each provider packs the order with its own packing settings, so when fetching rates the event is triggered once for each enabled provider. Register it on a provider's class, as below, to change only that provider's packing.
+
 You can replace `$event->packer` with your own class that extends `DVDoug\BoxPacker\Packer`, or replace `$event->order`.
 
 Postie packs with `DVDoug\BoxPacker\InfalliblePacker`, which hands back any item that doesn't fit a box so Postie can pack it on its own. Extend that class if you want to keep this, because `Packer` throws an exception for those items.
@@ -214,7 +216,7 @@ Event::on(USPS::class, USPS::EVENT_BEFORE_PACK_ORDER, function(PackOrderEvent $e
 ```
 
 ### The `afterPackOrder` Event
-The event that is triggered after the order contents are packed in boxes.
+The event that is triggered after the order contents are packed in boxes. Like `beforePackOrder`, it's triggered once for each enabled provider when fetching rates.
 
 Changes you make to `$event->packedBoxes` are used as the packed boxes for the order.
 

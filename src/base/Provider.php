@@ -590,8 +590,8 @@ abstract class Provider extends SavableComponent implements ProviderInterface
         // Add the carrier we want to fetch rates for
         $shipment->addCarrier($this->getCarrier());
 
-        // Only create packages once, as this can be called for multiple providers, we don't want to duplicate
-        // the packages for each provider for an order. Once added, packages are set.
+        // Only create packages once, so preparing a shipment that already has packages doesn't add them again. Postie
+        // gives each provider its own shipment, for rates and labels, so each packs the order with its own settings.
         if (!$shipment->getPackages()) {
             // Allow providers to pack the order, if they have specific boxes or just using the line items
             $packedBoxes = $this->packOrder($order, $lineItems);
