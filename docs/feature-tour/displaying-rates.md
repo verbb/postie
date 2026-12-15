@@ -30,3 +30,10 @@ By default, Postie will only fetch rates when on the following routes:
 - `/shop/checkout/shipping`
 
 For this reason, if you have a different URL for your shipping page in your checkout, you'll want to adjust the [configuration](docs:get-started/configuration) settings to include your shipping page. Otherwise, rates won't appear!
+
+## Items with Free Shipping
+Postie leaves items that ship free out of the rates it fetches. That covers variants with **Free Shipping** turned on, and items matched by a discount with **Remove shipping costs for matching items only** turned on. In a cart with some paid items, providers quote only the paid ones.
+
+When every item in the cart ships free, there's nothing for providers to quote, so Postie offers no shipping methods. If your checkout asks customers to choose a shipping method, or your store has **Require Shipping Method Selection At Checkout** turned on, these carts need a free Commerce shipping method. Commerce offers that method to every cart its shipping rules match, including carts Postie quotes, so set its rules to match only the carts you want it for. Orders from these carts have no Postie rate, so you can't create a Postie shipment or label for them from the order's **Shipments** tab.
+
+A discount with **Remove all shipping costs from the order** turned on works differently. Postie still fetches rates for the order's items and offers its services at their usual prices, then Commerce removes the shipping cost from the order. A shipping step that shows each method's price, like the example on this page, still shows the carrier's price, but customers aren't charged it.
