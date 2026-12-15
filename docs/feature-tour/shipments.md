@@ -12,6 +12,8 @@ Be aware that most providers, if not all, charge your account each time a shipme
 ## Shipment Summary
 The ability to add a shipment will be available in the "Shipments" tab of any Commerce order. If the chosen shipping method is a Postie-provided one, you'll be able to create a shipment with the provider the user has chosen, and for their selected service.
 
+If you change the shipping method of a completed order that has no shipments yet, its next shipment uses the new method, as long as Postie can quote the new method when the order is saved. Postie fetches the rate when you change the method in the control panel, including with **Recalculate order**. A change made from your own code, such as a console command, gets a rate only when the [route check](docs:get-started/configuration) lets that request fetch rates, or when the rates Postie cached for the order are still current (an hour by default, set by `rateCacheDuration`). If Postie can't quote the new method, or you change it to a shipping method from outside Postie, such as local pickup, the order can't be shipped through Postie. An order that already has a shipment keeps the service its shipments were made with, whatever its shipping method is changed to.
+
 Orders can have multiple shipments, and can also partially ship order contents if multiple shipments are required for certain items.
 
 Once created, a list of shipments will be shown against the order with the tracking number, tracking URL and the ability to download labels to be printed.
@@ -63,6 +65,6 @@ A Commerce email template, such as one sent when an order moves to **Shipped**, 
 {% endfor %}
 ```
 
-`craft.postie.getRateByOrder(order)` takes a Commerce order and returns the rate Postie saved when the customer completed the order with a Postie shipping method. The rate's `provider` is the shipping provider, which outputs its name, `providerHandle` is that provider's handle, `service` is the service code the customer chose and `rate` is the shipping cost Postie quoted. It returns `null` for an order that hasn't been completed or that used a shipping method from outside Postie, which is why the example checks it first.
+`craft.postie.getRateByOrder(order)` takes a Commerce order and returns the rate Postie saved when the customer completed the order with a Postie shipping method, or when the order's shipping method was changed afterwards. The rate's `provider` is the shipping provider, which outputs its name, `providerHandle` is that provider's handle, `service` is the code of the order's service and `rate` is the shipping cost Postie quoted. It returns `null` for an order that hasn't been completed, one that uses a shipping method from outside Postie, and one whose shipping method was changed to a service Postie couldn't quote when the order was saved, which is why the example checks it first.
 
 `order.shipments` returns the shipments created for the order, each with its `trackingNumber` and a `trackingUrl` for the provider's tracking page when the provider supports one. Shipments only exist once they've been created on the order's **Shipments** tab, so an email sent earlier in the order's life shows the provider line on its own. The `filter` leaves out labels that were created before a carrier refused the rest of a shipment.

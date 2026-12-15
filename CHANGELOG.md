@@ -86,6 +86,7 @@
 - Fixed an error when using `craft.postie.getRateByOrder()` with a cart that hasn’t been saved yet.
 - Fixed the Postie nav item and the Providers subnav showing a 403 error for non-admins with the “Access Postie” permission.
 - Fixed rates using the first provider’s packing settings for every provider, when more than one provider is enabled. Each provider now packs the order with its own Packing Method, Box Sizes and weight limit, and the `beforePackOrder` and `afterPackOrder` events are triggered once for each provider.
+- Fixed shipments using the original service after a completed order’s shipping method was changed, orders changed to a Postie shipping method after they were completed not getting shipments, and shipments still being offered after a change to a shipping method from outside Postie.
 
 ## 5.2.0 - 2026-12-11
 

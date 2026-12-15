@@ -17,8 +17,10 @@ use craft\helpers\Json;
 use yii\base\Event;
 
 use Throwable;
+use WeakMap;
 
 use craft\commerce\Plugin as Commerce;
+use craft\commerce\db\Table as CommerceTable;
 use craft\commerce\elements\Order;
 
 class Rates extends Component
@@ -30,6 +32,12 @@ class Rates extends Component
     public const EVENT_AFTER_SAVE_RATE = 'afterSaveRate';
     public const EVENT_BEFORE_DELETE_RATE = 'beforeDeleteRate';
     public const EVENT_AFTER_DELETE_RATE = 'afterDeleteRate';
+
+
+    // Properties
+    // =========================================================================
+
+    private ?WeakMap $_savedShippingMethodHandles = null;
 
 
     // Public Methods
@@ -71,14 +79,7 @@ class Rates extends Component
             $rate->rate = (float)($shippingMethodData['rate'] ?? 0);
             $rate->service = $serviceCode;
             $rate->response = is_array($shippingMethodData['rateOptions'] ?? null) ? $shippingMethodData['rateOptions'] : [];
-
-            // Carriers with services just for pickup points deliver other services to the customer's address, so a
-            // point chosen before switching to one of those mustn't be sent with its labels
-            $provider = Postie::$plugin->getProviders()->getProviderByHandle($providerHandle);
-
-            if ($rate->pickupPoint && $provider && $provider::supportsPickupPoints() && $provider::getCarrierClass()::getPickupPointServiceCodes() && !$provider->isPickupPointService($serviceCode)) {
-                $rate->pickupPoint = null;
-            }
+            $this->_clearPickupPointForService($rate);
 
             if (!$this->saveRate($rate)) {
                 Postie::error('Unable to save rate for order {id}: “{errors}”.', [
@@ -101,10 +102,45 @@ class Rates extends Component
         }
     }
 
+    /**
+     * Notes the shipping method a completed order had before this save, so `handleOrderSave()` can tell whether an admin
+     * changed it. An order being completed now isn't complete in the database yet, and gets its rate from
+     * `handleCompletedOrder()` instead.
+     */
+    public function handleBeforeOrderSave(ModelEvent $event): void
+    {
+        /** @var Order $order */
+        $order = $event->sender;
+
+        if (!$order->isCompleted || !$order->id) {
+            return;
+        }
+
+        $savedOrder = (new Query())
+            ->select(['isCompleted', 'shippingMethodHandle'])
+            ->from(CommerceTable::ORDERS)
+            ->where(['id' => $order->id])
+            ->one();
+
+        if ($savedOrder && $savedOrder['isCompleted']) {
+            $this->_savedShippingMethodHandles ??= new WeakMap();
+            $this->_savedShippingMethodHandles[$order] = (string)$savedOrder['shippingMethodHandle'];
+        }
+    }
+
     public function handleOrderSave(ModelEvent $event): void
     {
         /** @var Order $order */
         $order = $event->sender;
+
+        if (isset($this->_savedShippingMethodHandles[$order])) {
+            $savedHandle = $this->_savedShippingMethodHandles[$order];
+            unset($this->_savedShippingMethodHandles[$order]);
+
+            if ($savedHandle !== (string)$order->shippingMethodHandle) {
+                $this->_updateRateForChangedShippingMethod($order);
+            }
+        }
 
         if (!$order->shippingMethodHandle) {
             return;
@@ -250,6 +286,119 @@ class Rates extends Component
 
     // Private Methods
     // =========================================================================
+
+    /**
+     * Makes a completed order's stored rate follow a shipping method an admin changed, so the Shipments tab and labels
+     * use the new service. When the new method has no Postie rate, such as Commerce's local pickup, the old rate is
+     * removed so no shipment is made with it.
+     */
+    private function _updateRateForChangedShippingMethod(Order $order): void
+    {
+        try {
+            // Shipments already made keep the rate they were made with, which the Shipments tab needs to list them
+            if (Postie::$plugin->getShipments()->getShipmentsByOrderId($order->id)) {
+                return;
+            }
+
+            $rates = array_values(array_filter($this->getRatesByOrderId($order->id), fn(Rate $rate) => (bool)$rate->service));
+            $shippingMethod = $this->_getPostieShippingMethodForOrder($order);
+
+            if (!$shippingMethod) {
+                foreach ($rates as $rate) {
+                    $this->deleteRate($rate);
+                }
+
+                if ($rates) {
+                    Postie::info('Removed the stored rate for order {id}, because Postie couldn’t get a rate for its shipping method `{handle}`.', [
+                        'id' => $order->id,
+                        'handle' => (string)$order->shippingMethodHandle,
+                    ]);
+                }
+
+                return;
+            }
+
+            $shippingMethodData = Postie::$plugin->getService()->createShippingMethodData($shippingMethod);
+
+            // Orders keep one rate, so update the latest in place and remove any others
+            $rate = array_pop($rates) ?? new Rate();
+
+            foreach ($rates as $otherRate) {
+                $this->deleteRate($otherRate);
+            }
+
+            // A pickup point belongs to the provider it was chosen for
+            if ($rate->providerHandle !== $shippingMethodData['providerHandle']) {
+                $rate->pickupPoint = null;
+            }
+
+            $rate->orderId = $order->id;
+            $rate->providerHandle = $shippingMethodData['providerHandle'];
+            $rate->rate = (float)($shippingMethodData['rate'] ?? 0);
+            $rate->service = $shippingMethodData['serviceCode'];
+            $rate->response = is_array($shippingMethodData['rateOptions'] ?? null) ? $shippingMethodData['rateOptions'] : [];
+            $this->_clearPickupPointForService($rate);
+
+            if (!$this->saveRate($rate)) {
+                Postie::error('Unable to save rate for order {id}: “{errors}”.', [
+                    'id' => $order->id,
+                    'errors' => Json::encode($rate->getErrors()),
+                ]);
+            }
+        } catch (Throwable $e) {
+            Postie::error('Unable to update Postie shipping rate for order {id}: “{message}” {file}:{line}', [
+                'id' => $order->id,
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
+        }
+    }
+
+    private function _getPostieShippingMethodForOrder(Order $order): ?ShippingMethod
+    {
+        $handle = (string)$order->shippingMethodHandle;
+
+        if ($handle === '') {
+            return null;
+        }
+
+        // Commerce's own shipping methods never have a Postie rate, so carriers aren't asked about them. Methods added
+        // through Commerce's event can end up in its list of all methods too, but only its own have an ID.
+        $isCommerceMethod = Commerce::getInstance()->getShippingMethods()->getAllShippingMethods($order->storeId)
+            ->contains(fn($shippingMethod) => $shippingMethod->getHandle() === $handle && $shippingMethod->getId());
+
+        if ($isCommerceMethod) {
+            return null;
+        }
+
+        // Postie only offers a completed order its stored rate, unless the order is being recalculated. Look the method up
+        // as the order editor's recalculation does, which reuses the rates it fetched while they're cached for the order,
+        // and otherwise fetches them where the route check allows.
+        $recalculationMode = $order->getRecalculationMode();
+        $order->setRecalculationMode(Order::RECALCULATION_MODE_ALL);
+
+        try {
+            $shippingMethod = Commerce::getInstance()->getShippingMethods()->getMatchingShippingMethods($order)[$handle] ?? null;
+        } finally {
+            $order->setRecalculationMode($recalculationMode);
+        }
+
+        return $shippingMethod instanceof ShippingMethod ? $shippingMethod : null;
+    }
+
+    /**
+     * Carriers with services just for pickup points deliver other services to the customer's address, so a point chosen
+     * before switching to one of those mustn't be sent with its labels.
+     */
+    private function _clearPickupPointForService(Rate $rate): void
+    {
+        $provider = Postie::$plugin->getProviders()->getProviderByHandle((string)$rate->providerHandle);
+
+        if ($rate->pickupPoint && $provider && $provider::supportsPickupPoints() && $provider::getCarrierClass()::getPickupPointServiceCodes() && !$provider->isPickupPointService((string)$rate->service)) {
+            $rate->pickupPoint = null;
+        }
+    }
 
     private function _createRatesQuery(): Query
     {

@@ -234,6 +234,9 @@ class Postie extends Plugin
         Event::on(Order::class, Order::EVENT_AFTER_COMPLETE_ORDER, [$this->getRates(), 'handleCompletedOrder']);
         Event::on(Order::class, Order::EVENT_AFTER_SAVE, [$this->getRates(), 'handleOrderSave']);
 
+        // The stored rate follows a shipping method an admin changes on a completed order, so shipments use it
+        Event::on(Order::class, Order::EVENT_BEFORE_SAVE, [$this->getRates(), 'handleBeforeOrderSave']);
+
         // Orders whose shipping method only delivers to a pickup point need one chosen before checkout
         Event::on(Order::class, Model::EVENT_AFTER_VALIDATE, [$this->getPickupPoints(), 'handleOrderValidate']);
         Event::on(Order::class, Order::EVENT_BEFORE_COMPLETE_ORDER, [$this->getPickupPoints(), 'handleBeforeCompleteOrder']);
