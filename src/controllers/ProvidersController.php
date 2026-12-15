@@ -36,6 +36,18 @@ class ProvidersController extends Controller
 
         $this->requireCpRequest();
 
+        // The plugin's landing page (`postie`) is the providers list, which is admin-only. Users with "Access Postie"
+        // reach it from bookmarks and breadcrumbs, so send them to Store Setup, the page that permission opens.
+        // Page requests only: returning `false` on an action request (`actions/...` or an `action` param on any URL)
+        // makes Craft route the URL path next, without its check for access to the plugin that path belongs to.
+        $user = Craft::$app->getUser();
+
+        if ($action->id === 'index' && !$this->request->getIsActionRequest() && !$user->getIsAdmin() && $user->checkPermission('accessPlugin-postie')) {
+            $this->redirect('postie/store-setup');
+
+            return false;
+        }
+
         // Only established read-only actions remain available in read-only environments.
         $this->requireAdmin(!in_array($action->id, ['index', 'edit', 'test-rates', 'export-price-table'], true));
 

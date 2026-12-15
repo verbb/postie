@@ -84,6 +84,7 @@
 - Fixed an error when a `beforePackOrder` event handler replaces the packer with a class that extends `DVDoug\BoxPacker\Packer`.
 - Fixed `beforeFetchRates` and `afterFetchRates` event handlers being called again for earlier rate requests, with the wrong order.
 - Fixed an error when using `craft.postie.getRateByOrder()` with a cart that hasn’t been saved yet.
+- Fixed the Postie nav item and the Providers subnav showing a 403 error for non-admins with the “Access Postie” permission.
 
 ## 5.2.0 - 2026-12-11
 

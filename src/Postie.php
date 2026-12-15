@@ -115,10 +115,13 @@ class Postie extends Plugin
 
         $nav['label'] = $this->getPluginName();
 
-        $nav['subnav']['providers'] = [
-            'label' => Craft::t('postie', 'Providers'),
-            'url' => 'postie/providers',
-        ];
+        // Providers are admin-only. For anyone else, the main item redirects to Store Setup.
+        if (Craft::$app->getUser()->getIsAdmin()) {
+            $nav['subnav']['providers'] = [
+                'label' => Craft::t('postie', 'Providers'),
+                'url' => 'postie/providers',
+            ];
+        }
 
         $nav['subnav']['store-setup'] = [
             'label' => Craft::t('postie', 'Store Setup'),
