@@ -9,7 +9,7 @@ Chilexpress supports the following APIs:
 - [Pickup points](docs:feature-tour/pickup-points)
 
 :::tip
-Chilexpress is checked against its published API specifications, but hasn't been tested with a Chilexpress account yet. Try it with **Use Production API** off before you go live.
+Chilexpress has been tested on Chilexpress's test system, but not yet with live credentials. Try it with **Use Production API** off before you go live.
 :::
 
 ## Services
@@ -23,7 +23,7 @@ Chilexpress is checked against its published API specifications, but hasn't been
 | `41` | Encomiendas Grandes |
 | `42` | Encomiendas Grandes Extendido |
 
-Chilexpress may return services that aren't listed here, such as its return services. Turn on **Restrict Shipping Methods** and enable the services you use, so customers are only offered those.
+Chilexpress also quotes its return services, which are for sending parcels back to you, so Postie leaves them out. Any other service Chilexpress quotes that isn't listed here is offered with Chilexpress's own name. Turn on **Restrict Shipping Methods** and enable the services you use, so customers are only offered those.
 
 ## API Credentials
 In order to use Chilexpress, you'll need to connect to three of their APIs, which each have their own key.
