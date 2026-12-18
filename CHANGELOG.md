@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 5.3.0 - 2026-12-19
 
 ### Added
 - Added price tables to Royal Mail, PostNL and Colissimo, for quoting rates from your own prices, such as contract prices, instead of the carrier’s list prices. Price tables can be imported and exported as CSV. See [Price Tables](https://verbb.io/craft-plugins/postie/docs/v5/feature-tour/price-tables).
