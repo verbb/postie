@@ -152,6 +152,25 @@ Read API keys, passwords and other credentials from environment variables with `
 - `restrictServices` - Whether to offer only the services listed in `services`. When `false`, every service the provider returns is offered.
 - `services` - A list of all enabled services, keyed by their service handle, and value of what you'd like to call it. Consult each providers `getServiceList()` function for options.
 - `priceTable` - Your own prices, for providers with a [price table](docs:feature-tour/price-tables).
+- `testingOriginAddress` - The origin address to start with when [testing rates](docs:feature-tour/providers#testing-rates).
+- `testingDestinationAddress` - The destination address to start with when [testing rates](docs:feature-tour/providers#testing-rates).
+
+#### Testing Addresses
+The addresses on a provider's **Rates Testing** tab can use the following keys. Setting either address here replaces the one saved in the control panel. Include every part of the address, as anything you leave out will be blank on the tab.
+
+```php
+'providers' => [
+    'usps' => [
+        'testingOriginAddress' => [
+            'addressLine1' => '350 5th Ave',
+            'locality' => 'New York',
+            'administrativeArea' => 'NY',
+            'postalCode' => '10118',
+            'countryCode' => 'US',
+        ],
+    ],
+],
+```
 
 #### Services
 You can also expand the `services` setting to include additional information.

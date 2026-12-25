@@ -464,6 +464,7 @@ return [
   'Same Day' => 'Same Day',
   'Satchel' => 'Satchel',
   'Save' => 'Save',
+  'Save the provider to keep your changes to the origin and destination. Leave an address blank to use the provider’s default address.' => 'Save the provider to keep your changes to the origin and destination. Leave an address blank to use the provider’s default address.',
   'Save this provider before testing for rates.' => 'Save this provider before testing for rates.',
   'Scotland' => 'Scotland',
   'Select an option' => 'Select an option',

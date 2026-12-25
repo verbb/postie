@@ -169,6 +169,8 @@ abstract class Provider extends SavableComponent implements ProviderInterface
     public string $packingMethod = self::PACKING_SINGLE_BOX;
     public array $boxSizes = [];
     public array $priceTable = [];
+    public array $testingOriginAddress = [];
+    public array $testingDestinationAddress = [];
     public ?string $apiType = null;
 
     private bool|string $_enabled = true;
@@ -195,6 +197,8 @@ abstract class Provider extends SavableComponent implements ProviderInterface
     {
         $attributes = parent::settingsAttributes();
         $attributes[] = 'apiType';
+        $attributes[] = 'testingOriginAddress';
+        $attributes[] = 'testingDestinationAddress';
 
         // The price table is saved with the provider's own settings, so it needs no column of its own
         if (static::supportsPriceTable()) {
@@ -1230,6 +1234,18 @@ abstract class Provider extends SavableComponent implements ProviderInterface
         return TestingHelper::getTestAddress('US', ['locality' => 'Mountain View']);
     }
 
+    /**
+     * Returns the addresses to test rates with, keyed as `getTestRates()` expects them. Providers override the methods
+     * above for their built-in addresses, which are used until an address is saved for this provider.
+     */
+    public function getTestingAddresses(): array
+    {
+        return [
+            'from' => $this->_createSavedTestingAddress($this->testingOriginAddress) ?? $this->getTestingOriginAddress(),
+            'to' => $this->_createSavedTestingAddress($this->testingDestinationAddress) ?? $this->getTestingDestinationAddress(),
+        ];
+    }
+
     public function getTestingPackage(): array
     {
         return TestingHelper::getTestPackedBoxes(static::getDimensionUnit(), static::getWeightUnit())[0];
@@ -1238,6 +1254,13 @@ abstract class Provider extends SavableComponent implements ProviderInterface
 
     // Private Methods
     // =========================================================================
+
+    private function _createSavedTestingAddress(array $address): ?Address
+    {
+        $values = TestingHelper::getAddressValues($address);
+
+        return implode('', $values) !== '' ? new Address($values) : null;
+    }
 
     private function _getDefaultBoxes(): array
     {

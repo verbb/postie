@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Added the ability to save your own origin and destination addresses on a provider’s Rates Testing tab, or set them with `testingOriginAddress` and `testingDestinationAddress` in `config/postie.php`. ([#159](https://github.com/verbb/postie/issues/159))
+
 ## 5.3.0 - 2026-12-19
 
 ### Added

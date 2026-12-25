@@ -16,6 +16,12 @@ use DVDoug\BoxPacker\Packer;
 
 class TestingHelper
 {
+    // Constants
+    // =========================================================================
+
+    public const ADDRESS_ATTRIBUTES = ['addressLine1', 'locality', 'postalCode', 'administrativeArea', 'countryCode'];
+
+
     // Properties
     // =========================================================================
 
@@ -180,6 +186,21 @@ class TestingHelper
 
         // Create a new address element, even if empty
         return new Address($address);
+    }
+
+    /**
+     * Returns the values of an address that the Rates Testing form edits, so addresses can be saved and compared.
+     */
+    public static function getAddressValues(Address|array $address): array
+    {
+        $values = [];
+
+        foreach (self::ADDRESS_ATTRIBUTES as $attribute) {
+            $value = $address[$attribute] ?? '';
+            $values[$attribute] = is_scalar($value) ? trim((string)$value) : '';
+        }
+
+        return $values;
     }
 
     public static function getTestPackedBoxes(string $dimensionUnit, string $weightUnit, int $qty1 = 1, int $qty2 = 1): array

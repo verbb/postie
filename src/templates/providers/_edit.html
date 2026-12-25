@@ -267,6 +267,20 @@
     {% if isNewProvider %}
         <p class="warning with-icon">{{ 'Save this provider before testing for rates.' | t('postie') }}</p>
     {% else %}
+        {% set testingAddresses = provider.getTestingAddresses() %}
+
+        {% if not isReadOnly %}
+            <p>{{ 'Save the provider to keep your changes to the origin and destination. Leave an address blank to use the provider’s default address.' | t('postie') }}</p>
+        {% endif %}
+
+        {% for setting in ['testingOriginAddress', 'testingDestinationAddress'] %}
+            {% set warning = macros.configWarning("providers.#{provider.handle}.#{setting}", 'postie') %}
+
+            {% if warning %}
+                <p class="warning with-icon">{{ warning | md(inlineOnly: true) }}</p>
+            {% endif %}
+        {% endfor %}
+
         {% namespace 'rateTest' %}
             <div class="postie-rates-tester">
                 <div class="postie-address-cards">
@@ -274,12 +288,12 @@
                         <fieldset class="postie-address-card">
                             {% if loop.first %}
                                 {% set modelName = 'from' %}
-                                {% set model = provider.getTestingOriginAddress() %}
+                                {% set model = testingAddresses.from %}
 
                                 <legend>{{ 'Origin' | t('postie') }}</legend>
                             {% else %}
                                 {% set modelName = 'to' %}
-                                {% set model = provider.getTestingDestinationAddress() %}
+                                {% set model = testingAddresses.to %}
 
                                 <legend>{{ 'Destination' | t('postie') }}</legend>
                             {% endif %}

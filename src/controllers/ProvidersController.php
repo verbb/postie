@@ -3,6 +3,7 @@ namespace verbb\postie\controllers;
 
 use verbb\postie\Postie;
 use verbb\postie\base\ProviderInterface;
+use verbb\postie\helpers\TestingHelper;
 use verbb\postie\models\MissingProvider;
 
 use Craft;
@@ -184,6 +185,11 @@ class ProvidersController extends Controller
         $providerData['uid'] = $savedProvider->uid ?? null;
 
         $provider = $providersService->createProvider($providerData);
+
+        // New providers have no Rates Testing form yet
+        if ($savedProvider) {
+            $this->_populateTestingAddresses($provider, $savedProvider);
+        }
 
         if (!$providersService->saveProvider($provider)) {
             $this->setFailFlash(Craft::t('postie', 'Couldn’t save provider.'));
@@ -426,6 +432,36 @@ class ProvidersController extends Controller
             'boxSizes' => $boxSizes,
             'settings' => $settings,
         ];
+    }
+
+    /**
+     * Sets the testing addresses to save from the Rates Testing form. The form always posts both addresses, so only
+     * keep ones that were changed. Otherwise, saving any provider would save its built-in addresses too.
+     */
+    private function _populateTestingAddresses(ProviderInterface $provider, ProviderInterface $savedProvider): void
+    {
+        $isSameType = get_class($provider) === get_class($savedProvider);
+        $shownAddresses = $savedProvider->getTestingAddresses();
+
+        // These can depend on other settings, such as Amazon Shipping's business, which may be changing in this save
+        $builtInAddresses = [
+            'from' => $provider->getTestingOriginAddress(),
+            'to' => $provider->getTestingDestinationAddress(),
+        ];
+
+        foreach (['from' => 'testingOriginAddress', 'to' => 'testingDestinationAddress'] as $key => $property) {
+            $postedAddress = $this->request->getParam("rateTest.$key");
+            $values = is_array($postedAddress) ? TestingHelper::getAddressValues($postedAddress) : null;
+
+            if ($values === null || $values === TestingHelper::getAddressValues($shownAddresses[$key])) {
+                // Unchanged, so keep what's saved. A different carrier starts again from its own built-in addresses.
+                $provider->$property = $isSameType ? $savedProvider->$property : [];
+            } elseif (implode('', $values) === '' || $values === TestingHelper::getAddressValues($builtInAddresses[$key])) {
+                $provider->$property = [];
+            } else {
+                $provider->$property = $values;
+            }
+        }
     }
 
     private function _validateTestPayload(array $payload): bool

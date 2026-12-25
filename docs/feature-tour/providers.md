@@ -47,8 +47,6 @@ Each provider has the following settings available to configure.
 
 Administrators can review provider and shipping-method configuration in the control panel. Saving changes requires administrative changes to be allowed for the environment.
 
-Provider rate tests display carrier-supplied service names and errors as plain text.
-
 ## API Settings
 Every provider will require different API settings, so this section will change depending on the individual provider. See each [Shipping Provider](docs:feature-tour/providers) for more details.
 
@@ -57,6 +55,15 @@ You can set up a markup for every provider, which is useful to cover packing cos
 
 - **Percentage** — Add a markup based on the total order price. Add a markup rate between 1 and 100 to calculate a percentage.
 - **Value** — Add just a pure value on top of the total order price. For example, "5" for $5.
+
+## Testing Rates
+Once you've saved a provider, its **Rates Testing** tab lets you ask the carrier for rates without building a cart first. Fill in an origin, a destination and a package, then click **Test Rates** to see the services and prices the carrier returns. Carrier-supplied service names and errors are shown as plain text.
+
+Each provider starts with example addresses that suit its carrier, such as two Australian addresses for Australia Post. Your own addresses give you more realistic rates. A store in New York could set the origin to its warehouse and the destination to a regular customer's city, then save the provider. Those addresses will be there the next time you open the tab. They're only used for testing, so your checkout rates still come from your store's location and the customer's address.
+
+Running a test doesn't save anything, so you can try a different address for one test and leave the page without saving the provider. To go back to an example address, clear all of its fields and save the provider.
+
+Saved addresses belong to one provider, and are stored in project config with its other settings. You can also set them in your [configuration file](docs:get-started/configuration#testing-addresses).
 
 ## Check a Quote Through Fulfilment
 
