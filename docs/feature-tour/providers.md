@@ -56,6 +56,16 @@ You can set up a markup for every provider, which is useful to cover packing cos
 - **Percentage** — Add a markup based on the total order price. Add a markup rate between 1 and 100 to calculate a percentage.
 - **Value** — Add just a pure value on top of the total order price. For example, "5" for $5.
 
+## Providers with the Same Services
+Commerce tells shipping methods apart by their handle, which for Postie is the carrier's service code. If two providers return the same code, customers are only offered one of them. This happens with:
+
+- Two providers for the same carrier, such as two UPS accounts.
+- Different carriers that share a code. Colissimo, InPost and Packeta all use `pickup-point`, Mondial Relay and Packeta both use `home-delivery`, and DHL Parcel Benelux and Econt both use `door`.
+
+Turn on **Restrict Shipping Methods** and give each provider different services, so every code comes from one provider. Some carriers return services that aren't on the **Services** tab, such as the products on an Australia Post contract. For those, list each provider's codes under `services` in your [configuration file](docs:get-started/configuration#services) instead.
+
+Your own Commerce shipping methods need handles that no Postie service uses. A method with the handle `courier` isn't offered when InPost returns its `courier` service.
+
 ## Testing Rates
 Once you've saved a provider, its **Rates Testing** tab lets you ask the carrier for rates without building a cart first. Fill in an origin, a destination and a package, then click **Test Rates** to see the services and prices the carrier returns. Carrier-supplied service names and errors are shown as plain text.
 

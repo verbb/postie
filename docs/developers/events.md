@@ -200,6 +200,8 @@ Each provider packs the order with its own packing settings, so when fetching ra
 
 You can replace `$event->packer` with your own class that extends `DVDoug\BoxPacker\Packer`, or replace `$event->order`.
 
+A replaced order only changes rates. Labels are packed from the items selected for the shipment, so use [`beforeFetchLabels`](#the-beforefetchlabels-event) to change what's sent for a label.
+
 Postie packs with `DVDoug\BoxPacker\InfalliblePacker`, which hands back any item that doesn't fit a box so Postie can pack it on its own. Extend that class if you want to keep this, because `Packer` throws an exception for those items.
 
 ```php
@@ -219,6 +221,8 @@ Event::on(USPS::class, USPS::EVENT_BEFORE_PACK_ORDER, function(PackOrderEvent $e
 The event that is triggered after the order contents are packed in boxes. Like `beforePackOrder`, it's triggered once for each enabled provider when fetching rates.
 
 Changes you make to `$event->packedBoxes` are used as the packed boxes for the order.
+
+Unless items are packed individually, every unit of a line item shares one item object. If you change an item, such as with `setItemValue()`, set a value worked out from the line item. Multiplying the item's current value by 1.1 for each of 3 units would apply it 3 times.
 
 ```php
 use verbb\postie\events\PackOrderEvent;

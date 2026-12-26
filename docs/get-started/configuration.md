@@ -139,9 +139,7 @@ Read API keys, passwords and other credentials from environment variables with `
         // List of provided services
         'services' => [
             'AUS_PARCEL_EXPRESS' => 'Express Post',
-            'AUS_PARCEL_EXPRESS_SATCHEL_500G' => 'Express Post Small Satchel',
             'AUS_PARCEL_REGULAR' => 'Parcel Post',
-            'AUS_PARCEL_REGULAR_SATCHEL_500G' => 'Parcel Post Small Satchel',
         ],
     ],
 ]
@@ -177,6 +175,8 @@ The addresses on a provider's **Rates Testing** tab can use the following keys. 
 ```
 
 #### Services
+If your configuration file has a section for each environment, list a provider's `services` in full in each environment's section, and leave them out of the `'*'` section. Craft renumbers whole-number keys when it merges the sections, so a change to UPS service `12` for one environment could be added as `13`, a different service.
+
 You can also expand the `services` setting to include additional information.
 
 ```php
