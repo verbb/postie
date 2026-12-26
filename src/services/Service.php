@@ -30,6 +30,8 @@ use craft\commerce\elements\Order;
 use craft\commerce\events\RegisterAvailableShippingMethodsEvent;
 use verbb\shippy\Shippy;
 use verbb\shippy\events\RateEvent;
+use verbb\shippy\models\Failure;
+use verbb\shippy\models\RateResponse;
 use verbb\shippy\models\Shipment;
 
 class Service extends Component
@@ -46,12 +48,16 @@ class Service extends Component
     private const RATE_CACHE_VERSION = 2;
     private const RATE_CACHE_PREFIX = 'postie-rates-v2:';
 
+    // How many seconds to wait before asking the carriers again, when one couldn't be reached while others returned rates
+    private const FAILED_RATES_RETRY = 60;
+
 
     // Properties
     // =========================================================================
 
     private ?WeakMap $_availableShippingMethods = null;
     private ?WeakMap $_rateEventOrders = null;
+    private array $_unreachableProviders = [];
     private ?WeakMap $_registeredShippingMethods = null;
 
 
@@ -137,6 +143,8 @@ class Service extends Component
         /* @var Settings $settings */
         $settings = Postie::$plugin->getSettings();
 
+        $this->_unreachableProviders = [];
+
         // Check if this route is enabled to fetch rates on. We're pretty guarded for rate-fetching for good reason.
         if ($settings->getEnableRouteCheck()) {
             if (!$settings->hasMatchedRoute()) {
@@ -186,7 +194,7 @@ class Service extends Component
             // the packages of whichever provider packed first.
             $providerShipment = clone $shipment;
             $provider->prepareForShippy($providerShipment, $order);
-            $providerShipments[] = $providerShipment;
+            $providerShipments[$provider->handle] = $providerShipment;
 
             $carrier = $provider->getCarrier();
 
@@ -214,8 +222,13 @@ class Service extends Component
         // Actually fetch the rates, one shipment per provider
         $rates = [];
 
-        foreach ($providerShipments as $providerShipment) {
-            $rates[] = $providerShipment->getRates()->getRates();
+        foreach ($providerShipments as $handle => $providerShipment) {
+            $response = $providerShipment->getRates();
+            $rates[] = $response->getRates();
+
+            if ($this->_hasTemporaryFailure($response)) {
+                $this->_unreachableProviders[] = (string)$handle;
+            }
         }
 
         // Shippy sorts each shipment's rates by cost, so sort all providers' rates together, as one shipment did. The
@@ -381,7 +394,7 @@ class Service extends Component
             // has changed. Order notes added on the payment page shouldn't drop the customer's shipping method.
             $cachedEntry = $this->_getCachedRateEntry($cacheKey, $fingerprint, $canFetchRates ? null : $quoteFingerprint);
 
-            if ($cachedEntry !== null) {
+            if ($cachedEntry !== null && (!$canFetchRates || $cachedEntry['retryAt'] > time())) {
                 $this->_memoizeRates($order, $fingerprint, $cachedEntry['rates'], $cachedEntry['expiresAt']);
 
                 return $this->_createShippingMethodsFromData($cachedEntry['rates'], true);
@@ -412,7 +425,7 @@ class Service extends Component
         try {
             $cachedEntry = $this->_getCachedRateEntry($cacheKey, $fingerprint);
 
-            if ($cachedEntry !== null) {
+            if ($cachedEntry !== null && $cachedEntry['retryAt'] > time()) {
                 $rateData = $cachedEntry['rates'];
                 $expiresAt = $cachedEntry['expiresAt'];
                 $fromCache = true;
@@ -422,6 +435,16 @@ class Service extends Component
                 $expiresAt = time() + $settings->getRateCacheDuration();
                 $fromCache = false;
 
+                // Services a carrier leaves out because it still can't be reached keep the rates from this quote, until they expire
+                $services = array_map(fn($data) => [$data['providerHandle'], $data['serviceCode']], $rateData);
+                $keptRates = array_filter($cachedEntry['rates'] ?? [], fn($data) => in_array($data['providerHandle'], $this->_unreachableProviders, true) && !in_array([$data['providerHandle'], $data['serviceCode']], $services, true));
+
+                if ($keptRates) {
+                    $rateData = array_merge($rateData, $keptRates);
+                    usort($rateData, fn($a, $b) => $a['rate'] <=> $b['rate']);
+                    $expiresAt = $cachedEntry['expiresAt'];
+                }
+
                 if ($rateData) {
                     Craft::$app->getCache()->set($cacheKey, [
                         'version' => self::RATE_CACHE_VERSION,
@@ -429,6 +452,7 @@ class Service extends Component
                         'quoteFingerprint' => $quoteFingerprint,
                         'rates' => $rateData,
                         'expiresAt' => $expiresAt,
+                        'retryAt' => $this->_unreachableProviders ? min($expiresAt, time() + self::FAILED_RATES_RETRY) : $expiresAt,
                     ], $settings->getRateCacheDuration());
                 }
             }
@@ -616,7 +640,25 @@ class Service extends Component
         return [
             'rates' => $cached['rates'],
             'expiresAt' => $cached['expiresAt'],
+            'retryAt' => $cached['retryAt'] ?? $cached['expiresAt'],
         ];
+    }
+
+    /**
+     * Whether the carrier couldn't be reached or had a problem of its own, rather than having no rates for the order or
+     * rejecting the request, which asking again won't change.
+     */
+    private function _hasTemporaryFailure(RateResponse $response): bool
+    {
+        foreach ($response->getFailures() as $failure) {
+            $statusCode = $failure->getStatusCode();
+
+            if ($failure->getCategory() === Failure::CATEGORY_TRANSPORT || $statusCode >= 500 || in_array($statusCode, [408, 429], true)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function _memoizeRates(Order $order, string $fingerprint, array $rates, int $expiresAt): void
