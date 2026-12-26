@@ -59,6 +59,7 @@
 - Fixed 404 errors for shipping method settings when a provider’s handle has a hyphen or space, or starts with a number.
 - Fixed the markup being added again each time `ShippingRule::getBaseRate()` is called.
 - Fixed price changes made in `beforeRegisterShippingMethods` being applied again to completed orders.
+- Fixed an error when saving a provider or testing its rates on servers with PHP’s default `max_input_vars` limit.
 
 ## 5.3.0 - 2026-12-19
 

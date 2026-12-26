@@ -9,6 +9,14 @@ if (typeof Craft.Postie === typeof undefined) {
     Craft.Postie = {};
 }
 
+// A provider's page has the settings, boxes and services of every carrier, which together go over PHP's default
+// `max_input_vars` limit. Only the selected carrier's are saved, so the others don't need to be posted.
+Craft.Postie.isOtherCarrierSetting = function(name) {
+    var type = $('select[name="type"]').val();
+
+    return !!type && name.startsWith('types[') && !name.startsWith('types[' + type + ']');
+};
+
 $(function() {
 
     // -----------------------------------------
@@ -27,6 +35,20 @@ $(function() {
                 $(this).data('lightswitch').turnOff();
             })
         }
+    });
+
+    // -----------------------------------------
+    // Provider settings
+    // -----------------------------------------
+
+    $('#main-form').on('formdata', function(e) {
+        var formData = e.originalEvent.formData;
+
+        Array.from(formData.keys()).forEach((name) => {
+            if (Craft.Postie.isOtherCarrierSetting(name)) {
+                formData.delete(name);
+            }
+        });
     });
 
     // -----------------------------------------
@@ -112,7 +134,9 @@ Craft.Postie.ProviderRatesTest = Garnish.Base.extend({
         e.preventDefault();
 
         // Don't use `#main-form` as it won't exist for a read-only page
-        var data = $('#main-content').find('select, textarea, input').serialize();
+        var data = $('#main-content').find('select, textarea, input').filter(function() {
+            return !Craft.Postie.isOtherCarrierSetting(this.name);
+        }).serialize();
 
         this.$testBtn.addClass('vui-loading');
         this.$result.empty();
