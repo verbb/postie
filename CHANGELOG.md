@@ -28,6 +28,7 @@
 - Fixed a provider’s markup rate losing its decimals when typed with a comma. Postie now asks for a number.
 - Fixed custom line items with free shipping being included in rates.
 - Fixed carts losing their shipping method and cost when the customer pays after their rates have expired. They’re now charged the price they were quoted, unless something it was based on has changed.
+- Fixed `project-config/rebuild` saving a provider as a missing provider, along with its settings from `config/postie.php`, when its class can’t be found.
 - Fixed shipping methods for a previous address or cart still being offered in the same request.
 - Fixed the order editor not offering Postie’s shipping methods for a cart without a current quote.
 - Fixed items made non-shippable for an order with Commerce’s `purchasableShippable` event being included in rates.

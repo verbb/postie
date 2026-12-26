@@ -179,6 +179,16 @@ class Providers extends Component
             'settings' => ProjectConfigHelper::packAssociativeArrays($settings),
         ];
 
+        // The class of a missing provider can't be found, so write the type and settings it's stored with, not the stand-in's
+        if ($provider instanceof MissingProvider && !$includeOverrides && $provider->uid) {
+            $storedConfig ??= $this->_createProviderQuery()->andWhere(['uid' => $provider->uid])->one();
+
+            if ($storedConfig) {
+                $config['type'] = $storedConfig['type'];
+                $config['settings'] = ProjectConfigHelper::packAssociativeArrays(Json::decodeIfJson($storedConfig['settings']) ?: []);
+            }
+        }
+
         // These can't be left out like the settings can, so keep the values from before they were overridden.
         if ($overriddenKeys = array_intersect(self::OVERRIDABLE_CONFIG_KEYS, array_keys($overrides))) {
             $originalConfig = $storedConfig ? $this->_createConfigWithoutOverrides($storedConfig) : $this->_getUnsavedConfig($provider, $config);
