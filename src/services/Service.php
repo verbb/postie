@@ -578,6 +578,12 @@ class Service extends Component
             $phoneFields[] = property_exists($provider, 'phoneField') ? $provider->phoneField : null;
         }
 
+        // An item's name and SKU aren't sent to carriers. Commerce refreshes them from the product, so they change with the
+        // site's language or when the product is edited.
+        foreach (array_keys($fingerprintData['order']['lineItems'] ?? []) as $key) {
+            unset($fingerprintData['order']['lineItems'][$key]['sku'], $fingerprintData['order']['lineItems'][$key]['description']);
+        }
+
         $orderFields = $fingerprintData['order']['fields'] ?? [];
         $fingerprintData['order']['fields'] = array_intersect_key($orderFields, array_flip(array_filter($phoneFields)));
 
