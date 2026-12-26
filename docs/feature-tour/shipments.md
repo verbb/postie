@@ -25,6 +25,8 @@ When creating a shipment, you can select the number of line items and quantity y
 
 Due to this, you're also able to partially ship items by selecting certain quantities or line items. 
 
+Products with no weight or dimensions, such as gift cards, can't be shipped on their own, as there's no package to create a label for. Include them in a shipment with another item, or the order stays at **Partially Shipped**.
+
 ## Orders in Several Packages
 When a carrier returns a label for each package, Postie saves each one as its own shipment, with its own tracking number. The first lists the items you shipped, and the others say they're another package for the same items.
 

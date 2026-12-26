@@ -697,6 +697,13 @@ abstract class Provider extends SavableComponent implements ProviderInterface
         // Prepare the shipment based on the provider
         $this->prepareForShippy($shipment, $order, $lineItems);
 
+        // Items with no weight or dimensions aren't packed, and a carrier can't make a label without a package
+        if (!$shipment->getPackages()) {
+            return new LabelResponse([
+                'errors' => [Craft::t('postie', 'None of the selected items have a weight or dimensions, so there’s nothing to create a label for. Add them to a shipment with an item that does.')],
+            ]);
+        }
+
         $carrier = $this->getCarrier();
 
         // Attach event handlers for Craft, once per carrier. The provider keeps its carrier for the whole request, so

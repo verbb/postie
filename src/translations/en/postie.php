@@ -371,6 +371,7 @@ return [
   'Next Day' => 'Next Day',
   'No products yet' => 'No products yet',
   'No shipments for this order' => 'No shipments for this order',
+  'None of the selected items have a weight or dimensions, so there’s nothing to create a label for. Add them to a shipment with an item that does.' => 'None of the selected items have a weight or dimensions, so there’s nothing to create a label for. Add them to a shipment with an item that does.',
   'None' => 'None',
   'No providers exist yet.' => 'No providers exist yet.',
   'No rates returned.' => 'No rates returned.',
