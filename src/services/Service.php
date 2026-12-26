@@ -64,9 +64,15 @@ class Service extends Component
     // Public Methods
     // =========================================================================
 
-    public function getPrimaryStoreLocation(): ?Address
+    /**
+     * The address of an order's store, or of the current store without an order. They can be different stores in the control
+     * panel, where the current one always comes from the primary site.
+     */
+    public function getPrimaryStoreLocation(?Order $order = null): ?Address
     {
-        return Commerce::getInstance()->getStores()->getCurrentStore()->getSettings()->getLocationAddress() ?? null;
+        $store = $order?->getStore() ?? Commerce::getInstance()->getStores()->getCurrentStore();
+
+        return $store->getSettings()->getLocationAddress() ?? null;
     }
 
     /**
@@ -110,7 +116,7 @@ class Service extends Component
     public function getShippyShipmentForOrder(Order $order): ?Shipment
     {
         // Allow easy-testing of addresses at the plugin level
-        $storeLocation = Postie::getStoreShippingAddress();
+        $storeLocation = Postie::getStoreShippingAddress($order);
 
         // Allow easy-testing of addresses at the plugin level
         Postie::setOrderShippingAddress($order);
@@ -541,7 +547,7 @@ class Service extends Component
                 'fields' => $order->getSerializedFieldValues(),
                 'lineItems' => $lineItems,
             ],
-            'origin' => PostieHelper::getAddressLines(Postie::getStoreShippingAddress()),
+            'origin' => PostieHelper::getAddressLines(Postie::getStoreShippingAddress($order)),
             'destination' => PostieHelper::getAddressLines($shippingAddress),
             // The phone number sent to carriers can come from a custom field on the address, which isn't an address line
             'destinationPhone' => $shippingAddress ? ShippyHelper::toAddress($order, $shippingAddress)->getPhone() : '',

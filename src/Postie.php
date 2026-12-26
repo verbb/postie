@@ -55,9 +55,9 @@ class Postie extends Plugin
         // $order->shippingAddress = TestingHelper::getTestAddress('AU', ['administrativeArea' => 'TAS'], $order);
     }
 
-    public static function getStoreShippingAddress(): Address
+    public static function getStoreShippingAddress(?Order $order = null): Address
     {
-        $storeLocation = Postie::$plugin->getService()->getPrimaryStoreLocation();
+        $storeLocation = Postie::$plugin->getService()->getPrimaryStoreLocation($order);
         // $storeLocation = TestingHelper::getTestAddress('AU', ['administrativeArea' => 'VIC']);
 
         return $storeLocation;

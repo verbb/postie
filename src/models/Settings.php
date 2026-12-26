@@ -103,24 +103,24 @@ class Settings extends Model
         return false;
     }
 
-    public function getShippedOrderStatus()
+    public function getShippedOrderStatus(?int $storeId = null)
     {
         // No status selected means shipments leave the order status alone
         if (!$this->shippedOrderStatus) {
             return null;
         }
 
-        return Commerce::getInstance()->getOrderStatuses()->getOrderStatusByHandle($this->shippedOrderStatus);
+        return Commerce::getInstance()->getOrderStatuses()->getOrderStatusByHandle($this->shippedOrderStatus, $storeId);
     }
 
-    public function getPartiallyShippedOrderStatus()
+    public function getPartiallyShippedOrderStatus(?int $storeId = null)
     {
         // No status selected means shipments leave the order status alone
         if (!$this->partiallyShippedOrderStatus) {
             return null;
         }
 
-        return Commerce::getInstance()->getOrderStatuses()->getOrderStatusByHandle($this->partiallyShippedOrderStatus);
+        return Commerce::getInstance()->getOrderStatuses()->getOrderStatusByHandle($this->partiallyShippedOrderStatus, $storeId);
     }
 
     public function getStorePhone(): ?string
@@ -152,20 +152,19 @@ class Settings extends Model
 
     public function getOrderStatusOptions(): array
     {
-        $statuses = [
-            [
-                'label' => Craft::t('postie', 'Select an option'),
-                'value' => '',
-            ],
-        ];
+        $statuses = [];
 
-        $orderStatus = Commerce::getInstance()->getOrderStatuses()->getAllOrderStatuses();
-
-        foreach ($orderStatus as $orderStatus) {
-            $statuses[] = ['label' => $orderStatus->name, 'value' => $orderStatus->handle];
+        // The setting applies to every store, so list each handle once, whichever stores have it
+        foreach (Commerce::getInstance()->getStores()->getAllStores() as $store) {
+            foreach (Commerce::getInstance()->getOrderStatuses()->getAllOrderStatuses($store->id) as $orderStatus) {
+                $statuses[$orderStatus->handle] ??= ['label' => $orderStatus->name, 'value' => $orderStatus->handle];
+            }
         }
 
-        return $statuses;
+        return [
+            ['label' => Craft::t('postie', 'Select an option'), 'value' => ''],
+            ...array_values($statuses),
+        ];
     }
 
     protected function defineRules(): array

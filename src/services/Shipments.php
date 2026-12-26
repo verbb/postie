@@ -304,9 +304,9 @@ class Shipments extends Component
 
         // Move the order to either "Shipped" or "Partially Shipped"
         if (!$this->getUnshippedLineItems($order)) {
-            $orderStatus = Postie::$plugin->getSettings()->getShippedOrderStatus();
+            $orderStatus = Postie::$plugin->getSettings()->getShippedOrderStatus($order->storeId);
         } else {
-            $orderStatus = Postie::$plugin->getSettings()->getPartiallyShippedOrderStatus();
+            $orderStatus = Postie::$plugin->getSettings()->getPartiallyShippedOrderStatus($order->storeId);
         }
 
         // The order still has the message typed for its last status change, which would be repeated for this one

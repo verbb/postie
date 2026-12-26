@@ -690,7 +690,7 @@ abstract class Provider extends SavableComponent implements ProviderInterface
 
     public function getIsInternational(Order $order): bool
     {
-        $storeLocation = Postie::$plugin->getService()->getPrimaryStoreLocation();
+        $storeLocation = Postie::$plugin->getService()->getPrimaryStoreLocation($order);
 
         $sourceCountry = $storeLocation->countryCode ?? '';
         // Rates are also fetched for an estimated address, so check it the same way as a real one
