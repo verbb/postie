@@ -528,6 +528,11 @@ class Service extends Component
             // These are only used on the Rates Testing tab
             unset($config['settings']['testingOriginAddress'], $config['settings']['testingDestinationAddress']);
 
+            // A markup such as `10%` is charged as 10, and was compared as 10 before the setting could hold text
+            if (is_string($config['markUpRate']) && !str_starts_with($config['markUpRate'], '$')) {
+                $config['markUpRate'] = (float)$config['markUpRate'];
+            }
+
             $providerConfigs[] = [
                 'handle' => $provider->handle,
                 'digest' => $this->_hashFingerprintData($config, true),

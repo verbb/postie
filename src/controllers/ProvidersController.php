@@ -424,7 +424,7 @@ class ProvidersController extends Controller
             'type' => $type,
             'enabled' => (bool)$this->request->getParam('enabled'),
             'isProduction' => (bool)$this->request->getParam('isProduction'),
-            'markUpRate' => (float)$this->request->getParam('markUpRate'),
+            'markUpRate' => $this->request->getParam('markUpRate') ?: 0,
             'markUpBase' => $this->request->getParam('markUpBase'),
             'restrictServices' => $this->request->getParam('restrictServices'),
             'services' => $services,

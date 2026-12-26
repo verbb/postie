@@ -166,9 +166,9 @@ abstract class Provider extends SavableComponent implements ProviderInterface
     public ?string $handle = null;
     public ?int $sortOrder = null;
     public ?string $uid = null;
-    public ?float $markUpRate = null;
+    public string|float|null $markUpRate = null;
     public ?string $markUpBase = null;
-    public bool $restrictServices = false;
+    public bool|string|null $restrictServices = false;
     public array $services = [];
     public string $packingMethod = self::PACKING_SINGLE_BOX;
     public array $boxSizes = [];
@@ -185,6 +185,23 @@ abstract class Provider extends SavableComponent implements ProviderInterface
 
     // Public Methods
     // =========================================================================
+
+    public function init(): void
+    {
+        parent::init();
+
+        // Not typed just `float` and `bool`, so Craft's typecasting keeps an env variable reference (`'$VAR'`) for the
+        // getters to parse, and a markup that isn't a number for validation to refuse. Other values are typecast here.
+        if ($this->markUpRate === '') {
+            $this->markUpRate = null;
+        } elseif (is_numeric($this->markUpRate)) {
+            $this->markUpRate = (float)$this->markUpRate;
+        }
+
+        if (!is_string($this->restrictServices) || !str_starts_with($this->restrictServices, '$')) {
+            $this->restrictServices = App::normalizeBooleanValue($this->restrictServices) ?? false;
+        }
+    }
 
     public function __toString(): string
     {
@@ -224,6 +241,7 @@ abstract class Provider extends SavableComponent implements ProviderInterface
         $rules[] = [['handle'], 'required'];
         $rules[] = [['handle'], UniqueValidator::class, 'targetClass' => ProviderRecord::class, 'caseInsensitive' => true];
         $rules[] = [['handle'], 'validateDeletedHandle', 'when' => fn() => !$this->getIsNew()];
+        $rules[] = ['markUpRate', 'validateMarkUpRate'];
         $rules[] = ['boxSizes', 'validateBoxSizes', 'skipOnEmpty' => false, 'skipOnError' => false];
 
         if (static::supportsPriceTable()) {
@@ -256,6 +274,19 @@ abstract class Provider extends SavableComponent implements ProviderInterface
                 'attribute' => $this->getAttributeLabel($attribute),
                 'value' => $this->$attribute,
             ]));
+        }
+    }
+
+    public function validateMarkUpRate(string $attribute): void
+    {
+        $markUpRate = $this->getMarkUpRate();
+
+        // An amount such as `$5` looks like an env variable, but their names can't start with a number
+        $isAmount = is_string($this->markUpRate) && preg_match('/^\$\d/', $this->markUpRate);
+
+        // An env variable that isn't defined has no value to check, as only other environments may define it
+        if ($isAmount || ($markUpRate !== null && $markUpRate !== '' && !is_numeric($markUpRate))) {
+            $this->addError($attribute, Craft::t('postie', 'Enter the markup rate as a number, such as 7.5.'));
         }
     }
 
@@ -356,7 +387,8 @@ abstract class Provider extends SavableComponent implements ProviderInterface
 
     public function getRestrictServices(): bool|string
     {
-        return App::parseBooleanEnv($this->restrictServices);
+        // A missing or unreadable value is off, as it was when this was typecast to `bool`
+        return App::parseBooleanEnv($this->restrictServices) ?? false;
     }
 
     public function getPackingMethod(): ?string

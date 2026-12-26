@@ -191,6 +191,7 @@ return [
   'Enter the key for the {name} **Cotizador** API here. It’s required for rates.' => 'Enter the key for the {name} **Cotizador** API here. It’s required for rates.',
   'Enter the key for the {name} **Envíos** API here. It’s required for labels and tracking.' => 'Enter the key for the {name} **Envíos** API here. It’s required for labels and tracking.',
   'Enter the label of the {name} sender your parcels are sent from here. It’s required when your account has more than one sender.' => 'Enter the label of the {name} sender your parcels are sent from here. It’s required when your account has more than one sender.',
+  'Enter the markup rate as a number, such as 7.5.' => 'Enter the markup rate as a number, such as 7.5.',
   'Enter the password DHL gave you for tracking here. Leave blank to track with your **Username** and **Password**.' => 'Enter the password DHL gave you for tracking here. Leave blank to track with your **Username** and **Password**.',
   'Enter the password for your ShipIT web backend here.' => 'Enter the password for your ShipIT web backend here.',
   'Enter the password for your {name} Contract Number here.' => 'Enter the password for your {name} Contract Number here.',

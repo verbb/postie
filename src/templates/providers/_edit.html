@@ -180,7 +180,7 @@
         instructions: 'Whether to restrict the services returned from the provider, or allow all.' | t('postie'),
         id: 'restrictServices',
         name: 'restrictServices',
-        on: provider.restrictServices,
+        on: provider.getRestrictServices(),
         errors: provider.getErrors('restrictServices'),
         warning: macros.configWarning("providers.#{provider.handle}.restrictServices", 'postie'),
     }) }}
