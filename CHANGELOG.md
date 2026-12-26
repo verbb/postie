@@ -26,6 +26,7 @@
 - Fixed saving a provider removing its stored settings that are overridden in `config/postie.php`.
 - Fixed an error when saving a provider without a name.
 - Fixed Royal Mail requiring a Client ID and Client Secret when only creating Click & Drop labels.
+- Fixed Amazon Shipping’s services being hidden when Restrict Shipping Methods is off.
 - Fixed 404 errors for shipping method settings when a provider’s handle has a hyphen or space, or starts with a number.
 - Fixed the markup being added again each time `ShippingRule::getBaseRate()` is called.
 - Fixed price changes made in `beforeRegisterShippingMethods` being applied again to completed orders.
