@@ -16,6 +16,7 @@
 - Fixed an error on the order page after creating a shipment for a custom line item.
 - Fixed an error when opening an order, creating a shipment or getting a tracking status for a provider whose class can’t be found.
 - Fixed a provider’s rates staying unavailable for as long as rates are cached, when its carrier couldn’t be reached while other providers returned rates.
+- Fixed slow checkouts when a discount removes shipping costs for matching items and has an order condition formula.
 - Fixed carriers being asked for the same rates twice when a cart is saved with a new item, or with an address given as a first and last name.
 - Fixed shipping methods for a previous address or cart still being offered in the same request.
 - Fixed the order editor not offering Postie’s shipping methods for a cart without a current quote.

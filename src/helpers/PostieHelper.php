@@ -120,12 +120,18 @@ class PostieHelper
         $hasLineItemLevelShippingRelatedDiscounts = (bool)ArrayHelper::firstWhere($discounts, 'hasFreeShippingForMatchingItems', true, false);
         $adjustmentsBeforeShipping = $hasLineItemLevelShippingRelatedDiscounts ? self::_getAdjustmentsBeforeShipping($order) : [];
 
+        // Matching a discount to the whole order can be slow, so do it once and not again for every item. Only these
+        // discounts can change which items ship free.
+        if ($hasLineItemLevelShippingRelatedDiscounts) {
+            $discounts = array_filter($discounts, fn($discount) => ($discount->hasFreeShippingForMatchingItems || $discount->stopProcessing) && self::_matchDiscount($order, $discount, $adjustmentsBeforeShipping));
+        }
+
         foreach ($order->getLineItems() as $item) {
             $hasFreeShippingFromDiscount = false;
 
             if ($hasLineItemLevelShippingRelatedDiscounts) {
                 foreach ($discounts as $discount) {
-                    $matchedLineItem = self::_matchDiscount($order, $item, $discount, $adjustmentsBeforeShipping);
+                    $matchedLineItem = self::_matchDiscount($order, $discount, $adjustmentsBeforeShipping, $item);
 
                     if ($discount->hasFreeShippingForMatchingItems && $matchedLineItem) {
                         $hasFreeShippingFromDiscount = true;
@@ -191,17 +197,19 @@ class PostieHelper
     }
 
     /**
-     * Matches a discount against a line item with only the given adjustments on the order. Otherwise, the shipping cost could
+     * Matches a discount against an order, or one of its line items, with only the given adjustments on the order. Otherwise, the shipping cost could
      * take the order over a discount's minimum total and change which items ship free.
      */
-    private static function _matchDiscount(Order $order, LineItem $lineItem, Discount $discount, array $adjustments): bool
+    private static function _matchDiscount(Order $order, Discount $discount, array $adjustments, ?LineItem $lineItem = null): bool
     {
         $orderAdjustments = $order->getAdjustments();
 
         try {
             $order->setAdjustments($adjustments);
 
-            return Commerce::getInstance()->getDiscounts()->matchLineItem($lineItem, $discount, true);
+            $discountsService = Commerce::getInstance()->getDiscounts();
+
+            return $lineItem ? $discountsService->matchLineItem($lineItem, $discount) : $discountsService->matchOrder($order, $discount);
         } finally {
             $order->setAdjustments($orderAdjustments);
         }
