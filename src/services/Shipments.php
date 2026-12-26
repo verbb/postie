@@ -9,6 +9,7 @@ use verbb\postie\records\Shipment as ShipmentRecord;
 
 use Craft;
 use craft\base\Component;
+use craft\base\MissingComponentInterface;
 use craft\db\Query;
 use craft\helpers\Db;
 use craft\helpers\Json;
@@ -270,7 +271,7 @@ class Shipments extends Component
 
         $provider = $rate->getProvider();
 
-        if (!$provider) {
+        if (!$provider || $provider instanceof MissingComponentInterface) {
             $shipment->addError('providerHandle', 'Unable to find the shipping provider for this rate.');
 
             return false;

@@ -4,6 +4,7 @@ namespace verbb\postie\models;
 use verbb\postie\Postie;
 use verbb\postie\base\ProviderInterface;
 
+use craft\base\MissingComponentInterface;
 use craft\base\Model;
 
 use DateTime;
@@ -48,17 +49,20 @@ class Shipment extends Model
 
     public function getCarrier(): ?CarrierInterface
     {
-        if ($provider = $this->getProvider()) {
-            return $provider->getCarrier();
+        $provider = $this->getProvider();
+
+        // A provider whose class can't be found, such as a removed custom provider, has no carrier
+        if (!$provider || $provider instanceof MissingComponentInterface) {
+            return null;
         }
 
-        return null;
+        return $provider->getCarrier();
     }
 
     public function getTrackingUrl(): ?string
     {
-        if ($this->trackingNumber && ($provider = $this->getProvider())) {
-            return $provider->getCarrier()->getTrackingUrl($this->trackingNumber);
+        if ($this->trackingNumber && ($carrier = $this->getCarrier())) {
+            return $carrier->getTrackingUrl($this->trackingNumber);
         }
 
         return null;

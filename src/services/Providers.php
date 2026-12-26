@@ -488,7 +488,8 @@ class Providers extends Component
 
         $provider = $this->getProviderByHandle($handle);
 
-        if ($provider) {
+        // A provider whose class can't be found, such as a removed custom provider, has no carrier to ask
+        if ($provider && !($provider instanceof MissingProvider)) {
             $trackingResponse = $provider->getCarrier()->getTrackingStatus($trackingNumbers);
 
             if ($trackingResponse->errors) {
