@@ -202,12 +202,21 @@ class Chilexpress extends Provider
             return null;
         }
 
-        // The label's response has the reference as Chilexpress stored it, even if the order's has changed since
-        $response = Json::decodeIfJson($shipment['response'] ?? '');
+        // The label's response has the reference as Chilexpress stored it, even if the order's has changed since. It covers
+        // every package in the shipment, but is only saved with the first one.
+        $responses = $shipment['response'] ? [$shipment['response']] : (new Query())
+            ->select(['response'])
+            ->from([ShipmentRecord::tableName()])
+            ->where(['orderId' => $shipment['orderId'], 'providerHandle' => $this->handle])
+            ->andWhere(['not', ['response' => null]])
+            ->orderBy(['id' => SORT_DESC])
+            ->column();
 
-        foreach ((array)($response['data']['detail'] ?? []) as $detail) {
-            if ((string)($detail['transportOrderNumber'] ?? '') === $trackingNumber && !empty($detail['reference'])) {
-                return (string)$detail['reference'];
+        foreach ($responses as $response) {
+            foreach ((array)(Json::decodeIfJson($response)['data']['detail'] ?? []) as $detail) {
+                if ((string)($detail['transportOrderNumber'] ?? '') === $trackingNumber && !empty($detail['reference'])) {
+                    return (string)$detail['reference'];
+                }
             }
         }
 

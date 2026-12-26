@@ -26,6 +26,7 @@
 - Fixed no message being shown when a shipment is created but the order’s status can’t be changed.
 - Fixed shipments repeating the message from an order’s last status change.
 - Fixed an order’s status changing back when a shipment was created while the order was being edited.
+- Fixed shipments with several labels storing the carrier’s full response with every label.
 - Fixed USPS labels being requested as machinable when the customer was quoted a nonstandard rate.
 - Fixed `beforeFetchLabels` and `afterFetchLabels` event handlers being called again for earlier shipments in the same request.
 - Fixed a pickup point being sent with a home delivery label after a completed order’s shipping method is changed.

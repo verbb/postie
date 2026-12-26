@@ -334,14 +334,15 @@ class Shipments extends Component
 
     /**
      * Saves each label as its own shipment, as a carrier can return one for every package, with its own tracking number.
-     * Only the first has the line items, because every shipment's quantities count towards what's been shipped.
+     * Only the first has the line items, because every shipment's quantities count towards what's been shipped, and the
+     * carrier's response, because it can hold every label's file.
      */
     private function _saveLabels(Shipment $shipment, LabelResponse $labelResponse): bool
     {
         $shipment->response = $labelResponse->response;
 
         foreach (array_values($labelResponse->labels) as $index => $label) {
-            $labelShipment = $index === 0 ? $shipment : $this->_createLabelShipment($shipment, $labelResponse);
+            $labelShipment = $index === 0 ? $shipment : $this->_createLabelShipment($shipment);
 
             $this->_populateLabel($labelShipment, $label);
 
@@ -355,16 +356,23 @@ class Shipments extends Component
 
     /**
      * Keeps the labels a carrier created, and may charge for, before an error stopped the rest. Nothing says which items
-     * are in them, so they're saved without any, and the items can still be shipped.
+     * are in them, so they're saved without any, and the items can still be shipped. Only the first one saved has the
+     * response.
      */
     private function _saveLabelsBeforeError(Shipment $shipment, LabelResponse $labelResponse): void
     {
+        $response = $labelResponse->response;
+
         foreach ($labelResponse->labels as $label) {
-            $labelShipment = $this->_createLabelShipment($shipment, $labelResponse);
+            $labelShipment = $this->_createLabelShipment($shipment);
+            $labelShipment->response = $response;
             $labelShipment->errors = $labelResponse->errors;
 
             $this->_populateLabel($labelShipment, $label);
-            $this->saveShipment($labelShipment);
+
+            if ($this->saveShipment($labelShipment)) {
+                $response = null;
+            }
         }
 
         $shipment->addErrors($labelResponse->errors);
@@ -374,12 +382,11 @@ class Shipments extends Component
         }
     }
 
-    private function _createLabelShipment(Shipment $shipment, LabelResponse $labelResponse): Shipment
+    private function _createLabelShipment(Shipment $shipment): Shipment
     {
         return new Shipment([
             'orderId' => $shipment->orderId,
             'providerHandle' => $shipment->providerHandle,
-            'response' => $labelResponse->response,
         ]);
     }
 
