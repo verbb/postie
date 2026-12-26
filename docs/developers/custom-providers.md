@@ -15,12 +15,15 @@ namespace modules\sitemodule;
 
 use verbb\shippy\carriers\AbstractCarrier;
 use verbb\shippy\models\HttpClient;
+use verbb\shippy\models\LabelResponse;
 use verbb\shippy\models\Rate;
 use verbb\shippy\models\RateResponse;
 use verbb\shippy\models\Request;
 use verbb\shippy\models\Response;
 use verbb\shippy\models\Shipment;
+use verbb\shippy\models\TrackingResponse;
 
+use Exception;
 use Illuminate\Support\Arr;
 
 class WakandaPostCarrier extends AbstractCarrier
@@ -102,6 +105,16 @@ class WakandaPostCarrier extends AbstractCarrier
         ]);
     }
 
+    public function getTrackingStatus(array $trackingNumbers, array $options = []): ?TrackingResponse
+    {
+        throw new Exception('Not implemented.');
+    }
+
+    public function getLabels(Shipment $shipment, Rate $rate, array $options = []): ?LabelResponse
+    {
+        throw new Exception('Not implemented.');
+    }
+
     public function getHttpClient(): HttpClient
     {
         return new HttpClient([
@@ -114,7 +127,7 @@ class WakandaPostCarrier extends AbstractCarrier
 }
 ```
 
-The carrier uses the (fictional) API endpoint to fetch rates and translate them into Shippy rates. How you fetch and translate rates depends on the carrier’s API.
+The carrier uses the (fictional) API endpoint to fetch rates and translate them into Shippy rates. How you fetch and translate rates depends on the carrier’s API. Every carrier must also have `getTrackingStatus()` and `getLabels()`, even if it only fetches rates.
 
 Next, connect the carrier to a Postie provider in `modules/WakandaPost.php`.
 
@@ -127,6 +140,7 @@ use verbb\postie\helpers\TestingHelper;
 use Craft;
 use craft\elements\Address;
 use craft\helpers\App;
+use craft\helpers\Cp;
 use craft\helpers\UrlHelper;
 
 class WakandaPost extends Provider
@@ -166,6 +180,19 @@ class WakandaPost extends Provider
 
         return $config;
     }
+
+    public function getSettingsHtml(): ?string
+    {
+        return Cp::autosuggestFieldHtml([
+            'label' => Craft::t('postie', 'API Key'),
+            'id' => 'apiKey',
+            'name' => 'apiKey',
+            'value' => $this->apiKey,
+            'required' => true,
+            'suggestEnvVars' => true,
+            'errors' => $this->getErrors('apiKey'),
+        ]);
+    }
 }
 ```
 
@@ -176,13 +203,13 @@ Most of the logic for fetching rates lives in the `WakandaPostCarrier` class, an
 Postie finds providers through the `registerProviderTypes` event. Register your class from your module or plugin’s `init()` method.
 
 ```php
-use modules\sitemodule\MyProvider;
+use modules\sitemodule\WakandaPost;
 use verbb\postie\events\RegisterProviderTypesEvent;
 use verbb\postie\services\Providers;
 use yii\base\Event;
 
 Event::on(Providers::class, Providers::EVENT_REGISTER_PROVIDER_TYPES, function(RegisterProviderTypesEvent $event) {
-    $event->providerTypes[] = MyProvider::class;
+    $event->providerTypes[] = WakandaPost::class;
 });
 ```
 
@@ -227,7 +254,7 @@ Returns the validation rules for this provider’s settings. Call the parent met
 
 **Returns:** `string|null`
 
-Returns the HTML for this provider’s settings in the control panel. By default, Postie renders a template from its own `postie/providers/_includes` folder, so override this to render your own settings template.
+Returns the HTML for this provider’s settings in the control panel. By default, Postie renders a template from its own `postie/providers/_includes` folder, so a custom provider must override this to return its own settings. Without it, the edit pages of all providers show an error.
 :::
 
 ::: reference
