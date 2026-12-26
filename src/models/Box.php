@@ -55,7 +55,7 @@ class Box extends Model implements \DVDoug\BoxPacker\Box
 
     public function setOuterWidth($value): void
     {
-        $this->outerWidth = $value;
+        $this->outerWidth = $this->_getWholeNumber($value);
     }
 
     public function getOuterLength(): int
@@ -65,7 +65,7 @@ class Box extends Model implements \DVDoug\BoxPacker\Box
 
     public function setOuterLength($value): void
     {
-        $this->outerLength = $value;
+        $this->outerLength = $this->_getWholeNumber($value);
     }
 
     public function getOuterDepth(): int
@@ -75,7 +75,7 @@ class Box extends Model implements \DVDoug\BoxPacker\Box
 
     public function setOuterDepth($value): void
     {
-        $this->outerDepth = $value;
+        $this->outerDepth = $this->_getWholeNumber($value);
     }
 
     public function getEmptyWeight(): int
@@ -85,7 +85,7 @@ class Box extends Model implements \DVDoug\BoxPacker\Box
 
     public function setEmptyWeight($value): void
     {
-        $this->emptyWeight = $value;
+        $this->emptyWeight = $this->_getWholeNumber($value);
     }
 
     public function getInnerWidth(): int
@@ -95,7 +95,7 @@ class Box extends Model implements \DVDoug\BoxPacker\Box
 
     public function setInnerWidth($value): void
     {
-        $this->innerWidth = $value;
+        $this->innerWidth = $this->_getWholeNumber($value);
     }
 
     public function getInnerLength(): int
@@ -105,7 +105,7 @@ class Box extends Model implements \DVDoug\BoxPacker\Box
 
     public function setInnerLength($value): void
     {
-        $this->innerLength = $value;
+        $this->innerLength = $this->_getWholeNumber($value);
     }
 
     public function getInnerDepth(): int
@@ -115,7 +115,7 @@ class Box extends Model implements \DVDoug\BoxPacker\Box
 
     public function setInnerDepth($value): void
     {
-        $this->innerDepth = $value;
+        $this->innerDepth = $this->_getWholeNumber($value);
     }
 
     public function getMaxWeight(): int
@@ -125,7 +125,7 @@ class Box extends Model implements \DVDoug\BoxPacker\Box
 
     public function setMaxWeight($value): void
     {
-        $this->maxWeight = $value;
+        $this->maxWeight = $this->_getWholeNumber($value);
     }
 
     public function getType(): string
@@ -156,5 +156,21 @@ class Box extends Model implements \DVDoug\BoxPacker\Box
     public function setMaxItemValue($value): void
     {
         $this->maxItemValue = $value;
+    }
+
+
+    // Private Methods
+    // =========================================================================
+
+    private function _getWholeNumber($value): ?int
+    {
+        // Large whole numbers, such as `PHP_INT_MAX` for no weight limit, can't be rounded
+        if ($value === null || is_int($value)) {
+            return $value;
+        }
+
+        // Converting units can leave a value just under a whole number, such as 50.999999999999 for 5.1 cm in mm, which
+        // would make the box 1 mm too small for its items
+        return (int)floor(round((float)$value, 4));
     }
 }
