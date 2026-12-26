@@ -95,7 +95,8 @@
                                     {% if lineItem and lineItemQty %}
                                         <tr class="infoRow">
                                             <td data-title="{{ 'Item' | t('postie') }}">
-                                                {% if lineItem.purchasable %}
+                                                {# Commerce throws an exception for a custom line item's purchasable #}
+                                                {% if lineItem.type.value != 'custom' and lineItem.purchasable %}
                                                     <a class="purchasable-link" href="{{ lineItem.purchasable.cpEditUrl }}">{{ lineItem.getDescription() }}</a>
                                                 {% else %}
                                                     <span class="purchasable-link">{{ lineItem.getDescription() }}</span>

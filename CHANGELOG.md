@@ -7,6 +7,7 @@
 
 ### Fixed
 - Fixed the selected shipping method being removed when a customer’s billing address is set to the same as their shipping address, or their address is saved again, away from the shipping page.
+- Fixed an error on the order page after creating a shipment for a custom line item.
 - Fixed a provider’s rates staying unavailable for as long as rates are cached, when its carrier couldn’t be reached while other providers returned rates.
 - Fixed shipping methods for a previous address or cart still being offered in the same request.
 - Fixed no message being shown when a shipment is created but the order’s status can’t be changed.
