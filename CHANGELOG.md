@@ -63,6 +63,7 @@
 - Fixed an undefined environment variable in one provider’s `enabled` or `isProduction` config, or its FedEx Freight addresses, stopping every provider’s rates.
 - Fixed a price of 0 saving in a price table without an error, when the service is never offered at that price.
 - Fixed no reason being given when a shipping method can’t be saved because of another problem with its provider’s settings.
+- Fixed UPS labels having no phone number when only the UPS provider’s Phone Number Field is set.
 
 ## 5.3.0 - 2026-12-19
 

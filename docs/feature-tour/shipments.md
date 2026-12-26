@@ -36,6 +36,8 @@ Many carriers use a phone number for delivery updates, and some won't create a l
 - **Store Phone Number** is the number carriers can contact you on.
 - **Customer Phone Number Field** is the custom field you collect the customer's number in. It can be on your addresses or your orders. If both have the field, the shipping address's number is used first.
 
+UPS providers have their own **Phone Number Field**. Postie uses it for UPS labels when **Customer Phone Number Field** isn't set or the customer's number is blank.
+
 If your store location's address has the same field filled in, that number is used in place of **Store Phone Number**.
 
 ## Order Statuses

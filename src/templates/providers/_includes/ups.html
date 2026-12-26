@@ -84,7 +84,7 @@
 
 {{ forms.selectField({
     label: 'Phone Number Field' | t('postie'),
-    instructions: 'Select the custom field used for the phone number of the destination (customer) address. This should be a custom field on your order. Required for international rates.' | t('postie'),
+    instructions: 'Select the custom field used for the phone number of the destination (customer) address. This should be a custom field on your order. It’s used for labels when Postie’s **Customer Phone Number Field** setting has no number.' | t('postie'),
     id: 'phoneField',
     name: 'phoneField',
     value: provider.phoneField ?? '',

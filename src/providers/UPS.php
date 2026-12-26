@@ -3,6 +3,7 @@ namespace verbb\postie\providers;
 
 use verbb\postie\Postie;
 use verbb\postie\base\Provider;
+use verbb\postie\helpers\ShippyHelper;
 
 use Craft;
 use craft\helpers\App;
@@ -11,6 +12,7 @@ use craft\commerce\elements\Order;
 
 use verbb\shippy\carriers\UPS as UPSCarrier;
 use verbb\shippy\events\RateEvent;
+use verbb\shippy\models\Shipment;
 
 use Throwable;
 
@@ -246,6 +248,19 @@ class UPS extends Provider
     public function getMaxPackageWeight(Order $order): ?int
     {
         return $this->maxWeight;
+    }
+
+    public function prepareForShippy(Shipment $shipment, Order $order, array $lineItems = []): void
+    {
+        parent::prepareForShippy($shipment, $order, $lineItems);
+
+        // Labels use the general phone number setting, so fall back to this one for stores that only set it here. Set on a copy,
+        // as every provider's rates shipment has the same address.
+        $to = $shipment->getTo();
+
+        if (!$to->getPhone() && ($phone = ShippyHelper::getPhoneFromField($order, (string)$this->phoneField))) {
+            $shipment->setTo((clone $to)->setPhone($phone));
+        }
     }
 
     public function beforeFetchRates(RateEvent $event, Order $order): void

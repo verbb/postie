@@ -38,6 +38,21 @@ class ShippyHelper
         return self::_createAddress($address, self::_getStoreEmail(), self::_getPhone($address) ?: (string)$settings->getStorePhone());
     }
 
+    /**
+     * The phone number in an element's custom field, or an empty string when it has none.
+     */
+    public static function getPhoneFromField(ElementInterface $element, string $handle): string
+    {
+        // The field may have been removed since it was chosen
+        if ($handle === '' || !$element->getFieldLayout()?->getFieldByHandle($handle)) {
+            return '';
+        }
+
+        $value = $element->getFieldValue($handle);
+
+        return is_scalar($value) || $value instanceof Stringable ? trim((string)$value) : '';
+    }
+
 
     // Private Methods
     // =========================================================================
@@ -134,15 +149,7 @@ class ShippyHelper
     {
         /* @var Settings $settings */
         $settings = Postie::$plugin->getSettings();
-        $handle = (string)$settings->phoneField;
 
-        // The field may have been removed since it was chosen
-        if ($handle === '' || !$element->getFieldLayout()?->getFieldByHandle($handle)) {
-            return '';
-        }
-
-        $value = $element->getFieldValue($handle);
-
-        return is_scalar($value) || $value instanceof Stringable ? trim((string)$value) : '';
+        return self::getPhoneFromField($element, (string)$settings->phoneField);
     }
 }
