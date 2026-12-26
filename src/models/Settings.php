@@ -30,6 +30,7 @@ class Settings extends Model
     public array $routesChecks = [
         '/{cpTrigger}/commerce/orders/\d+',
         '/{actionTrigger}/commerce/orders/refresh',
+        '/{actionTrigger}/commerce/orders/get-shipping-method-options',
         '/shop/shipping',
         '/shop/checkout/shipping',
     ];

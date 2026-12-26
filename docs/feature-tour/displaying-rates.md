@@ -27,6 +27,9 @@ Postie only reuses a cached live quote when the same order still has the inputs 
 
 By default, Postie will only fetch rates when on the following routes:
 - `/{cpTrigger}/commerce/orders/\d+`
+- `/{actionTrigger}/commerce/orders/refresh`
+- `/{actionTrigger}/commerce/orders/get-shipping-method-options`
+- `/shop/shipping`
 - `/shop/checkout/shipping`
 
 For this reason, if you have a different URL for your shipping page in your checkout, you'll want to adjust the [configuration](docs:get-started/configuration) settings to include your shipping page. Otherwise, rates won't appear!

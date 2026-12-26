@@ -102,7 +102,7 @@ The handle of the custom field on addresses or orders that has the customer's ph
 ::: reference
 ### `routesChecks`
 
-**Type:** `array` · **Default:** `[ '/{cpTrigger}/commerce/orders/\d+', '/{actionTrigger}/commerce/orders/refresh', '/shop/shipping', '/shop/checkout/shipping', ]`
+**Type:** `array` · **Default:** `[ '/{cpTrigger}/commerce/orders/\d+', '/{actionTrigger}/commerce/orders/refresh', '/{actionTrigger}/commerce/orders/get-shipping-method-options', '/shop/shipping', '/shop/checkout/shipping', ]`
 
 With `enableRouteCheck` enabled, only these routes will trigger fetching rates. Supports Regex, and `{cpTrigger}` and `{actionTrigger}`, which stand for Craft's `cpTrigger` and `actionTrigger` config settings.
 :::
