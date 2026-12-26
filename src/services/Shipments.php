@@ -3,6 +3,7 @@ namespace verbb\postie\services;
 
 use verbb\postie\Postie;
 use verbb\postie\events\ShipmentEvent;
+use verbb\postie\helpers\PostieHelper;
 use verbb\postie\models\Rate;
 use verbb\postie\models\Shipment;
 use verbb\postie\records\Shipment as ShipmentRecord;
@@ -251,7 +252,7 @@ class Shipments extends Component
         // Custom line items aren't shippable in Commerce until someone says so, but Postie quotes and packs the ones with a
         // weight and dimensions, so they need a shipment too
         foreach (['weight', 'length', 'height', 'width'] as $property) {
-            if (!($lineItem->getOptions()[$property] ?? $lineItem->$property)) {
+            if (!PostieHelper::getCustomItemValue($lineItem, $property)) {
                 return false;
             }
         }

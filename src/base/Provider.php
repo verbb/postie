@@ -936,9 +936,7 @@ abstract class Provider extends SavableComponent implements ProviderInterface
         // For custom line items, they must contain weight and dimension options
         if ($lineItem->type === LineItemType::Custom) {
             foreach (['weight', 'length', 'height', 'width'] as $prop) {
-                if (isset($lineItem->options[$prop])) {
-                    $lineItem->$prop = $lineItem->options[$prop];
-                }
+                $lineItem->$prop = PostieHelper::getCustomItemValue($lineItem, $prop);
             }
         }
 

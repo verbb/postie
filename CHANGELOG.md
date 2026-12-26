@@ -15,6 +15,7 @@
 - Fixed shipping methods for a previous address or cart still being offered in the same request.
 - Fixed the order editor not offering Postie’s shipping methods for a cart without a current quote.
 - Fixed items made non-shippable for an order with Commerce’s `purchasableShippable` event being included in rates.
+- Fixed an error when a custom line item’s weight or dimensions aren’t numbers.
 - Fixed no message being shown when a shipment is created but the order’s status can’t be changed.
 - Fixed shipments repeating the message from an order’s last status change.
 - Fixed an order’s status changing back when a shipment was created while the order was being edited.

@@ -100,6 +100,17 @@ class PostieHelper
         return $addressLines;
     }
 
+    /**
+     * Returns the weight or a dimension of a custom line item, from its options if it's there. Options are free text, so
+     * anything that isn't a number counts as not given.
+     */
+    public static function getCustomItemValue(LineItem $item, string $property): float
+    {
+        $value = $item->getOptions()[$property] ?? $item->$property;
+
+        return is_numeric($value) ? (float)$value : 0;
+    }
+
     public static function getOrderLineItems(Order $order): array
     {
         $items = [];
@@ -128,9 +139,7 @@ class PostieHelper
             // For custom line items, they must contain weight and dimension options
             if ($item->type === LineItemType::Custom) {
                 foreach (['weight', 'length', 'height', 'width'] as $prop) {
-                    if (isset($item->options[$prop])) {
-                        $item->$prop = $item->options[$prop];
-                    }
+                    $item->$prop = self::getCustomItemValue($item, $prop);
                 }
 
                 if ($item->weight && $item->length && $item->height && $item->width) {
