@@ -90,7 +90,7 @@ const response = await fetch('/actions/postie/pickup-points/save', {
 });
 ```
 
-`craft.postie.getPickupPoint()` returns the point the customer has chosen for a provider, or `null`, which suits showing it again on the payment step.
+`craft.postie.getPickupPoint()` returns the point the customer has chosen for a provider, or `null`, which suits showing it again on the payment step. It's also `null` once they switch from the pickup service they chose it for to another service. If they switch back, it returns the point again.
 
 ## Paying Without a Pickup Point
 When a customer tries to pay for an order whose shipping method only delivers to a pickup point, and they haven't chosen one, the payment fails with Commerce's error for an invalid order. The order's `shippingMethodHandle` error explains that they need to choose a pickup point, so you can show it with the payment form's other errors. The same applies to orders completed without payment.

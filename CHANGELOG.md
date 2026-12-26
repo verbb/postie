@@ -30,6 +30,7 @@
 - Fixed a pickup point being sent with a home delivery label after a completed order’s shipping method is changed.
 - Fixed the rest of a partly shipped pickup order not being shippable after its shipping method is changed to the carrier’s other pickup service.
 - Fixed a pickup point being shown for DHL Parcel Germany orders that are delivered to the customer’s address.
+- Fixed `craft.postie.getPickupPoint()` returning the previous pickup point after a customer switches to home delivery.
 - Fixed bpost labels missing the box number of the customer’s pickup point.
 - Fixed an error on pages showing tracking when a carrier can’t be signed in to, or is missing a credential.
 - Fixed saving a provider removing its stored settings that are overridden in `config/postie.php`.

@@ -150,9 +150,8 @@ class PickupPoints extends Component
             }
 
             $chosenFor = $rate->getPickupPointServiceCode();
-            $pickupServiceCode = $this->_getPickupPointServiceCode($pointServiceCode, $provider);
 
-            return $chosenFor && $pickupServiceCode && $chosenFor !== $pickupServiceCode ? null : $pickupPoint;
+            return $chosenFor && $chosenFor !== $this->_getPickupPointServiceCode($pointServiceCode, $provider) ? null : $pickupPoint;
         }
 
         return null;
