@@ -25,6 +25,8 @@ Instead, we only trigger requests to fetch rates based on the current route. Pai
 
 Postie only reuses a cached live quote when the same order still has the inputs that produced it, including its destination, shippable line items, prices, currency, store origin and provider settings. The cached value contains rate data rather than provider objects or credentials and expires after one hour by default. A matching cached quote can still be displayed from another route; the route check applies when Postie would otherwise need to contact a carrier. Changing the order's email, the name on the shipping address or a custom field, such as order notes, from one of those routes keeps the cached quote, unless it's your phone number field.
 
+If the quote expires before the customer pays, they're charged the price they were quoted for the shipping method they chose, as long as none of those inputs have changed. Your providers' other shipping methods aren't offered until they go back to your shipping page, which fetches current rates.
+
 By default, Postie will only fetch rates when on the following routes:
 - `/{cpTrigger}/commerce/orders/\d+`
 - `/{actionTrigger}/commerce/orders/refresh`

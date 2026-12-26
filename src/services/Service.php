@@ -51,6 +51,11 @@ class Service extends Component
     // How many seconds to wait before asking the carriers again, when one couldn't be reached while others returned rates
     private const FAILED_RATES_RETRY = 60;
 
+    private const CHOSEN_RATES_PREFIX = 'postie-chosen-rates:';
+
+    // How many seconds to keep the quote a customer chose from, which is as long as Commerce keeps an inactive cart by default
+    private const CHOSEN_RATES_DURATION = 7776000;
+
 
     // Properties
     // =========================================================================
@@ -59,6 +64,7 @@ class Service extends Component
     private ?WeakMap $_rateEventOrders = null;
     private array $_unreachableProviders = [];
     private ?WeakMap $_registeredShippingMethods = null;
+    private ?WeakMap $_expiredQuoteOrders = null;
 
 
     // Public Methods
@@ -305,6 +311,31 @@ class Service extends Component
         return $shippingMethod;
     }
 
+    /**
+     * Keeps the quote for the shipping method a cart was just saved with. Once it expires, its price is still charged on
+     * routes that can't ask the carriers for another.
+     */
+    public function saveChosenRates(Order $order): void
+    {
+        $memoized = $this->_availableShippingMethods[$order] ?? null;
+
+        if (!$order->uid || empty($memoized['rates']) || empty($memoized['quoteFingerprint']) || !Postie::$plugin->getSettings()->getEnableCaching()) {
+            return;
+        }
+
+        Craft::$app->getCache()->set(self::CHOSEN_RATES_PREFIX . $order->uid, [
+            'version' => self::RATE_CACHE_VERSION,
+            'quoteFingerprint' => $memoized['quoteFingerprint'],
+            'shippingMethodHandle' => $order->shippingMethodHandle,
+            'rates' => $memoized['rates'],
+        ], self::CHOSEN_RATES_DURATION);
+    }
+
+    public function deleteChosenRates(Order $order): void
+    {
+        Craft::$app->getCache()->delete(self::CHOSEN_RATES_PREFIX . $order->uid);
+    }
+
     public function registerShippingMethods(RegisterAvailableShippingMethodsEvent $event): void
     {
         $order = $event->order;
@@ -314,6 +345,8 @@ class Service extends Component
         if (!$order || !$order->getLineItems()) {
             return;
         }
+
+        unset($this->_expiredQuoteOrders[$order]);
 
         // Allow easy-testing of addresses at the plugin level
         Postie::setOrderShippingAddress($order);
@@ -354,6 +387,11 @@ class Service extends Component
         }
 
         foreach ($modifyShippingMethodsEvent->shippingMethods as $shippingMethod) {
+            // The event gets all of an expired quote, as it may compare or rename methods, but only the chosen one is offered
+            if (isset($this->_expiredQuoteOrders[$order]) && $shippingMethod->handle !== $order->shippingMethodHandle && in_array($shippingMethod, $shippingMethods, true)) {
+                continue;
+            }
+
             // Integration-provided methods may not have a store yet, and Commerce requires one.
             $shippingMethod->storeId = Commerce::getInstance()->getStores()->getPrimaryStore()->id ?? null;
 
@@ -420,9 +458,19 @@ class Service extends Component
                 ?? $this->_getCachedRateEntry(self::RATE_CACHE_PREFIX . $order->uid, $oldFingerprint);
 
             if ($cachedEntry !== null && (!$canFetchRates || $cachedEntry['retryAt'] > time())) {
-                $this->_memoizeRates($order, $fingerprint, $cachedEntry['rates'], $cachedEntry['expiresAt']);
+                $this->_memoizeRates($order, $fingerprint, $cachedEntry['rates'], $cachedEntry['expiresAt'], $quoteFingerprint);
 
                 return $this->_createShippingMethodsFromData($cachedEntry['rates'], true);
+            }
+
+            // Without a method to offer, Commerce would remove the one the customer chose and they'd pay no shipping. An
+            // older price is better than none, but only for that method and while nothing it was priced on has changed.
+            // It isn't memoized, so saving the cart doesn't keep an old price for longer.
+            if (!$canFetchRates && ($chosenRates = $this->_getChosenRates($order, $quoteFingerprint))) {
+                $this->_expiredQuoteOrders ??= new WeakMap();
+                $this->_expiredQuoteOrders[$order] = true;
+
+                return $this->_createShippingMethodsFromData($chosenRates, true);
             }
         }
 
@@ -485,7 +533,7 @@ class Service extends Component
             // Only rates are cached, so a failed or empty fetch is tried again on the next request. Memoize empty results for
             // this one, unless the route check stopped the carriers from being asked.
             if ($rateData || $canFetchRates) {
-                $this->_memoizeRates($order, $fingerprint, $rateData, $expiresAt);
+                $this->_memoizeRates($order, $fingerprint, $rateData, $expiresAt, $quoteFingerprint);
             }
 
             return $this->_createShippingMethodsFromData($rateData, $fromCache);
@@ -709,6 +757,21 @@ class Service extends Component
         ];
     }
 
+    private function _getChosenRates(Order $order, string $quoteFingerprint): array
+    {
+        if ($order->isCompleted || !$order->shippingMethodHandle) {
+            return [];
+        }
+
+        $cached = Craft::$app->getCache()->get(self::CHOSEN_RATES_PREFIX . $order->uid);
+
+        if (!is_array($cached) || ($cached['version'] ?? null) !== self::RATE_CACHE_VERSION || ($cached['quoteFingerprint'] ?? null) !== $quoteFingerprint || ($cached['shippingMethodHandle'] ?? null) !== $order->shippingMethodHandle || !is_array($cached['rates'] ?? null)) {
+            return [];
+        }
+
+        return $cached['rates'];
+    }
+
     /**
      * Whether the carrier couldn't be reached or had a problem of its own, rather than having no rates for the order or
      * rejecting the request, which asking again won't change.
@@ -726,13 +789,14 @@ class Service extends Component
         return false;
     }
 
-    private function _memoizeRates(Order $order, string $fingerprint, array $rates, int $expiresAt): void
+    private function _memoizeRates(Order $order, string $fingerprint, array $rates, int $expiresAt, ?string $quoteFingerprint = null): void
     {
         $this->_availableShippingMethods ??= new WeakMap();
         $this->_availableShippingMethods[$order] = [
             'fingerprint' => $fingerprint,
             'rates' => $rates,
             'expiresAt' => $expiresAt,
+            'quoteFingerprint' => $quoteFingerprint,
         ];
     }
 

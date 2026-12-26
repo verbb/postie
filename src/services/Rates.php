@@ -48,6 +48,8 @@ class Rates extends Component
         /** @var Order $order */
         $order = $event->sender;
 
+        Postie::$plugin->getService()->deleteChosenRates($order);
+
         // Did we have a cached shipping rate for Postie, set during the checkout?
         $cacheKey = 'postie-shipping-method:' . $order->uid;
         $shippingMethodData = Craft::$app->getCache()->get($cacheKey);
@@ -157,6 +159,10 @@ class Rates extends Component
         // Store the shipping method to cache, so we can pick it up when the order is completed
         $cacheKey = 'postie-shipping-method:' . $order->uid;
         Craft::$app->getCache()->set($cacheKey, Postie::$plugin->getService()->createShippingMethodData($shippingMethod));
+
+        if (!$order->isCompleted) {
+            Postie::$plugin->getService()->saveChosenRates($order);
+        }
     }
 
     public function getRateById(int $id): ?Rate

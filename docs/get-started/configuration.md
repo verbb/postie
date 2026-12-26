@@ -40,6 +40,8 @@ Whether to enable intelligent caching when fetching rates.
 **Type:** `int` · **Default:** `3600`
 
 How long, in seconds, a live carrier quote may be reused when the order and every input that affects the quote remain unchanged. The minimum value is `60`. Postie keeps a cached quote for each version of an order, and a changed address, line item, currency, store, provider configuration or other fingerprinted input causes Postie to fetch a fresh quote on an allowed route.
+
+Once a quote expires, the shipping method the customer already chose keeps its quoted price on every other route, such as your payment page, as long as those inputs are unchanged. The price is kept for up to 90 days, or until Craft's data caches are cleared. Opening the shipping page again fetches current rates.
 :::
 
 
