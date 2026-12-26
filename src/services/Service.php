@@ -512,8 +512,9 @@ class Service extends Component
     }
 
     /**
-     * A fingerprint without the order's email and custom fields, which carriers don't price. The fields with the customer's
-     * phone number, which carriers are sent, and anything added by the `modifyRateFingerprint` event are still included.
+     * A fingerprint without the order's email and custom fields, or the name on the address, which carriers don't price. The
+     * fields with the customer's phone number, which carriers are sent, and anything added by the `modifyRateFingerprint`
+     * event are still included.
      */
     private function _getQuoteFingerprint(array $fingerprintData, array $providers): string
     {
@@ -528,6 +529,10 @@ class Service extends Component
         $fingerprintData['order']['fields'] = array_intersect_key($orderFields, array_flip(array_filter($phoneFields)));
 
         unset($fingerprintData['order']['email']);
+
+        // Commerce titles an address by what it's used for, and changes that while saving an order whose billing address is
+        // the same as its shipping address. The full name is empty until the address is saved when it's given in parts.
+        unset($fingerprintData['destination']['title'], $fingerprintData['destination']['fullName']);
 
         return $this->_hashFingerprintData($fingerprintData);
     }
