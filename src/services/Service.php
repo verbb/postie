@@ -316,10 +316,13 @@ class Service extends Component
         /* @var Settings $settings */
         $settings = Postie::$plugin->getSettings();
 
+        $lockedShippingMethods = [];
+
         // Completed orders should keep the checkout rate locked, unless an admin is explicitly
         // recalculating the order in the control panel (RECALCULATION_MODE_ALL).
         if ($order->isCompleted && $order->getRecalculationMode() !== Order::RECALCULATION_MODE_ALL) {
             $shippingMethods = $this->getShippingMethodsForCompletedOrder($order);
+            $lockedShippingMethods = array_map(fn($shippingMethod) => [$shippingMethod, $shippingMethod->rate], $shippingMethods);
         } else {
             $shippingMethods = $this->_getShippingMethodsForActiveOrder($order, $settings);
         }
@@ -332,6 +335,11 @@ class Service extends Component
 
         if ($this->hasEventHandlers(self::EVENT_BEFORE_REGISTER_SHIPPING_METHODS)) {
             $this->trigger(self::EVENT_BEFORE_REGISTER_SHIPPING_METHODS, $modifyShippingMethodsEvent);
+        }
+
+        // A locked rate already has any change the event made at checkout, so don't let it be changed a second time
+        foreach ($lockedShippingMethods as [$shippingMethod, $rate]) {
+            $shippingMethod->rate = $rate;
         }
 
         foreach ($modifyShippingMethodsEvent->shippingMethods as $shippingMethod) {
