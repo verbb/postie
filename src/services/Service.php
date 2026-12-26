@@ -195,6 +195,11 @@ class Service extends Component
                 continue;
             }
 
+            // Tracking Only providers aren't used for quotes, even when they have what the carrier needs for them
+            if ($provider->getApiType() === $provider::API_TRACKING) {
+                continue;
+            }
+
             // Each provider packs the order with its own packing method, box sizes and weight limit, as it does for
             // labels, so it gets its own copy of the shipment. In one shared shipment, every carrier would be quoted on
             // the packages of whichever provider packed first.

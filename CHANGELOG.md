@@ -23,6 +23,7 @@
 - Fixed single box packing splitting some orders into two packages when they fit in one.
 - Fixed the weight of packages with many light items, where the parts of a gram were dropped from each item. Rates for these orders can be higher.
 - Fixed USPS orders to Puerto Rico and other US territories being packed to the international weight limit.
+- Fixed USPS providers set to Tracking Only still offering shipping methods at checkout.
 - Fixed shipping methods for a previous address or cart still being offered in the same request.
 - Fixed the order editor not offering Postie’s shipping methods for a cart without a current quote.
 - Fixed items made non-shippable for an order with Commerce’s `purchasableShippable` event being included in rates.
