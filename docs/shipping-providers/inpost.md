@@ -58,7 +58,7 @@ InPost returns the points nearest to the customer's postcode. You can pass these
 | `language` | The language for point descriptions, such as `en-GB`. |
 
 ```twig
-{% set pickupPoints = craft.postie.getPickupPoints('inPost', {
+{% set pickupPoints = craft.postie.getPickupPoints('inpost', {
     limit: 5,
     type: 'APM',
 }) %}

@@ -285,7 +285,7 @@ Event::on(ShippingMethod::class, ShippingMethod::EVENT_MODIFY_SHIPPING_RULE, fun
 
 ## Rate Events
 
-Postie saves the rate a customer selected when their order is completed, so it can be used to lodge shipments later.
+Postie saves the rate a customer selected when their order is completed, so it can be used to lodge shipments later. When a customer chooses a pickup point, Postie also saves a rate for their cart, with the point but no `service` or `rate`. Completing the order with that provider then updates the same rate, so `isNew` is `false`.
 
 ### The `beforeSaveRate` Event
 The event that is triggered before a rate is saved.

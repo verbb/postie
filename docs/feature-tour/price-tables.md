@@ -39,7 +39,7 @@ Like a provider's other settings, the price table can be set in your [configurat
 
 ```php
 'providers' => [
-    'postNL' => [
+    'postnl' => [
         'priceTable' => [
             ['service' => 'pakket', 'countries' => 'domestic', 'maxWeight' => 10, 'price' => 6.25],
             ['service' => 'pakket', 'countries' => 'BE DE', 'maxWeight' => 23, 'price' => 11.40, 'extraWeightPrice' => 0.5],

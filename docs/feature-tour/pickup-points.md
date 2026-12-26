@@ -84,7 +84,7 @@ const response = await fetch('/actions/postie/pickup-points/save', {
         'X-CSRF-Token': csrfToken,
     },
     body: JSON.stringify({
-        providerHandle: 'postNL',
+        providerHandle: 'postnl',
         pickupPointId: '204563',
     }),
 });

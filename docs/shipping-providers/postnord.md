@@ -50,7 +50,7 @@ PostNord returns the service points nearest to the customer's address. You can p
 | `typeId` | PostNord's service point type to limit the results to, such as `2` for parcel lockers. |
 
 ```twig
-{% set pickupPoints = craft.postie.getPickupPoints('postNord', {
+{% set pickupPoints = craft.postie.getPickupPoints('postnord', {
     limit: 5,
     agreementCountry: 'SE',
 }) %}
