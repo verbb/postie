@@ -452,10 +452,15 @@ class Service extends Component
         $providerConfigs = [];
 
         foreach ($providers as $provider) {
+            // Runtime overrides affect rates even though they must not be persisted to project config.
+            $config = Postie::$plugin->getProviders()->createProviderConfig($provider, includeOverrides: true);
+
+            // These are only used on the Rates Testing tab
+            unset($config['settings']['testingOriginAddress'], $config['settings']['testingDestinationAddress']);
+
             $providerConfigs[] = [
                 'handle' => $provider->handle,
-                // Runtime overrides affect rates even though they must not be persisted to project config.
-                'digest' => $this->_hashFingerprintData(Postie::$plugin->getProviders()->createProviderConfig($provider, includeOverrides: true), true),
+                'digest' => $this->_hashFingerprintData($config, true),
             ];
         }
 
