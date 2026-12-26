@@ -76,12 +76,19 @@ class Settings extends Model
             '/' . $request->getFullPath(),
         ]);
 
+        // Craft allows no CP trigger when the control panel has its own domain, so its URLs don't start with one
+        $cpTrigger = rtrim((string)Craft::$app->getConfig()->getGeneral()->cpTrigger, '/');
+
         foreach ($this->routesChecks as $url) {
+            if ($cpTrigger === '') {
+                $url = str_replace('/{cpTrigger}', '', $url);
+            }
+
             $url = str_replace([
                 '{cpTrigger}',
                 '{actionTrigger}',
             ], [
-                rtrim(Craft::$app->getConfig()->getGeneral()->cpTrigger, '/'),
+                $cpTrigger,
                 rtrim(Craft::$app->getConfig()->getGeneral()->actionTrigger, '/'),
             ], $url);
 

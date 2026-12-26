@@ -7,6 +7,7 @@
 
 ### Fixed
 - Fixed the selected shipping method being removed when a customer’s billing address is set to the same as their shipping address, or their address is saved again, away from the shipping page.
+- Fixed carts losing their shipping method when saved in a control panel that has its own domain and no `cpTrigger`.
 - Fixed an error on the order page after creating a shipment for a custom line item.
 - Fixed an error when opening an order, creating a shipment or getting a tracking status for a provider whose class can’t be found.
 - Fixed a provider’s rates staying unavailable for as long as rates are cached, when its carrier couldn’t be reached while other providers returned rates.
