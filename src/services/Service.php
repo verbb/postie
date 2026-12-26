@@ -386,6 +386,8 @@ class Service extends Component
 
         $providers = Postie::$plugin->getProviders()->getAllEnabledProviders();
         $fingerprintData = $this->_getRateFingerprintData($order, $providers);
+        $oldFingerprint = $this->_hashFingerprintData($fingerprintData);
+        $fingerprintData = $this->_removeUnsavedFingerprintData($fingerprintData);
         $fingerprint = $this->_hashFingerprintData($fingerprintData);
         $quoteFingerprint = $this->_getQuoteFingerprint($fingerprintData, $providers);
         $memoized = $this->_availableShippingMethods?->offsetExists($order) ? $this->_availableShippingMethods[$order] : null;
@@ -409,8 +411,8 @@ class Service extends Component
             // Carriers can't be contacted from other routes, so a quote is kept there unless something it was priced on
             // has changed. Order notes added on the payment page shouldn't drop the customer's shipping method.
             $cachedEntry = $this->_getCachedRateEntry($cacheKey, $fingerprint, $canFetchRates ? null : $quoteFingerprint)
-                // Quotes from before each version of an order had its own
-                ?? $this->_getCachedRateEntry(self::RATE_CACHE_PREFIX . $order->uid, $fingerprint, $canFetchRates ? null : $quoteFingerprint);
+                // Quotes cached before the update, when each order had one and more values were compared
+                ?? $this->_getCachedRateEntry(self::RATE_CACHE_PREFIX . $order->uid, $oldFingerprint);
 
             if ($cachedEntry !== null && (!$canFetchRates || $cachedEntry['retryAt'] > time())) {
                 $this->_memoizeRates($order, $fingerprint, $cachedEntry['rates'], $cachedEntry['expiresAt']);
@@ -617,6 +619,22 @@ class Service extends Component
         unset($fingerprintData['destination']['title'], $fingerprintData['destination']['fullName']);
 
         return $this->_hashFingerprintData($fingerprintData);
+    }
+
+    /**
+     * Leaves out values that Commerce fills in or changes while it saves an order, and that carriers don't price. Otherwise
+     * the order stops matching rates fetched earlier in the same request, and the carriers are asked for them again.
+     */
+    private function _removeUnsavedFingerprintData(array $fingerprintData): array
+    {
+        unset($fingerprintData['destination']['title'], $fingerprintData['destination']['fullName']);
+
+        // The item's UID identifies it, and is there from the start
+        foreach (array_keys($fingerprintData['order']['lineItems'] ?? []) as $key) {
+            unset($fingerprintData['order']['lineItems'][$key]['id']);
+        }
+
+        return $fingerprintData;
     }
 
     private function _normalizeFingerprintValue(mixed $value, bool $parseEnv = false): mixed

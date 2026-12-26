@@ -239,6 +239,8 @@ The event that is triggered before Postie creates the private fingerprint used t
 
 Add any of the order's custom fields, its email, its totals, or the shipping address's name, suburb (`dependentLocality`), sorting code, coordinates or tax ID, if your rates depend on them. On routes where Postie can't contact a carrier, a cached quote stays available when only those change, so order notes added on your payment page don't remove the customer's shipping method.
 
+Postie leaves out line item IDs, and the title and full name on the shipping address, on every route, because Commerce changes them while it saves an order. Add the customer's name under your own key if your rates depend on it.
+
 Do not add secrets as array keys or log the fingerprint data. Postie hashes the complete data structure before using it for cache matching.
 
 ```php
