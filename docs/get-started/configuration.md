@@ -31,6 +31,8 @@ If you wish to customise the plugin name.
 **Type:** `bool` · **Default:** `true`
 
 Whether to enable intelligent caching when fetching rates.
+
+When this is off, Postie asks your carriers for rates every time it needs them on a route that can fetch them, such as your shipping page. On every other route, such as your payment page, the shipping method the customer already chose keeps its quoted price, as described in [`rateCacheDuration`](#ratecacheduration).
 :::
 
 
