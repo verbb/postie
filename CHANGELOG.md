@@ -18,6 +18,7 @@
 - Fixed a provider’s rates staying unavailable for as long as rates are cached, when its carrier couldn’t be reached while other providers returned rates.
 - Fixed slow checkouts when a discount removes shipping costs for matching items and has an order condition formula.
 - Fixed carriers being asked for the same rates twice when a cart is saved with a new item, or with an address given as a first and last name.
+- Fixed “Pack items individually” packing several small items together when an order also has a larger item. Carriers are now asked to price every item’s package, so rates for these orders can be higher.
 - Fixed shipping methods for a previous address or cart still being offered in the same request.
 - Fixed the order editor not offering Postie’s shipping methods for a cart without a current quote.
 - Fixed items made non-shippable for an order with Commerce’s `purchasableShippable` event being included in rates.

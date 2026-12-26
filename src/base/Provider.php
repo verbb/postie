@@ -9,6 +9,7 @@ use verbb\postie\helpers\PostieHelper;
 use verbb\postie\helpers\ShippyHelper;
 use verbb\postie\helpers\TestingHelper;
 use verbb\postie\models\Box;
+use verbb\postie\models\IndividualItem;
 use verbb\postie\models\Item;
 use verbb\postie\models\PackedBoxes;
 use verbb\postie\records\Provider as ProviderRecord;
@@ -999,7 +1000,10 @@ abstract class Provider extends SavableComponent implements ProviderInterface
             return false;
         }
 
-        return new Item([
+        // A box fitted to a large item can also hold several small ones, so keep each item on its own
+        $itemClass = $this->getPackingMethod() === self::PACKING_PER_ITEM ? IndividualItem::class : Item::class;
+
+        return new $itemClass([
             'description' => "Item {$lineItem->id}",
             'width' => $dimensions['width'],
             'length' => $dimensions['length'],
@@ -1115,8 +1119,36 @@ abstract class Provider extends SavableComponent implements ProviderInterface
             }
         }
 
+        // Each item's box is already known when packing individually, and the packer is slow to work that out for a mixed
+        // order. Only a packer that a `beforePackOrder` handler has swapped in needs to pack them itself.
+        $packIndividually = $this->getPackingMethod() === self::PACKING_PER_ITEM;
+        $useIndividualBoxes = $packIndividually && $packer::class === InfalliblePacker::class;
+        $individualBoxes = [];
+
+        if ($useIndividualBoxes) {
+            foreach ($lineItems as $lineItem) {
+                $box = $this->getBoxFromLineItem($lineItem);
+
+                for ($i = 0; $i < $lineItem->qty; $i++) {
+                    if (!$boxItem = $this->getBoxItemFromLineItem($lineItem)) {
+                        continue;
+                    }
+
+                    if ($box) {
+                        $packedItemList = new PackedItemList();
+                        $packedItemList->insert(new PackedItem($boxItem, 0, 0, 0, $boxItem->getWidth(), $boxItem->getLength(), $boxItem->getDepth()));
+
+                        $individualBoxes[] = new PackedBox($box, $packedItemList);
+                    } else {
+                        // A custom provider might not give an item a box, so it gets an extra box below
+                        $packer->addItem($boxItem, 1);
+                    }
+                }
+            }
+        }
+
         // If packing boxes individually, create boxes exactly the same size as each item
-        if ($this->getPackingMethod() === self::PACKING_PER_ITEM) {
+        if ($packIndividually && !$useIndividualBoxes) {
             foreach ($lineItems as $lineItem) {
                 // Don't forget to factor in quantities
                 for ($i = 0; $i < $lineItem->qty; $i++) {
@@ -1164,6 +1196,10 @@ abstract class Provider extends SavableComponent implements ProviderInterface
 
         // Get a collection of packed boxes
         $packedBoxes = $packer->pack();
+
+        foreach ($individualBoxes as $individualBox) {
+            $packedBoxes->insert($individualBox);
+        }
 
         // Any unpacked items need to be re-packed with their own individual boxes. This is to ensure that no
         // large items get left behind in shipping calculations. Only `InfalliblePacker` keeps unpacked items, and
