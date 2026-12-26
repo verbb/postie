@@ -6,8 +6,10 @@ use craft\elements\Address;
 use craft\helpers\ArrayHelper;
 
 use craft\commerce\Plugin as Commerce;
+use craft\commerce\adjusters\Shipping;
 use craft\commerce\elements\Order;
 use craft\commerce\enums\LineItemType;
+use craft\commerce\models\Discount;
 use craft\commerce\models\LineItem;
 
 class PostieHelper
@@ -116,13 +118,14 @@ class PostieHelper
         $items = [];
         $discounts = Commerce::getInstance()->getDiscounts()->getAllActiveDiscounts($order);
         $hasLineItemLevelShippingRelatedDiscounts = (bool)ArrayHelper::firstWhere($discounts, 'hasFreeShippingForMatchingItems', true, false);
+        $adjustmentsBeforeShipping = $hasLineItemLevelShippingRelatedDiscounts ? self::_getAdjustmentsBeforeShipping($order) : [];
 
         foreach ($order->getLineItems() as $item) {
             $hasFreeShippingFromDiscount = false;
 
             if ($hasLineItemLevelShippingRelatedDiscounts) {
                 foreach ($discounts as $discount) {
-                    $matchedLineItem = Commerce::getInstance()->getDiscounts()->matchLineItem($item, $discount, true);
+                    $matchedLineItem = self::_matchDiscount($order, $item, $discount, $adjustmentsBeforeShipping);
 
                     if ($discount->hasFreeShippingForMatchingItems && $matchedLineItem) {
                         $hasFreeShippingFromDiscount = true;
@@ -158,5 +161,49 @@ class PostieHelper
         }
 
         return $items;
+    }
+
+
+    // Private Methods
+    // =========================================================================
+
+    /**
+     * Returns the adjustments an order has when Commerce works out its shipping. That's none by default, as Commerce runs its
+     * Shipping adjuster first, but sites can change the order.
+     */
+    private static function _getAdjustmentsBeforeShipping(Order $order): array
+    {
+        $types = [];
+
+        foreach (Commerce::getInstance()->getOrderAdjustments()->getAdjusters() as $adjuster) {
+            if (is_a($adjuster, Shipping::class, true)) {
+                break;
+            }
+
+            $constant = (is_object($adjuster) ? $adjuster::class : $adjuster) . '::ADJUSTMENT_TYPE';
+
+            if (defined($constant)) {
+                $types[] = constant($constant);
+            }
+        }
+
+        return array_filter($order->getAdjustments(), fn($adjustment) => in_array($adjustment->type, $types, true));
+    }
+
+    /**
+     * Matches a discount against a line item with only the given adjustments on the order. Otherwise, the shipping cost could
+     * take the order over a discount's minimum total and change which items ship free.
+     */
+    private static function _matchDiscount(Order $order, LineItem $lineItem, Discount $discount, array $adjustments): bool
+    {
+        $orderAdjustments = $order->getAdjustments();
+
+        try {
+            $order->setAdjustments($adjustments);
+
+            return Commerce::getInstance()->getDiscounts()->matchLineItem($lineItem, $discount, true);
+        } finally {
+            $order->setAdjustments($orderAdjustments);
+        }
     }
 }
