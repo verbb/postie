@@ -6,6 +6,7 @@ use craft\db\Migration;
 
 use craft\commerce\Plugin as Commerce;
 use craft\commerce\models\OrderStatus;
+use craft\commerce\services\OrderStatuses;
 
 class Install extends Migration
 {
@@ -137,9 +138,28 @@ class Install extends Migration
             ]),
         ];
 
+        // When Postie is installed from another environment's project config, use the statuses from there. With the same UIDs,
+        // applying the rest of the changes updates them, rather than adding a second pair that nothing can remove.
+        $projectConfig = Craft::$app->getProjectConfig();
+        $isInProjectConfig = $projectConfig->get('plugins.postie', true) !== null;
+        $incomingStatuses = $projectConfig->get(OrderStatuses::CONFIG_STATUSES_KEY, true) ?? [];
+
         foreach ($statuses as $status) {
-            if (!$orderStatusService->getOrderStatusByHandle($status->handle)) {
+            if ($orderStatusService->getOrderStatusByHandle($status->handle)) {
+                continue;
+            }
+
+            if (!$isInProjectConfig) {
                 $orderStatusService->saveOrderStatus($status, []);
+
+                continue;
+            }
+
+            foreach ($incomingStatuses as $uid => $config) {
+                if (($config['handle'] ?? null) === $status->handle && ($config['store'] ?? null) === $status->getStore()->uid) {
+                    // Its emails might not be here yet, and are added when the changes are applied
+                    $projectConfig->set(OrderStatuses::CONFIG_STATUSES_KEY . ".$uid", ['default' => false, 'emails' => []] + $config);
+                }
             }
         }
     }
