@@ -15,6 +15,8 @@ Postie accepts a collection of tracking numbers to query against the provider of
 {% endfor %}
 ```
 
+To link to the carrier's own tracking page, use `trackingStatus.carrier.getTrackingUrl(trackingStatus.trackingNumber)`.
+
 Here, we pass in an array of tracking numbers and output the result. The `trackingStatuses` variable here will contain an array of `verbb\shippy\models\Tracking` objects containing information about the tracking status.
 
 For example, this might produce the following value for `trackingStatuses`:
@@ -25,7 +27,6 @@ For example, this might produce the following value for `trackingStatuses`:
         carrier: verbb\shippy\carriers\AustraliaPost,
         trackingNumber: '7XXXXXXXXXX',
         status: 'delivered',
-        trackingUrl: 'https://auspost.com.au/mypost/beta/track/details/7XXXXXXXXXX',
         signedBy: 'Josh Crawford',
         weight: 2,
         weightUnit: 'kg',
