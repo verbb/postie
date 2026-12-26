@@ -401,12 +401,16 @@ class Service extends Component
         }
 
         $canFetchRates = !$settings->getEnableRouteCheck() || $settings->hasMatchedRoute();
-        $cacheKey = $order->uid ? self::RATE_CACHE_PREFIX . $order->uid : null;
+        // Keep a quote for each version of the order, so changes staff try in the order editor without saving, for example,
+        // don't replace the quote for the customer's cart
+        $cacheKey = $order->uid ? self::RATE_CACHE_PREFIX . $order->uid . ':' . $quoteFingerprint : null;
 
         if ($settings->getEnableCaching() && $cacheKey) {
             // Carriers can't be contacted from other routes, so a quote is kept there unless something it was priced on
             // has changed. Order notes added on the payment page shouldn't drop the customer's shipping method.
-            $cachedEntry = $this->_getCachedRateEntry($cacheKey, $fingerprint, $canFetchRates ? null : $quoteFingerprint);
+            $cachedEntry = $this->_getCachedRateEntry($cacheKey, $fingerprint, $canFetchRates ? null : $quoteFingerprint)
+                // Quotes from before each version of an order had its own
+                ?? $this->_getCachedRateEntry(self::RATE_CACHE_PREFIX . $order->uid, $fingerprint, $canFetchRates ? null : $quoteFingerprint);
 
             if ($cachedEntry !== null && (!$canFetchRates || $cachedEntry['retryAt'] > time())) {
                 $this->_memoizeRates($order, $fingerprint, $cachedEntry['rates'], $cachedEntry['expiresAt']);
