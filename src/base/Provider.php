@@ -349,9 +349,10 @@ abstract class Provider extends SavableComponent implements ProviderInterface
         return $this->_enabled;
     }
 
-    public function setEnabled(bool|string $name): void
+    public function setEnabled(bool|string|null $name): void
     {
-        $this->_enabled = $name;
+        // An env variable that isn't defined is `null` in a config file, and uses the default as an `'$VAR'` value does
+        $this->_enabled = $name ?? true;
     }
 
     public function isProduction(bool $parse = true): bool|string
@@ -365,9 +366,10 @@ abstract class Provider extends SavableComponent implements ProviderInterface
         return $this->_isProduction;
     }
 
-    public function setIsProduction(bool|string $name): void
+    public function setIsProduction(bool|string|null $name): void
     {
-        $this->_isProduction = $name;
+        // An env variable that isn't defined is `null` in a config file, and uses the default as an `'$VAR'` value does
+        $this->_isProduction = $name ?? false;
     }
 
     public function getApiType(): ?string

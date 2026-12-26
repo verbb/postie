@@ -188,23 +188,24 @@ class FedExFreight extends FedEx
         $config['freightClass'] = $this->freightClass ?: null;
         $config['subPackagingType'] = $this->subPackagingType ?: null;
 
-        // Format address information. Shippy needs a string for the optional second line, even when it's blank.
+        // Format address information. Shippy needs strings, even for the optional second line or an env variable that isn't
+        // defined, which would otherwise stop every provider's rates.
         $config['billing'] = new Address([
-            'street1' => $this->getFreightBillingStreetAddress(),
+            'street1' => (string)$this->getFreightBillingStreetAddress(),
             'street2' => (string)$this->getFreightBillingStreetAddress2(),
-            'city' => $this->getFreightBillingCity(),
-            'stateProvince' => $this->getFreightBillingStateCode(),
-            'postalCode' => $this->getFreightBillingZipcode(),
-            'countryCode' => $this->getFreightBillingCountryCode(),
+            'city' => (string)$this->getFreightBillingCity(),
+            'stateProvince' => (string)$this->getFreightBillingStateCode(),
+            'postalCode' => (string)$this->getFreightBillingZipcode(),
+            'countryCode' => (string)$this->getFreightBillingCountryCode(),
         ]);
 
         $config['shipper'] = new Address([
-            'street1' => $this->getFreightShipperStreetAddress(),
+            'street1' => (string)$this->getFreightShipperStreetAddress(),
             'street2' => (string)$this->getFreightShipperStreetAddress2(),
-            'city' => $this->getFreightShipperCity(),
-            'stateProvince' => $this->getFreightShipperStateCode(),
-            'postalCode' => $this->getFreightShipperZipcode(),
-            'countryCode' => $this->getFreightShipperCountryCode(),
+            'city' => (string)$this->getFreightShipperCity(),
+            'stateProvince' => (string)$this->getFreightShipperStateCode(),
+            'postalCode' => (string)$this->getFreightShipperZipcode(),
+            'countryCode' => (string)$this->getFreightShipperCountryCode(),
         ]);
 
         return $config;

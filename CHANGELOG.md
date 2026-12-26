@@ -60,6 +60,7 @@
 - Fixed the markup being added again each time `ShippingRule::getBaseRate()` is called.
 - Fixed price changes made in `beforeRegisterShippingMethods` being applied again to completed orders.
 - Fixed an error when saving a provider or testing its rates on servers with PHP’s default `max_input_vars` limit.
+- Fixed an undefined environment variable in one provider’s `enabled` or `isProduction` config, or its FedEx Freight addresses, stopping every provider’s rates.
 
 ## 5.3.0 - 2026-12-19
 
