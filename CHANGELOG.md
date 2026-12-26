@@ -21,6 +21,7 @@
 - Fixed a pickup point being shown for DHL Parcel Germany orders that are delivered to the customer’s address.
 - Fixed bpost labels missing the box number of the customer’s pickup point.
 - Fixed saving a provider removing its stored settings that are overridden in `config/postie.php`.
+- Fixed 404 errors for shipping method settings when a provider’s handle has a hyphen or space, or starts with a number.
 
 ## 5.3.0 - 2026-12-19
 
