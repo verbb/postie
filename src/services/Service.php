@@ -598,6 +598,11 @@ class Service extends Component
             unset($fingerprintData['order']['lineItems'][$key]['sku'], $fingerprintData['order']['lineItems'][$key]['description']);
         }
 
+        // Commerce loads an order's items newest first, but the order editor adds new ones to the end
+        if (is_array($fingerprintData['order']['lineItems'] ?? null)) {
+            usort($fingerprintData['order']['lineItems'], fn($a, $b) => ($a['uid'] ?? '') <=> ($b['uid'] ?? ''));
+        }
+
         $orderFields = $fingerprintData['order']['fields'] ?? [];
         $fingerprintData['order']['fields'] = array_intersect_key($orderFields, array_flip(array_filter($phoneFields)));
 
