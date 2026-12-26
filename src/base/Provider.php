@@ -577,6 +577,19 @@ abstract class Provider extends SavableComponent implements ProviderInterface
     }
 
     /**
+     * Whether an order using a service can be delivered to a pickup point. Carriers with services just for pickup points
+     * deliver their other services to the customer's address.
+     */
+    public function canDeliverToPickupPoint(Order $order, string $serviceCode): bool
+    {
+        if (!static::supportsPickupPoints()) {
+            return false;
+        }
+
+        return !static::getCarrierClass()::getPickupPointServiceCodes() || $this->isPickupPointService($serviceCode);
+    }
+
+    /**
      * Looks up the carrier's pickup points near an address. Options are passed to the carrier, such as `limit`.
      */
     public function getPickupPoints(ShippyAddress $address, array $options = []): PickupPointResponse
@@ -903,7 +916,7 @@ abstract class Provider extends SavableComponent implements ProviderInterface
      */
     protected function getPickupPointForLabel(Order $order, string $serviceCode): ?PickupPoint
     {
-        return Postie::$plugin->getPickupPoints()->getPickupPointForOrder($order, $this);
+        return Postie::$plugin->getPickupPoints()->getPickupPointForOrder($order, $this, $serviceCode);
     }
 
     protected function getLineItemDimensions(LineItem $lineItem): array|bool

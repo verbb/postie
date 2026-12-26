@@ -126,9 +126,10 @@ class PickupPoints extends Component
 
     /**
      * The pickup point chosen for the order with a provider, if any. A carrier's pickup services can each deliver to
-     * different points, so one chosen for another of them doesn't count.
+     * different points, so one chosen for another of them doesn't count, and neither does one the service can't deliver to.
+     * The service is the one in the order's stored rate, or else its shipping method, unless another is given.
      */
-    public function getPickupPointForOrder(Order $order, ProviderInterface $provider): ?PickupPoint
+    public function getPickupPointForOrder(Order $order, ProviderInterface $provider, ?string $serviceCode = null): ?PickupPoint
     {
         if (!$order->id || !$provider->handle) {
             return null;
@@ -142,10 +143,16 @@ class PickupPoints extends Component
                 continue;
             }
 
-            $chosenFor = $rate->getPickupPointServiceCode();
-            $serviceCode = $this->_getPickupPointServiceCode($order, $provider);
+            $pointServiceCode = $serviceCode ?? ($rate->service ?: (string)$order->shippingMethodHandle);
 
-            return $chosenFor && $serviceCode && $chosenFor !== $serviceCode ? null : $pickupPoint;
+            if (!$this->_canUsePickupPoint($order, $provider, $pointServiceCode, $serviceCode !== null)) {
+                return null;
+            }
+
+            $chosenFor = $rate->getPickupPointServiceCode();
+            $pickupServiceCode = $this->_getPickupPointServiceCode($pointServiceCode, $provider);
+
+            return $chosenFor && $pickupServiceCode && $chosenFor !== $pickupServiceCode ? null : $pickupPoint;
         }
 
         return null;
@@ -170,7 +177,7 @@ class PickupPoints extends Component
         ]);
 
         $rate->pickupPoint = $pickupPoint ? array_merge(PickupPointHelper::toArray($pickupPoint), [
-            'serviceCode' => $this->_getPickupPointServiceCode($order, $provider),
+            'serviceCode' => $this->_getPickupPointServiceCode((string)$order->shippingMethodHandle, $provider),
         ]) : null;
 
         return $ratesService->saveRate($rate);
@@ -274,13 +281,34 @@ class PickupPoints extends Component
     // =========================================================================
 
     /**
-     * The order's shipping method, when it's one of the provider's services just for pickup points.
+     * Whether a pickup point applies to an order using a service. An order's shipping method may not be one of the
+     * provider's services, which says nothing about its point, unless it's the service a label is for.
      */
-    private function _getPickupPointServiceCode(Order $order, ProviderInterface $provider): ?string
+    private function _canUsePickupPoint(Order $order, ProviderInterface $provider, string $serviceCode, bool $isLabelService): bool
     {
         /* @var Provider $provider */
-        $serviceCode = (string)$order->shippingMethodHandle;
+        if (!$provider::supportsPickupPoints()) {
+            return true;
+        }
 
+        if (!$isLabelService) {
+            // A customer can choose a point before they switch to the pickup service it's for
+            $isUndecided = !$order->isCompleted && $provider::getCarrierClass()::getPickupPointServiceCodes();
+
+            if ($isUndecided || !isset($provider::getServiceList()[$serviceCode])) {
+                return true;
+            }
+        }
+
+        return $provider->canDeliverToPickupPoint($order, $serviceCode);
+    }
+
+    /**
+     * The service, when it's one of the provider's services just for pickup points.
+     */
+    private function _getPickupPointServiceCode(string $serviceCode, ProviderInterface $provider): ?string
+    {
+        /* @var Provider $provider */
         return $serviceCode !== '' && $provider->isPickupPointService($serviceCode) ? $serviceCode : null;
     }
 

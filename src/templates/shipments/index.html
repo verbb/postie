@@ -10,7 +10,8 @@
 
 <div id="shipmentsTab" class="hidden">
     {% if rate %}
-        {% set pickupPoint = rate.getPickupPoint() %}
+        {# Show the point the next label is sent with. A deleted provider can't create one, so show the point it had. #}
+        {% set pickupPoint = rate.provider ? craft.postie.getPickupPoint(rate.providerHandle, order, rate.service) : rate.getPickupPoint() %}
 
         {% if pickupPoint %}
             {% set pickupAddress = pickupPoint.address %}

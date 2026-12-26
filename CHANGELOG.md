@@ -9,6 +9,9 @@
 - Fixed the selected shipping method being removed when a customer’s billing address is set to the same as their shipping address, or their address is saved again, away from the shipping page.
 - Fixed a provider’s rates staying unavailable for as long as rates are cached, when its carrier couldn’t be reached while other providers returned rates.
 - Fixed shipping methods for a previous address or cart still being offered in the same request.
+- Fixed a pickup point being sent with a home delivery label after a completed order’s shipping method is changed.
+- Fixed the rest of a partly shipped pickup order not being shippable after its shipping method is changed to the carrier’s other pickup service.
+- Fixed a pickup point being shown for DHL Parcel Germany orders that are delivered to the customer’s address.
 
 ## 5.3.0 - 2026-12-19
 

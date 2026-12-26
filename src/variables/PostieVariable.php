@@ -63,9 +63,10 @@ class PostieVariable
     }
 
     /**
-     * The pickup point the customer chose for the provider, defaulting to the current cart.
+     * The pickup point the customer chose for the provider, defaulting to the current cart. A service can be given to
+     * get the point its labels are sent with, if any.
      */
-    public function getPickupPoint(string $providerHandle, ?Order $order = null): ?PickupPoint
+    public function getPickupPoint(string $providerHandle, ?Order $order = null, ?string $serviceCode = null): ?PickupPoint
     {
         $provider = Postie::$plugin->getProviders()->getProviderByHandle($providerHandle);
         $order ??= Commerce::getInstance()->getCarts()->getCart();
@@ -74,7 +75,7 @@ class PostieVariable
             return null;
         }
 
-        return Postie::$plugin->getPickupPoints()->getPickupPointForOrder($order, $provider);
+        return Postie::$plugin->getPickupPoints()->getPickupPointForOrder($order, $provider, $serviceCode);
     }
 
     /**

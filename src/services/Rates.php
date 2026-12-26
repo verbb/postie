@@ -79,7 +79,7 @@ class Rates extends Component
             $rate->rate = (float)($shippingMethodData['rate'] ?? 0);
             $rate->service = $serviceCode;
             $rate->response = is_array($shippingMethodData['rateOptions'] ?? null) ? $shippingMethodData['rateOptions'] : [];
-            $this->_clearPickupPointForService($rate);
+            $this->_clearPickupPointForService($rate, $order);
 
             if (!$this->saveRate($rate)) {
                 Postie::error('Unable to save rate for order {id}: “{errors}”.', [
@@ -320,8 +320,11 @@ class Rates extends Component
 
             $shippingMethodData = Postie::$plugin->getService()->createShippingMethodData($shippingMethod);
 
+            // An order completed with a Commerce shipping method can still have a pickup point waiting in a rate with no service
+            $pendingRate = $this->getPendingRateForOrder($order->id, $shippingMethodData['providerHandle']);
+
             // Orders keep one rate, so update the latest in place and remove any others
-            $rate = array_pop($rates) ?? new Rate();
+            $rate = array_pop($rates) ?? $pendingRate ?? new Rate();
 
             foreach ($rates as $otherRate) {
                 $this->deleteRate($otherRate);
@@ -332,18 +335,24 @@ class Rates extends Component
                 $rate->pickupPoint = null;
             }
 
+            if ($pendingRate?->pickupPoint) {
+                $rate->pickupPoint = $pendingRate->pickupPoint;
+            }
+
             $rate->orderId = $order->id;
             $rate->providerHandle = $shippingMethodData['providerHandle'];
             $rate->rate = (float)($shippingMethodData['rate'] ?? 0);
             $rate->service = $shippingMethodData['serviceCode'];
             $rate->response = is_array($shippingMethodData['rateOptions'] ?? null) ? $shippingMethodData['rateOptions'] : [];
-            $this->_clearPickupPointForService($rate);
+            $this->_clearPickupPointForService($rate, $order);
 
             if (!$this->saveRate($rate)) {
                 Postie::error('Unable to save rate for order {id}: “{errors}”.', [
                     'id' => $order->id,
                     'errors' => Json::encode($rate->getErrors()),
                 ]);
+            } else {
+                $this->deletePendingRatesForOrder($order->id);
             }
         } catch (Throwable $e) {
             Postie::error('Unable to update Postie shipping rate for order {id}: “{message}” {file}:{line}', [
@@ -388,14 +397,14 @@ class Rates extends Component
     }
 
     /**
-     * Carriers with services just for pickup points deliver other services to the customer's address, so a point chosen
-     * before switching to one of those mustn't be sent with its labels.
+     * A pickup point chosen before switching to a service that delivers to the customer's address mustn't be shown with the
+     * order or sent with its labels.
      */
-    private function _clearPickupPointForService(Rate $rate): void
+    private function _clearPickupPointForService(Rate $rate, Order $order): void
     {
         $provider = Postie::$plugin->getProviders()->getProviderByHandle((string)$rate->providerHandle);
 
-        if ($rate->pickupPoint && $provider && $provider::supportsPickupPoints() && $provider::getCarrierClass()::getPickupPointServiceCodes() && !$provider->isPickupPointService((string)$rate->service)) {
+        if ($rate->pickupPoint && $provider && $provider::supportsPickupPoints() && !$provider->canDeliverToPickupPoint($order, (string)$rate->service)) {
             $rate->pickupPoint = null;
         }
     }
