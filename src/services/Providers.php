@@ -150,7 +150,17 @@ class Providers extends Component
                 $overrides += $this->getProviderOverrides($handle);
             }
 
-            $settings = array_diff_key($settings, $overrides);
+            // Another carrier's settings don't apply once the provider's carrier is changed
+            $storedSettings = ($storedConfig['type'] ?? null) === get_class($provider) ? Json::decodeIfJson($storedConfig['settings']) : null;
+
+            // Keep the stored values of overridden settings, as other environments may not override them
+            foreach (array_keys(array_intersect_key($settings, $overrides)) as $key) {
+                if (is_array($storedSettings) && array_key_exists($key, $storedSettings)) {
+                    $settings[$key] = $storedSettings[$key];
+                } else {
+                    unset($settings[$key]);
+                }
+            }
         }
 
         $config = [

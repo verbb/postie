@@ -20,6 +20,7 @@
 - Fixed the rest of a partly shipped pickup order not being shippable after its shipping method is changed to the carrier’s other pickup service.
 - Fixed a pickup point being shown for DHL Parcel Germany orders that are delivered to the customer’s address.
 - Fixed bpost labels missing the box number of the customer’s pickup point.
+- Fixed saving a provider removing its stored settings that are overridden in `config/postie.php`.
 
 ## 5.3.0 - 2026-12-19
 
