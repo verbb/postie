@@ -214,6 +214,8 @@ abstract class Provider extends SavableComponent implements ProviderInterface
     {
         $rules = parent::defineRules();
 
+        $rules[] = [['name'], 'required'];
+
         // Shipments, rates and config overrides refer to a provider by its handle, which the database keeps unique.
         // A new provider can reuse a deleted provider's handle, as `Providers::handleChangedProvider()` takes over its row.
         $rules[] = [['handle'], 'required'];
