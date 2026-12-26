@@ -91,6 +91,11 @@ class ShipmentsController extends Controller
             return $this->asFailure($this->_getErrorMessage($shipment));
         }
 
+        // The page reloads after a shipment is created, so show anything that went wrong afterwards then
+        if ($shipment->hasErrors()) {
+            $this->setFailFlash($this->_getErrorMessage($shipment));
+        }
+
         return $this->asJson(['success' => true]);
     }
 

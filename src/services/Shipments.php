@@ -310,7 +310,16 @@ class Shipments extends Component
         if ($orderStatus) {
             $order->orderStatusId = $orderStatus->id;
 
-            Craft::$app->getElements()->saveElement($order);
+            // The shipment has been made either way, so say why the status is still the old one rather than fail
+            if (!Craft::$app->getElements()->saveElement($order)) {
+                $shipment->addError('orderId', "The shipment was created, but the order’s status couldn’t be changed to “{$orderStatus->name}”.");
+                $shipment->addErrors(['orderId' => $order->getErrorSummary(true)]);
+
+                Postie::error('Unable to change the status of order {id} after creating a shipment: “{errors}”.', [
+                    'id' => $order->id,
+                    'errors' => Json::encode($order->getErrors()),
+                ]);
+            }
         }
 
         return true;
