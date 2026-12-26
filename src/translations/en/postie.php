@@ -457,6 +457,7 @@ return [
   'Restrict Shipping Methods' => 'Restrict Shipping Methods',
   'Retail' => 'Retail',
   'Review products' => 'Review products',
+  'Row {row}: Enter a price above 0, as carriers’ rates of 0 aren’t offered. For free shipping, add a shipping method in Commerce.' => 'Row {row}: Enter a price above 0, as carriers’ rates of 0 aren’t offered. For free shipping, add a shipping method in Commerce.',
   'Row {row}: Enter a two-letter country code and a numeric carrier ID.' => 'Row {row}: Enter a two-letter country code and a numeric carrier ID.',
   'Row {row}: {message}' => 'Row {row}: {message}',
   'Royal Mail' => 'Royal Mail',

@@ -71,7 +71,10 @@ class ShippingMethodsController extends Controller
         ]);
 
         if (!Postie::$plugin->getProviders()->saveProvider($provider)) {
-            $this->setFailFlash(Craft::t('postie', 'Couldn’t save shipping method.'));
+            // The whole provider is validated, so the problem may be on another page, such as its price table
+            $errors = $provider->getFirstErrors();
+
+            $this->setFailFlash(implode(' ', array_filter([Craft::t('postie', 'Couldn’t save shipping method.'), reset($errors)])));
 
             return null;
         }

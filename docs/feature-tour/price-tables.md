@@ -18,7 +18,7 @@ Postie prices each package in an order separately, at the cheapest row for the s
 
 When the table has any prices, it replaces the provider's own prices completely. A service with no rows isn't offered, and neither is a service with a package the table doesn't cover, such as a 6kg package to Germany in the table above, as it can't carry the whole order. A provider with an empty table goes back to its own prices.
 
-Enter prices in your store's currency, as Postie adds them to the order as they are. The provider's **Markup Rate** still applies on top of prices from the table.
+Enter prices in your store's currency, as Postie adds them to the order as they are. A row can't have a price of 0, unless it has a price per extra kilogram. Even then, the service isn't offered when the total is 0, such as for one package within that row's **Max Weight**. To offer free shipping, add a shipping method in Commerce instead. The provider's **Markup Rate** still applies on top of prices from the table.
 
 ## Importing and Exporting CSV
 Rate cards often arrive as spreadsheets, so you can import a price table from a CSV file and export it again. Click **Import CSV** below the table and choose your file. The imported prices replace the table's rows, and they're saved when you save the provider. Click **Export CSV** to download the table as it's currently entered, including any changes you haven't saved.

@@ -293,9 +293,23 @@ abstract class Provider extends SavableComponent implements ProviderInterface
     public function validatePriceTable($attribute, $params, $validator): void
     {
         try {
-            $this->createPriceTable($this->getPriceTableRows());
+            $rows = $this->createPriceTable($this->getPriceTableRows())->getRows();
         } catch (InvalidArgumentException $e) {
             $this->addError($attribute, $e->getMessage());
+
+            return;
+        }
+
+        // Shippy leaves out rates of 0, so the service would never be offered. Only checked when saving, so a table that
+        // already has one keeps its other prices.
+        foreach (array_values($rows) as $index => $row) {
+            if (!$row->getPrice() && !$row->getExtraWeightPrice()) {
+                $this->addError($attribute, Craft::t('postie', 'Row {row}: Enter a price above 0, as carriers’ rates of 0 aren’t offered. For free shipping, add a shipping method in Commerce.', [
+                    'row' => $index + 1,
+                ]));
+
+                return;
+            }
         }
     }
 

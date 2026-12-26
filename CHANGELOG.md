@@ -61,6 +61,8 @@
 - Fixed price changes made in `beforeRegisterShippingMethods` being applied again to completed orders.
 - Fixed an error when saving a provider or testing its rates on servers with PHP’s default `max_input_vars` limit.
 - Fixed an undefined environment variable in one provider’s `enabled` or `isProduction` config, or its FedEx Freight addresses, stopping every provider’s rates.
+- Fixed a price of 0 saving in a price table without an error, when the service is never offered at that price.
+- Fixed no reason being given when a shipping method can’t be saved because of another problem with its provider’s settings.
 
 ## 5.3.0 - 2026-12-19
 
