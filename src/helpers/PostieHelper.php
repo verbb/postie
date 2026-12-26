@@ -139,9 +139,9 @@ class PostieHelper
             } else {
                 if ($purchasable = $item->getPurchasable()) {
                     $freeShippingFlagOnProduct = $purchasable->hasFreeShipping();
-                    $shippable = Commerce::getInstance()->getPurchasables()->isPurchasableShippable($purchasable);
 
-                    if (!$freeShippingFlagOnProduct && !$hasFreeShippingFromDiscount && $shippable) {
+                    // Commerce's own check, which gives the order to `purchasableShippable` event handlers
+                    if (!$freeShippingFlagOnProduct && !$hasFreeShippingFromDiscount && $item->getIsShippable()) {
                         $items[] = $item;
                     }
                 }
