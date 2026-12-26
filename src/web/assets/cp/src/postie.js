@@ -206,6 +206,13 @@ Craft.Postie.OrderShipments = Garnish.Base.extend({
     },
 
     openNewModal(e) {
+        // A shipment changes the order's status, which saving an order that's still being edited would change back
+        if (window.OrderDetailsApp && window.OrderDetailsApp.$store.state.editing) {
+            Craft.cp.displayError(Craft.t('postie', 'Save or cancel your changes to the order before creating a shipment.'));
+
+            return;
+        }
+
         new Craft.Postie.OrderShipmentModal({
             orderId: this.orderId,
             rateId: this.rateId,

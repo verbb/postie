@@ -463,6 +463,7 @@ return [
   'Same as Label Layout' => 'Same as Label Layout',
   'Same Day' => 'Same Day',
   'Satchel' => 'Satchel',
+  'Save or cancel your changes to the order before creating a shipment.' => 'Save or cancel your changes to the order before creating a shipment.',
   'Save' => 'Save',
   'Save the provider to keep your changes to the origin and destination. Leave an address blank to use the provider’s default address.' => 'Save the provider to keep your changes to the origin and destination. Leave an address blank to use the provider’s default address.',
   'Save this provider before testing for rates.' => 'Save this provider before testing for rates.',
