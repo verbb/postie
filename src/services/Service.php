@@ -577,6 +577,14 @@ class Service extends Component
      */
     private function _getQuoteFingerprint(array $fingerprintData, array $providers): string
     {
+        // The totals count items that aren't in the quote, such as donations. The items that are have their own amounts.
+        unset($fingerprintData['order']['totalQty'], $fingerprintData['order']['totalWeight'], $fingerprintData['order']['itemSubtotal']);
+
+        // Carriers aren't sent these, and customers can add a tax ID with their payment details
+        foreach (['dependentLocality', 'sortingCode', 'organizationTaxId', 'latitude', 'longitude', 'status'] as $attribute) {
+            unset($fingerprintData['destination'][$attribute]);
+        }
+
         $phoneFields = [Postie::$plugin->getSettings()->phoneField];
 
         // UPS has its own setting

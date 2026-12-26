@@ -9,6 +9,7 @@
 - Fixed the selected shipping method being removed when a customer’s billing address is set to the same as their shipping address, or their address is saved again, away from the shipping page.
 - Fixed carts losing their shipping method when the site’s language or a product’s title or SKU changed after the shipping step.
 - Fixed carts losing their shipping method and cost when a discount removes shipping costs over a minimum total, and only the shipping cost takes the cart over it.
+- Fixed carts losing their shipping method and cost when an item that isn’t shipped is added or removed, or a tax ID is entered, on routes that don’t fetch rates.
 - Fixed carts losing their shipping method when saved in a control panel that has its own domain and no `cpTrigger`.
 - Fixed an error on the order page after creating a shipment for a custom line item.
 - Fixed an error when opening an order, creating a shipment or getting a tracking status for a provider whose class can’t be found.
