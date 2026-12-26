@@ -33,6 +33,8 @@ use craft\commerce\models\LineItem;
 use PhpUnitsOfMeasure\PhysicalQuantity\Length;
 use PhpUnitsOfMeasure\PhysicalQuantity\Mass;
 
+use DVDoug\BoxPacker\ConstrainedItem;
+use DVDoug\BoxPacker\ConstrainedPlacementItem;
 use DVDoug\BoxPacker\InfalliblePacker;
 use DVDoug\BoxPacker\PackedBox;
 use DVDoug\BoxPacker\PackedBoxList;
@@ -1062,7 +1064,7 @@ abstract class Provider extends SavableComponent implements ProviderInterface
 
     public function packOrder(Order $order, ?array $lineItems = [])
     {
-        $packer = new InfalliblePacker();
+        $packer = $defaultPacker = new InfalliblePacker();
         $singleBox = null;
 
         $packOrderEvent = new PackOrderEvent([
@@ -1235,6 +1237,12 @@ abstract class Provider extends SavableComponent implements ProviderInterface
             }
         }
 
+        // A packer from a `beforePackOrder` handler might split the order on purpose, so leave what it packed
+        if ($singleBox && $packer === $defaultPacker && count($packedBoxes) > 1 && ($stackedBox = $this->_getStackedBox($singleBox, $packedBoxes))) {
+            $packedBoxes = new PackedBoxList();
+            $packedBoxes->insert($stackedBox);
+        }
+
         // The single box is sized to fit the whole order. When the order ends up in several packages, usually because it's
         // too heavy for one, size each package to what's packed in it, instead of giving them all the whole order's size.
         if ($singleBox && count($packedBoxes) > 1) {
@@ -1373,6 +1381,47 @@ abstract class Provider extends SavableComponent implements ProviderInterface
         }
 
         return $boxes;
+    }
+
+    /**
+     * The single box is as long and wide as the largest items, and as high as all of them together, so they always fit in
+     * it when stacked. The packer doesn't always find that, so stack them here if they're within the box's weight limit.
+     */
+    private function _getStackedBox(Box $singleBox, PackedBoxList $packedBoxes): ?PackedBox
+    {
+        $packedItems = new PackedItemList();
+        $depth = 0;
+        $weight = 0;
+
+        foreach ($packedBoxes as $packedBox) {
+            // Leave extra boxes, and any boxes that `beforePackOrder` handlers added
+            if ($packedBox->getBox() !== $singleBox) {
+                return null;
+            }
+
+            foreach ($packedBox->getItems() as $packedItem) {
+                $item = $packedItem->getItem();
+
+                // A custom provider's items can limit what they're packed with
+                if ($item instanceof ConstrainedItem || $item instanceof ConstrainedPlacementItem) {
+                    return null;
+                }
+
+                if ($item->getWidth() > $singleBox->getInnerWidth() || $item->getLength() > $singleBox->getInnerLength()) {
+                    return null;
+                }
+
+                $packedItems->insert(new PackedItem($item, 0, 0, $depth, $item->getWidth(), $item->getLength(), $item->getDepth()));
+                $depth += $item->getDepth();
+                $weight += $item->getWeight();
+            }
+        }
+
+        if ($depth > $singleBox->getInnerDepth() || $weight > $singleBox->getMaxWeight()) {
+            return null;
+        }
+
+        return new PackedBox($singleBox, $packedItems);
     }
 
     private function _getLineItemsDimensions(array $lineItems): array
