@@ -126,8 +126,9 @@ class RoyalMail extends Provider
     {
         $rules = parent::defineRules();
 
+        // These are only for tracking, so a provider that creates Click & Drop labels can leave both blank
         $rules[] = [['clientId', 'clientSecret'], 'required', 'when' => function($model) {
-            return $model->enabled && $model->getApiType() === self::API_SHIPPING;
+            return $model->enabled && $model->getApiType() === self::API_SHIPPING && (!$model->useClickAndDropLabels || $model->clientId || $model->clientSecret);
         }];
 
         $rules[] = [['clickAndDropApiKey'], 'required', 'when' => function($model) {

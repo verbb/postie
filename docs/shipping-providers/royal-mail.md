@@ -29,6 +29,7 @@ To create shipping labels via Click & Drop when lodging shipments from Commerce 
 1. Enable **Use Click & Drop Labels**.
 1. Log in to <a href="https://business.parcel.royalmail.com/" target="_blank">Royal Mail Click & Drop</a> and generate an API key.
 1. Paste the key into the **Click & Drop API Key** field in Postie.
+1. Leave **Client ID** and **Client Secret** blank if you don't use tracking.
 1. Add your account's code for each service you create labels for to **Click & Drop Service Codes**.
 
 Click & Drop only returns labels to Online Business Account (OBA) customers. Other accounts create the order without a label, which Postie reports as an error.
