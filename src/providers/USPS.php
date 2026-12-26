@@ -293,6 +293,14 @@ class USPS extends Provider
         ];
     }
 
+    public function getIsInternational(Order $order): bool
+    {
+        $shippingAddress = $order->getShippingAddress() ?? $order->getEstimatedShippingAddress();
+
+        // USPS delivers to US territories such as Puerto Rico as domestic mail, although they have their own country codes
+        return !USPSCarrier::isDomestic($shippingAddress->countryCode ?? '');
+    }
+
     public function getMaxPackageWeight(Order $order): ?int
     {
         if ($this->getIsInternational($order)) {
