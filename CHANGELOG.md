@@ -5,6 +5,7 @@
 ### Added
 - Added the ability to save your own origin and destination addresses on a provider’s Rates Testing tab, or set them with `testingOriginAddress` and `testingDestinationAddress` in `config/postie.php`. ([#159](https://github.com/verbb/postie/issues/159))
 - Added a warning beside a provider’s **Carrier** setting when it has shipments, as changing the carrier changes their tracking links.
+- Added a note to Australia Post’s letter services and **Envelope** box type that Postie doesn’t get letter rates yet.
 
 ### Fixed
 - Fixed the selected shipping method being removed when a customer’s billing address is set to the same as their shipping address, or their address is saved again, away from the shipping page.

@@ -28,6 +28,9 @@ A more involved API that handles all features. You will be required to have an A
 ## Services with the Shipping and Tracking API
 Apart from the StarTrack services, the services on the provider's **Services** tab, such as Parcel Post (`AUS_PARCEL_REGULAR`), are the Postage Assessment Calculator's services. With an Australia Post account, the Shipping and Tracking API returns a rate for each product on your contract instead, coded by its product ID, such as `7E55`. Those rates don't match the services on the **Services** tab, so leave **Restrict Shipping Methods** off, or no Australia Post rates will be offered. Names and shipping category conditions you set for the listed services don't apply to these rates either. Each rate is named by Australia Post, or by its product ID with **Use Shipment Prices** on. StarTrack accounts work differently, as described under [StarTrack](#startrack).
 
+## Letters
+Postie doesn't get letter rates from Australia Post yet. The letter services on the **Services** tab aren't offered at checkout, and anything packed in an **Envelope** box is quoted as a parcel.
+
 ## Shipment Prices
 With the Shipping and Tracking API, rates are priced for each item by default, without surcharges such as fuel. Turn on **Use Shipment Prices** to quote the total Australia Post charges for the shipment, including those surcharges. Rates are named by their Australia Post product ID when it's on.
 

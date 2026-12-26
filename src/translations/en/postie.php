@@ -422,6 +422,8 @@ return [
   'Plugin name for the end user.' => 'Plugin name for the end user.',
   'Postage Assessment Calculation (Rates Only)' => 'Postage Assessment Calculation (Rates Only)',
   'Postal Code' => 'Postal Code',
+  'Postie doesn’t get letter rates from Australia Post yet, so anything packed in an **Envelope** box is quoted as a parcel.' => 'Postie doesn’t get letter rates from Australia Post yet, so anything packed in an **Envelope** box is quoted as a parcel.',
+  'Postie doesn’t get letter rates from Australia Post yet, so the letter services listed here aren’t offered at checkout.' => 'Postie doesn’t get letter rates from Australia Post yet, so the letter services listed here aren’t offered at checkout.',
   'Postie packs each order by its products’ weight and dimensions, so add them to every product you ship.' => 'Postie packs each order by its products’ weight and dimensions, so add them to every product you ship.',
   'PostNL' => 'PostNL',
   'Post Office' => 'Post Office',

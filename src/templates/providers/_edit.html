@@ -168,6 +168,10 @@
                         allowDelete: true,
                         allowReorder: true,
                     }) }}
+
+                    {% if providerType == 'verbb\\postie\\providers\\AustraliaPost' %}
+                        <p class="light">{{ 'Postie doesn’t get letter rates from Australia Post yet, so anything packed in an **Envelope** box is quoted as a parcel.' | t('postie') | md(inlineOnly: true) }}</p>
+                    {% endif %}
                 {% endnamespace %}
             </div>
         {% endfor %}
@@ -190,6 +194,10 @@
 
         <div class="carrier-settings-{{ providerType | id }} {% if not isCurrent %}hidden{% endif %}">
             {% set pickedProvider = isCurrent ? provider : providerInstances[providerType] %}
+
+            {% if providerType == 'verbb\\postie\\providers\\AustraliaPost' %}
+                <p class="light">{{ 'Postie doesn’t get letter rates from Australia Post yet, so the letter services listed here aren’t offered at checkout.' | t('postie') }}</p>
+            {% endif %}
 
             <table id="fields" class="data fullwidth collapsible">
                 <thead>
