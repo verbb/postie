@@ -568,6 +568,7 @@ return [
   'Third person' => 'Third person',
   'This label was created before an error stopped the rest of the shipment. Its items still need to be shipped.' => 'This label was created before an error stopped the rest of the shipment. Its items still need to be shipped.',
   'This list shows your products (and their variants) without any dimensions or weights set up. Every product you want to ship via Postie needs to have fully populated dimensions and weights. Ensure you\'ve also set up the correct measurement units in your {url}.' => 'This list shows your products (and their variants) without any dimensions or weights set up. Every product you want to ship via Postie needs to have fully populated dimensions and weights. Ensure you\'ve also set up the correct measurement units in your {url}.',
+  'This provider has shipments. If you change its carrier, their tracking links will go to the new carrier’s site. Create a new provider to use another carrier.' => 'This provider has shipments. If you change its carrier, their tracking links will go to the new carrier’s site. Create a new provider to use another carrier.',
   'This shipping provider doesn’t deliver to pickup points.' => 'This shipping provider doesn’t deliver to pickup points.',
   'Timed' => 'Timed',
   'TNT Australia' => 'TNT Australia',

@@ -75,6 +75,13 @@ class Shipments extends Component
         return $this->_shipmentsByOrderId[$orderId];
     }
 
+    public function hasShipmentsForProvider(string $providerHandle): bool
+    {
+        return $this->_createShipmentsQuery()
+            ->where(['providerHandle' => $providerHandle])
+            ->exists();
+    }
+
     public function saveShipment(Shipment $shipment, bool $runValidation = true): bool
     {
         $isNewShipment = !$shipment->id;

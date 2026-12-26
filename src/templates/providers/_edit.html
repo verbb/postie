@@ -410,6 +410,7 @@
             toggle: true,
             targetPrefix: '.carrier-settings-',
             required: true,
+            warning: hasShipments ? 'This provider has shipments. If you change its carrier, their tracking links will go to the new carrier’s site. Create a new provider to use another carrier.' | t('postie'),
         }) }}
     {% endif %}
 

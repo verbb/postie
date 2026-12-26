@@ -122,6 +122,10 @@ class ProvidersController extends Controller
             $title = trim($provider->name) ?: Craft::t('postie', 'Edit provider');
         }
 
+        // A provider that failed to save may have a new handle, so check the saved one
+        $savedProvider = $provider->id ? $providersService->getProviderById($provider->id) : null;
+        $hasShipments = $savedProvider && Postie::$plugin->getShipments()->hasShipmentsForProvider($savedProvider->handle);
+
         $baseUrl = 'postie/providers';
         $continueEditingUrl = 'postie/providers/edit/{id}';
         $storeLocation = Postie::$plugin->getService()->getPrimaryStoreLocation();
@@ -137,6 +141,7 @@ class ProvidersController extends Controller
             'continueEditingUrl' => $continueEditingUrl,
             'title' => $title,
             'storeLocation' => $storeLocation,
+            'hasShipments' => $hasShipments,
         ]);
     }
 
