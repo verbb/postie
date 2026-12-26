@@ -96,6 +96,15 @@ class DHLExpress extends Provider
         return App::parseEnv($this->accountNumber);
     }
 
+    /**
+     * Returns the Ship Time, which is saved the way the person who entered it writes times.
+     */
+    public function getShipDateTime(): ?DateTime
+    {
+        // `toDateTime()` returns `false` when it's blank
+        return DateTimeHelper::toDateTime($this->shipTime) ?: null;
+    }
+
     public function defineRules(): array
     {
         $rules = parent::defineRules();
@@ -115,8 +124,8 @@ class DHLExpress extends Provider
     {
         $config = parent::getCarrierConfig();
 
-        // Ship Time is optional. `toDateTime()` returns `false` when it's blank, so fall back to now (as Shippy does for no date)
-        $shipDate = DateTimeHelper::toDateTime($this->shipTime) ?: new DateTime();
+        // Ship Time is optional, so fall back to now (as Shippy does for no date)
+        $shipDate = $this->getShipDateTime() ?? new DateTime();
 
         if ($this->shipDate === 'nextDay') {
             $shipDate = $shipDate->modify('+1 day');

@@ -72,7 +72,7 @@
         instructions: 'Select what time the shipment should be lodged.' | t('postie'),
         id: 'shipTime',
         name: 'shipTime',
-        value: provider.shipTime.time ?? '',
+        value: provider.getShipDateTime(),
         warning: macros.configWarning("providers.#{provider.handle}.shipTime", 'postie'),
         errors: provider.getErrors('shipTime'),
     }) }}
