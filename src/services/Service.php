@@ -383,9 +383,16 @@ class Service extends Component
             $this->trigger(self::EVENT_BEFORE_REGISTER_SHIPPING_METHODS, $modifyShippingMethodsEvent);
         }
 
-        // A locked rate already has any change the event made at checkout, so don't let it be changed a second time
+        // A locked rate already has any change the event made at checkout, so don't let it be changed a second time. The event
+        // may have replaced the method with a copy.
         foreach ($lockedShippingMethods as [$shippingMethod, $rate]) {
             $shippingMethod->rate = $rate;
+
+            foreach ($modifyShippingMethodsEvent->shippingMethods as $modifiedShippingMethod) {
+                if ($modifiedShippingMethod instanceof ShippingMethod && $modifiedShippingMethod->handle === $shippingMethod->handle) {
+                    $modifiedShippingMethod->rate = $rate;
+                }
+            }
         }
 
         foreach ($modifyShippingMethodsEvent->shippingMethods as $shippingMethod) {
