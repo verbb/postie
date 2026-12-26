@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+> {note} If you’re updating from Postie 5.0.9 or earlier and your USPS provider has **Restrict Shipping Methods** on, check its **Services** tab. Postie 5.0.10 changed the USPS service codes, so services turned on before then aren’t offered until you turn them on again and save the provider.
+
 ### Added
 - Added the ability to save your own origin and destination addresses on a provider’s Rates Testing tab, or set them with `testingOriginAddress` and `testingDestinationAddress` in `config/postie.php`. ([#159](https://github.com/verbb/postie/issues/159))
 - Added a warning beside a provider’s **Carrier** setting when it has shipments, as changing the carrier changes their tracking links.
