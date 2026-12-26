@@ -308,6 +308,11 @@ class Shipments extends Component
             $orderStatus = Postie::$plugin->getSettings()->getPartiallyShippedOrderStatus();
         }
 
+        // The order still has the message typed for its last status change, which would be repeated for this one
+        if ($orderStatus && $orderStatus->id !== $order->orderStatusId) {
+            $order->message = null;
+        }
+
         if ($orderStatus) {
             $order->orderStatusId = $orderStatus->id;
 
