@@ -19,6 +19,7 @@ use craft\elements\Address;
 use craft\elements\User;
 use craft\helpers\App;
 use craft\helpers\ArrayHelper;
+use craft\helpers\Json;
 use craft\helpers\StringHelper;
 use craft\helpers\UrlHelper;
 use craft\validators\UniqueValidator;
@@ -658,6 +659,7 @@ abstract class Provider extends SavableComponent implements ProviderInterface
         $rate = new Rate([
             'carrier' => $carrier,
             'serviceCode' => $serviceCode,
+            'response' => $this->_getQuotedResponse($order, $serviceCode, $lineItems),
         ]);
 
         $labelOptions = $this->getLabelOptions();
@@ -1273,6 +1275,37 @@ abstract class Provider extends SavableComponent implements ProviderInterface
 
     // Private Methods
     // =========================================================================
+
+    /**
+     * The carrier's response for the rate the customer was quoted, as some carriers' labels need details from it.
+     */
+    private function _getQuotedResponse(Order $order, string $serviceCode, array $lineItems): array
+    {
+        // The quote was for the whole order, so its details might not suit a shipment for part of it
+        if ($lineItems) {
+            $quantities = [];
+
+            foreach ($lineItems as $lineItem) {
+                $quantities[$lineItem->id] = $lineItem->qty;
+            }
+
+            foreach (PostieHelper::getOrderLineItems($order) as $lineItem) {
+                if (($quantities[$lineItem->id] ?? 0) < $lineItem->qty) {
+                    return [];
+                }
+            }
+        }
+
+        foreach (array_reverse(Postie::$plugin->getRates()->getRatesByOrderId($order->id)) as $rate) {
+            if ($rate->providerHandle === $this->handle && $rate->service === $serviceCode) {
+                $response = is_string($rate->response) ? Json::decodeIfJson($rate->response) : $rate->response;
+
+                return is_array($response) ? $response : [];
+            }
+        }
+
+        return [];
+    }
 
     private function _createSavedTestingAddress(array $address): ?Address
     {

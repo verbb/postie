@@ -13,6 +13,7 @@
 - Fixed shipping methods for a previous address or cart still being offered in the same request.
 - Fixed the order editor not offering Postie’s shipping methods for a cart without a current quote.
 - Fixed no message being shown when a shipment is created but the order’s status can’t be changed.
+- Fixed USPS labels being requested as machinable when the customer was quoted a nonstandard rate.
 - Fixed `beforeFetchLabels` and `afterFetchLabels` event handlers being called again for earlier shipments in the same request.
 - Fixed a pickup point being sent with a home delivery label after a completed order’s shipping method is changed.
 - Fixed the rest of a partly shipped pickup order not being shippable after its shipping method is changed to the carrier’s other pickup service.
