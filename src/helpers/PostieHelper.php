@@ -151,7 +151,9 @@ class PostieHelper
                     $item->$prop = self::getCustomItemValue($item, $prop);
                 }
 
-                if ($item->weight && $item->length && $item->height && $item->width) {
+                $hasFreeShipping = $item->getHasFreeShipping() || $hasFreeShippingFromDiscount;
+
+                if (!$hasFreeShipping && $item->weight && $item->length && $item->height && $item->width) {
                     $items[] = $item;
                 }
             } else {
