@@ -39,17 +39,20 @@ class ShippingRule extends BaseShippingRule
 
     public function getBaseRate(): float
     {
-        if ($this->baseRate && $this->provider->getMarkUpRate() != '') {
+        // Leave the property as it is, so the markup is only added once however many times this is called
+        $baseRate = (float)$this->baseRate;
+
+        if ($baseRate && $this->provider->getMarkUpRate() != '') {
             if ($this->provider->getMarkUpBase() == Provider::VALUE) {
-                $this->baseRate += (float)$this->provider->getMarkUpRate();
+                $baseRate += (float)$this->provider->getMarkUpRate();
             }
 
             if ($this->provider->getMarkUpBase() == Provider::PERCENTAGE) {
-                $this->baseRate += $this->baseRate * (float)$this->provider->getMarkUpRate() / 100;
+                $baseRate += $baseRate * (float)$this->provider->getMarkUpRate() / 100;
             }
         }
 
-        return (float)$this->baseRate;
+        return $baseRate;
     }
 
     public function getShippingRuleCategories(): array

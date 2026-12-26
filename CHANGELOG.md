@@ -23,6 +23,7 @@
 - Fixed saving a provider removing its stored settings that are overridden in `config/postie.php`.
 - Fixed Royal Mail requiring a Client ID and Client Secret when only creating Click & Drop labels.
 - Fixed 404 errors for shipping method settings when a provider’s handle has a hyphen or space, or starts with a number.
+- Fixed the markup being added again each time `ShippingRule::getBaseRate()` is called.
 
 ## 5.3.0 - 2026-12-19
 
