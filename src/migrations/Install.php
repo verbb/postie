@@ -49,7 +49,7 @@ class Install extends Migration
             'services' => $this->text(),
             'packingMethod' => $this->string(),
             'boxSizes' => $this->text(),
-            'settings' => $this->text(),
+            'settings' => $this->longText(),
             'dateDeleted' => $this->dateTime(),
             'dateCreated' => $this->dateTime()->notNull(),
             'dateUpdated' => $this->dateTime()->notNull(),

@@ -29,6 +29,7 @@
 - Fixed an error on pages showing tracking when a carrier can’t be signed in to, or is missing a credential.
 - Fixed saving a provider removing its stored settings that are overridden in `config/postie.php`.
 - Fixed the names of Bring’s two mailbox services being swapped for providers created before Postie 5.2.0.
+- Fixed an error when saving a provider with a long price table on MySQL.
 - Fixed an error when saving a provider without a name.
 - Fixed Royal Mail requiring a Client ID and Client Secret when only creating Click & Drop labels.
 - Fixed Amazon Shipping’s services being hidden when Restrict Shipping Methods is off.
