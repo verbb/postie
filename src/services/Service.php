@@ -52,6 +52,7 @@ class Service extends Component
 
     private ?WeakMap $_availableShippingMethods = null;
     private ?WeakMap $_rateEventOrders = null;
+    private ?WeakMap $_registeredShippingMethods = null;
 
 
     // Public Methods
@@ -284,6 +285,8 @@ class Service extends Component
     {
         $order = $event->order;
 
+        $this->_removeRegisteredShippingMethods($event);
+
         if (!$order || !$order->getLineItems()) {
             return;
         }
@@ -323,12 +326,30 @@ class Service extends Component
             $shippingMethod->storeId = Commerce::getInstance()->getStores()->getPrimaryStore()->id ?? null;
 
             $event->shippingMethods[] = $shippingMethod;
+
+            $this->_registeredShippingMethods ??= new WeakMap();
+            $this->_registeredShippingMethods[$shippingMethod] = true;
         }
     }
 
 
     // Private Methods
     // =========================================================================
+
+    /**
+     * Commerce gives the event its own list of the store's shipping methods, which it keeps for the whole request. Methods
+     * added for an earlier order, address or quote are still in it, so take them out before adding the current ones.
+     */
+    private function _removeRegisteredShippingMethods(RegisterAvailableShippingMethodsEvent $event): void
+    {
+        $shippingMethods = $event->getShippingMethods();
+
+        foreach ($shippingMethods->all() as $key => $shippingMethod) {
+            if (isset($this->_registeredShippingMethods[$shippingMethod])) {
+                $shippingMethods->forget($key);
+            }
+        }
+    }
 
     private function _getShippingMethodsForActiveOrder(Order $order, Settings $settings): array
     {

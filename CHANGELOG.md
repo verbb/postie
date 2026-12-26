@@ -7,6 +7,7 @@
 
 ### Fixed
 - Fixed the selected shipping method being removed when a customer’s billing address is set to the same as their shipping address, or their address is saved again, away from the shipping page.
+- Fixed shipping methods for a previous address or cart still being offered in the same request.
 
 ## 5.3.0 - 2026-12-19
 
