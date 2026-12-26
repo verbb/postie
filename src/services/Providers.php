@@ -500,7 +500,15 @@ class Providers extends Component
 
         // A provider whose class can't be found, such as a removed custom provider, has no carrier to ask
         if ($provider && !($provider instanceof MissingProvider)) {
-            $trackingResponse = $provider->getCarrier()->getTrackingStatus($trackingNumbers);
+            // Carriers throw when a setting they need is missing, or when signing in to their API fails, which mustn't
+            // break the page that shows the tracking
+            try {
+                $trackingResponse = $provider->getCarrier()->getTrackingStatus($trackingNumbers);
+            } catch (Throwable $e) {
+                Postie::error($provider->name . ': Unable to fetch tracking: ' . $e->getMessage());
+
+                return [];
+            }
 
             if ($trackingResponse->errors) {
                 Postie::error($provider->name . ': Unable to fetch tracking: ' . Json::encode($trackingResponse->errors));

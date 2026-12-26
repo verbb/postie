@@ -20,6 +20,7 @@
 - Fixed the rest of a partly shipped pickup order not being shippable after its shipping method is changed to the carrier’s other pickup service.
 - Fixed a pickup point being shown for DHL Parcel Germany orders that are delivered to the customer’s address.
 - Fixed bpost labels missing the box number of the customer’s pickup point.
+- Fixed an error on pages showing tracking when a carrier can’t be signed in to, or is missing a credential.
 - Fixed saving a provider removing its stored settings that are overridden in `config/postie.php`.
 - Fixed Royal Mail requiring a Client ID and Client Secret when only creating Click & Drop labels.
 - Fixed 404 errors for shipping method settings when a provider’s handle has a hyphen or space, or starts with a number.
