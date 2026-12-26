@@ -13,13 +13,14 @@ class PickupPointHelper
 
     /**
      * A pickup point as plain data, for storing with an order's rate or caching. Shippy's own `toArray()` keeps the
-     * address as an object. Of the carrier's raw response, only a separate address for labels is kept, which PostNord
-     * uses when parcels are delivered to a different address than the one customers visit.
+     * address as an object. Of the carrier's raw response, only what labels need is kept. PostNord has a separate address
+     * for parcels, when it isn't the one customers visit, and bpost takes the street, number and box number separately.
      */
     public static function toArray(PickupPoint $pickupPoint): array
     {
         $address = $pickupPoint->getAddress();
         $response = $pickupPoint->getResponse();
+        $record = is_array($response) ? ($response['Record'] ?? null) : null;
 
         return [
             'id' => $pickupPoint->getId(),
@@ -31,6 +32,7 @@ class PickupPointHelper
             'distance' => $pickupPoint->getDistance(),
             'openingHours' => $pickupPoint->getOpeningHours(),
             'deliveryAddress' => is_array($response) ? ($response['deliveryAddress'] ?? null) : null,
+            'record' => is_array($record) ? array_intersect_key($record, array_flip(['Street', 'Number', 'BoxNumber'])) : null,
         ];
     }
 
@@ -49,6 +51,7 @@ class PickupPointHelper
 
         $address = $data['address'] ?? null;
         $deliveryAddress = $data['deliveryAddress'] ?? null;
+        $record = $data['record'] ?? null;
 
         return new PickupPoint([
             'id' => (string)$data['id'],
@@ -59,7 +62,10 @@ class PickupPointHelper
             'longitude' => $data['longitude'] ?? null,
             'distance' => $data['distance'] ?? null,
             'openingHours' => is_array($data['openingHours'] ?? null) ? $data['openingHours'] : [],
-            'response' => is_array($deliveryAddress) ? ['deliveryAddress' => $deliveryAddress] : [],
+            'response' => array_filter([
+                'deliveryAddress' => is_array($deliveryAddress) ? $deliveryAddress : null,
+                'Record' => is_array($record) ? $record : null,
+            ]),
         ]);
     }
 
