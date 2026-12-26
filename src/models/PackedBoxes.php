@@ -51,7 +51,7 @@ class PackedBoxes extends Model
 
         foreach ($this->packedBoxList as $packedBox) {
             // Convert the box values stored in g/mm to what we need them as
-            $weight = (new Mass($packedBox->getWeight(), 'g'))->toUnit($this->weightUnit);
+            $weight = (new Mass($this->_getWeight($packedBox), 'g'))->toUnit($this->weightUnit);
             $width = (new Length($packedBox->getBox()->getOuterWidth(), 'mm'))->toUnit($this->dimensionUnit);
             $length = (new Length($packedBox->getBox()->getOuterLength(), 'mm'))->toUnit($this->dimensionUnit);
             $height = (new Length($packedBox->getBox()->getOuterDepth(), 'mm'))->toUnit($this->dimensionUnit);
@@ -90,7 +90,7 @@ class PackedBoxes extends Model
         $totalBoxWeight = 0;
 
         foreach ($this->packedBoxList as $packedBox) {
-            $totalBoxWeight += $packedBox->getWeight();
+            $totalBoxWeight += $this->_getWeight($packedBox);
         }
 
         // Box weights are always in grams
@@ -155,6 +155,24 @@ class PackedBoxes extends Model
 
     // Private Methods
     // =========================================================================
+
+    private function _getWeight(PackedBox $packedBox): float
+    {
+        $weight = $packedBox->getBox()->getEmptyWeight();
+
+        foreach ($packedBox->getItems() as $packedItem) {
+            $item = $packedItem->getItem();
+
+            // The packer only takes whole grams, which adds up to a lot over many light items, so use their exact weights
+            $weight += $item instanceof Item ? $item->getExactWeight() : $item->getWeight();
+        }
+
+        // The packer fills a box to its limit in whole grams, so don't let the parts of a gram take it over, as carriers
+        // refuse packages over their limit
+        $maxWeight = $packedBox->getBox()->getMaxWeight();
+
+        return $packedBox->getWeight() <= $maxWeight ? min($weight, $maxWeight) : $weight;
+    }
 
     private function _getItemsValue(PackedBox $packedBox): float
     {

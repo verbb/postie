@@ -12,7 +12,7 @@ class Item extends Model implements \DVDoug\BoxPacker\Item
     private ?int $width = null;
     private ?int $length = null;
     private ?int $depth = null;
-    private ?int $weight = null;
+    private ?float $weight = null;
     private ?bool $keepFlat = null;
     private ?float $itemValue = null;
 
@@ -73,6 +73,14 @@ class Item extends Model implements \DVDoug\BoxPacker\Item
     public function getWeight(): int
     {
         return (int)$this->weight;
+    }
+
+    /**
+     * The item's weight in grams, including any part of a gram, which the packer can't use.
+     */
+    public function getExactWeight(): float
+    {
+        return (float)$this->weight;
     }
 
     public function setWeight($value): void
