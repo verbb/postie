@@ -176,6 +176,7 @@ abstract class Provider extends SavableComponent implements ProviderInterface
     private bool|string $_enabled = true;
     private bool|string $_isProduction = false;
     private CarrierInterface|null $_carrier = null;
+    private CarrierInterface|null $_labelEventsCarrier = null;
 
 
     // Public Methods
@@ -644,9 +645,14 @@ abstract class Provider extends SavableComponent implements ProviderInterface
 
         $carrier = $this->getCarrier();
 
-        // Attach event handlers for Craft
-        $carrier->on($carrier::EVENT_BEFORE_FETCH_LABELS, [$this, 'beforeFetchLabels']);
-        $carrier->on($carrier::EVENT_AFTER_FETCH_LABELS, [$this, 'afterFetchLabels']);
+        // Attach event handlers for Craft, once per carrier. The provider keeps its carrier for the whole request, so
+        // attaching them for every shipment would run them again for each one before it.
+        if ($this->_labelEventsCarrier !== $carrier) {
+            $carrier->on($carrier::EVENT_BEFORE_FETCH_LABELS, [$this, 'beforeFetchLabels']);
+            $carrier->on($carrier::EVENT_AFTER_FETCH_LABELS, [$this, 'afterFetchLabels']);
+
+            $this->_labelEventsCarrier = $carrier;
+        }
 
         // Create a new rate with the supplied service. No need to re-fetch the rate
         $rate = new Rate([

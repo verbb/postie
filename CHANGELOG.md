@@ -12,6 +12,7 @@
 - Fixed a provider’s rates staying unavailable for as long as rates are cached, when its carrier couldn’t be reached while other providers returned rates.
 - Fixed shipping methods for a previous address or cart still being offered in the same request.
 - Fixed no message being shown when a shipment is created but the order’s status can’t be changed.
+- Fixed `beforeFetchLabels` and `afterFetchLabels` event handlers being called again for earlier shipments in the same request.
 - Fixed a pickup point being sent with a home delivery label after a completed order’s shipping method is changed.
 - Fixed the rest of a partly shipped pickup order not being shippable after its shipping method is changed to the carrier’s other pickup service.
 - Fixed a pickup point being shown for DHL Parcel Germany orders that are delivered to the customer’s address.
