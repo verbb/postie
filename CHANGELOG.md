@@ -10,6 +10,7 @@
 - Added a note to Australia Post’s letter services and **Envelope** box type that Postie doesn’t get letter rates yet.
 
 ### Changed
+- Changed the types of `Provider::$markUpRate` (`string|float|null`) and `Provider::$restrictServices` (`bool|string|null`), and of the argument for `Provider::setEnabled()` and `Provider::setIsProduction()` (`bool|string|null`). Custom provider classes that redeclare any of these need to match, or they’ll cause a PHP error.
 - Updated Plugin Kit to 2.6.1 and the frontend build toolchain to Vite 8.3.8.
 
 ### Fixed
