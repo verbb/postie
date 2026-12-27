@@ -11,7 +11,7 @@
 
 ### Changed
 - Changed the types of `Provider::$markUpRate` (`string|float|null`) and `Provider::$restrictServices` (`bool|string|null`), and of the argument for `Provider::setEnabled()` and `Provider::setIsProduction()` (`bool|string|null`). Custom provider classes that redeclare any of these need to match, or they’ll cause a PHP error.
-- Updated Plugin Kit to 2.6.1 and the frontend build toolchain to Vite 8.3.8.
+- Updated Plugin Kit to 2.6.2 and the frontend build toolchain to Vite 8.4.6.
 
 ### Fixed
 - Fixed the selected shipping method being removed when a customer’s billing address is set to the same as their shipping address, or their address is saved again, away from the shipping page.
