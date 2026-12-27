@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 5.4.0 - 2026-12-28
 
 > {note} If you’re updating from Postie 5.0.9 or earlier and your USPS provider has **Restrict Shipping Methods** on, check its **Services** tab. Postie 5.0.10 changed the USPS service codes, so services turned on before then aren’t offered until you turn them on again and save the provider.
 
