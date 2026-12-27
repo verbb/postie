@@ -263,6 +263,8 @@ class Providers extends Component
                 }
             }
 
+            $this->_releaseHandle($data['handle'], $providerRecord);
+
             $settings = $data['settings'] ?? [];
 
             $providerRecord->name = $data['name'];
@@ -588,6 +590,42 @@ class Providers extends Component
         }
 
         return $originalConfig;
+    }
+
+    /**
+     * Frees a handle for a provider that project config gives it to, as the database keeps handles unique. The provider
+     * that has it may be deleted, or be about to get its own new handle from the same project config changes. Its
+     * shipments and rates follow its handle.
+     */
+    private function _releaseHandle(string $handle, ProviderRecord $providerRecord): void
+    {
+        /** @var ProviderRecord|null $otherRecord */
+        $otherRecord = ProviderRecord::findWithTrashed()->andWhere(['handle' => $handle])->one();
+
+        if (!$otherRecord || $otherRecord->id === $providerRecord->id) {
+            return;
+        }
+
+        $newHandle = null;
+
+        if (!$otherRecord->dateDeleted) {
+            $projectConfig = Craft::$app->getProjectConfig();
+            $newHandle = $projectConfig->get(self::CONFIG_PROVIDERS_KEY . '.' . $otherRecord->uid . '.handle', $projectConfig->getIsApplyingExternalChanges());
+
+            // Project config has the same handle for both, so leave it to fail rather than pick one
+            if ($newHandle === $otherRecord->handle) {
+                return;
+            }
+        }
+
+        // Use its own handle from project config if that's free. A temporary one is only replaced when its config has
+        // changed too, so a provider whose row was out of step with its config would keep it.
+        if (!$newHandle || ProviderRecord::findWithTrashed()->andWhere(['handle' => $newHandle])->exists()) {
+            $newHandle = mb_substr($otherRecord->handle, 0, 50) . '_' . substr($otherRecord->uid, 0, 8);
+        }
+
+        $otherRecord->handle = $newHandle;
+        $otherRecord->save(false);
     }
 
     private function _createProviderQuery(): Query

@@ -37,6 +37,7 @@
 - Fixed carts losing their shipping method and cost when the customer pays after their rates have expired. They’re now charged the price they were quoted, unless something it was based on has changed.
 - Fixed carts losing their shipping method and cost at payment when `enableCaching` is off.
 - Fixed the wrong rate being stored for an order when a `beforeRegisterShippingMethods` event handler replaces shipping methods with copies.
+- Fixed an error when applying project config changes that give a provider the handle of a renamed or deleted provider.
 - Fixed `project-config/rebuild` saving a provider as a missing provider, along with its settings from `config/postie.php`, when its class can’t be found.
 - Fixed shipping methods for a previous address or cart still being offered in the same request.
 - Fixed the order editor not offering Postie’s shipping methods for a cart without a current quote.
