@@ -9,6 +9,9 @@
 - Added a warning beside a provider’s **Carrier** setting when it has shipments, as changing the carrier changes their tracking links.
 - Added a note to Australia Post’s letter services and **Envelope** box type that Postie doesn’t get letter rates yet.
 
+### Changed
+- Updated Plugin Kit to 2.6.1 and the frontend build toolchain to Vite 8.3.8.
+
 ### Fixed
 - Fixed the selected shipping method being removed when a customer’s billing address is set to the same as their shipping address, or their address is saved again, away from the shipping page.
 - Fixed carts losing their shipping method when the site’s language or a product’s title or SKU changed after the shipping step.
