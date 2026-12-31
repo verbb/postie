@@ -165,7 +165,7 @@ class TestingHelper
     // Static Methods
     // =========================================================================
 
-    public static function getTestAddress(string $countryCode, array $criteria = [], Order $order = null): Address
+    public static function getTestAddress(string $countryCode, array $criteria = [], ?Order $order = null): Address
     {
         $filter = array_merge(['countryCode' => $countryCode], $criteria);
 

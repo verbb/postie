@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- Updated Craft Commerce API usage to avoid deprecated calls.
+
+### Fixed
+- Fixed code that’s deprecated in PHP 8.4 and later.
+
+### Removed
+- Removed the unused `verbb\postie\providers\UPSLegacy` class, which gave a fatal error if it was loaded.
+
 ## 5.4.0 - 2026-12-28
 
 > {note} If you’re updating from Postie 5.0.9 or earlier and your USPS provider has **Restrict Shipping Methods** on, check its **Services** tab. Postie 5.0.10 changed the USPS service codes, so services turned on before then aren’t offered until you turn them on again and save the provider.

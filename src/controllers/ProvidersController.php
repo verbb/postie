@@ -67,7 +67,7 @@ class ProvidersController extends Controller
         return $this->renderTemplate('postie/providers', compact('providers'));
     }
 
-    public function actionEdit(int $providerId = null, ProviderInterface $provider = null): Response
+    public function actionEdit(?int $providerId = null, ?ProviderInterface $provider = null): Response
     {
         $providersService = Postie::$plugin->getProviders();
 

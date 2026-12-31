@@ -175,7 +175,7 @@ class Postie extends Plugin
                 ]);
 
             foreach (Db::each($query) as $variant) {
-                if (!$variant->product->type->hasDimensions) {
+                if (!$variant->getOwner()->type->hasDimensions) {
                     continue;
                 }
 

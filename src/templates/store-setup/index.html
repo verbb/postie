@@ -59,7 +59,7 @@
         <tbody>
 
         {% for variant in variants %}
-            {% set product = variant.getProduct() %}
+            {% set product = variant.getOwner() %}
             {% set productType = product.getType() %}
 
             <tr>

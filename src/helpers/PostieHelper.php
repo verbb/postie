@@ -67,7 +67,7 @@ class PostieHelper
         ];
     }
 
-    public static function getAddressLines(Address $address = null): array
+    public static function getAddressLines(?Address $address = null): array
     {
         if (!$address) {
             return [];
